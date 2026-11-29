@@ -28,6 +28,8 @@ final class Admin {
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_init', array( License_Settings::class, 'maybe_save' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		Plan_Notice::register();
+		add_action( 'wp_ajax_' . Plan_Notice::AJAX_ACTION, array( Plan_Notice::class, 'ajax_dismiss' ) );
 		if ( is_multisite() ) {
 			add_action( 'network_admin_menu', array( $this, 'register_common_menus' ) );
 			add_action( 'admin_post_' . Common_Settings::ACTION_SAVE, array( $this->common_settings(), 'handle_save' ) );
@@ -124,6 +126,18 @@ final class Admin {
 		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_MARK_POSTED, array( $this->dashboard(), 'ajax_mark_posted' ) );
 		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_MARK_EXCLUDED, array( $this->dashboard(), 'ajax_mark_excluded' ) );
 	}
+	private function enqueue_plan_banner_style(): void {
+		$path = GACHIREAI_PLUGIN_DIR . 'assets/css/plan-banner.css';
+		if ( ! is_readable( $path ) ) {
+			return;
+		}
+		wp_enqueue_style(
+			'gachireai-plan-banner',
+			GACHIREAI_PLUGIN_URL . 'assets/css/plan-banner.css',
+			array(),
+			(string) filemtime( $path )
+		);
+	}
 	public function enqueue_assets( string $hook_suffix ): void {
 		if ( in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) ) {
 			$this->enqueue_editor_assets();
@@ -143,6 +157,7 @@ final class Admin {
 				(string) filemtime( $path )
 			);
 		}
+		$this->enqueue_plan_banner_style();
 		$overlay_css = GACHIREAI_PLUGIN_DIR . 'assets/css/ai-generate-metabox.css';
 		if ( is_readable( $overlay_css ) ) {
 			wp_enqueue_style(
@@ -231,6 +246,7 @@ final class Admin {
 		if ( $screen instanceof \WP_Screen && 'post' !== (string) $screen->post_type ) {
 			return;
 		}
+		$this->enqueue_plan_banner_style();
 		$css = GACHIREAI_PLUGIN_DIR . 'assets/css/ai-generate-metabox.css';
 		if ( is_readable( $css ) ) {
 			wp_enqueue_style(

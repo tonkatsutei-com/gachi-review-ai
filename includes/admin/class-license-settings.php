@@ -144,7 +144,13 @@ final class License_Settings
 				),
 			),
 			'license_matrix_note'   => esc_html__('その他の機能は、すべてのライセンスで制限無くご利用いただけます。', GACHIREAI_TEXT_DOMAIN),
+			'license_plan_offer'    => self::plan_offer_model(),
 		);
+	}
+	private static function plan_offer_model(): array
+	{
+		$banner = Plan_Notice::banner_model();
+		return array() === $banner ? array() : array($banner);
 	}
 	public static function maybe_save(): void
 	{

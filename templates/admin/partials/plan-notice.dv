@@ -1,0 +1,5 @@
+
+<div class="notice notice-{$plan_notice_type} gachireai-plan-notice">
+	<p class="gachireai-plan-notice__body">{$plan_message} <a class="gachireai-plan-notice__link button button-primary" href="{$plan_url}" target="_blank" rel="noopener">{$plan_link_label}</a></p>
+	<a class="gachireai-plan-notice__dismiss" href="#" role="button">{$plan_dismiss_label}</a>
+</div>

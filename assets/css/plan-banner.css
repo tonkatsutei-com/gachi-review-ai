@@ -1,0 +1,131 @@
+
+.gachireai-plan-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 14px 18px;
+	margin: 16px 20px 4px 2px;
+	padding: 18px 22px;
+	border-radius: 12px;
+	background-image:
+		radial-gradient(circle at 88% -30%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%),
+		linear-gradient(120deg, #1d4ed8 0%, #3b82f6 52%, #1e3a8a 100%);
+	box-shadow: 0 8px 20px rgba(29, 78, 216, 0.22);
+	color: #fff;
+	text-decoration: none;
+	transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.gachireai-block__main > .gachireai-plan-banner {
+	margin: 18px 0 0;
+}
+.gachireai-plan-banner,
+.gachireai-plan-banner:visited,
+.gachireai-plan-banner:hover,
+.gachireai-plan-banner:focus {
+	color: #fff;
+	text-decoration: none;
+}
+.gachireai-plan-banner:hover,
+.gachireai-plan-banner:focus {
+	transform: translateY(-1px);
+	box-shadow: 0 12px 26px rgba(29, 78, 216, 0.3);
+}
+.gachireai-plan-banner:focus {
+	outline: 2px solid #fff;
+	outline-offset: -3px;
+}
+.gachireai-plan-banner--warning {
+	background-image:
+		radial-gradient(circle at 88% -30%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 55%),
+		linear-gradient(120deg, #b45309 0%, #d97706 52%, #7c2d12 100%);
+	box-shadow: 0 8px 20px rgba(180, 83, 9, 0.24);
+}
+.gachireai-plan-banner--warning:hover,
+.gachireai-plan-banner--warning:focus {
+	box-shadow: 0 12px 26px rgba(180, 83, 9, 0.32);
+}
+.gachireai-plan-banner__logo {
+	display: block;
+	flex: 0 0 auto;
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	background-color: #fff;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+}
+.gachireai-plan-banner__body {
+	display: flex;
+	flex: 1 1 220px;
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+}
+.gachireai-plan-banner__headline {
+	font-size: 16px;
+	font-weight: 700;
+	line-height: 1.4;
+}
+.gachireai-plan-banner__message {
+	font-size: 13px;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.88);
+}
+.gachireai-plan-banner__action {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	padding: 10px 22px;
+	border-radius: 999px;
+	background-color: #fff;
+	box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+	color: #1d2327;
+	font-size: 13px;
+	font-weight: 700;
+	white-space: nowrap;
+}
+.gachireai-plan-banner__action::after {
+	content: "\2192";
+	display: inline-block;
+	transition: transform 0.15s ease;
+}
+.gachireai-plan-banner:hover .gachireai-plan-banner__action,
+.gachireai-plan-banner:focus .gachireai-plan-banner__action {
+	background-color: #f6f7f7;
+}
+.gachireai-plan-banner:hover .gachireai-plan-banner__action::after,
+.gachireai-plan-banner:focus .gachireai-plan-banner__action::after {
+	transform: translateX(3px);
+}
+@media screen and (max-width: 782px) {
+	.gachireai-plan-banner {
+		margin: 14px 10px 4px 0;
+		padding: 16px 18px;
+	}
+	.gachireai-plan-banner__logo {
+		width: 44px;
+		height: 44px;
+		border-radius: 12px;
+	}
+	.gachireai-plan-banner__headline {
+		font-size: 15px;
+	}
+	.gachireai-plan-banner__action {
+		margin-left: 0;
+	}
+}
+.gachireai-plan-banner-notice {
+	display: block;
+	margin: 0 0 12px;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+.gachireai-plan-banner-notice .components-notice__content {
+	margin: 0;
+}
+.editor-notices .gachireai-plan-banner {
+	margin: 0;
+}

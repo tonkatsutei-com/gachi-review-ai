@@ -38,6 +38,11 @@
 				?$license_matrix_note
 				<p class="gachireai-license-matrix__note">{$license_matrix_note}</p>
 				$license_matrix_note?
+				?$license_plan_offer
+				[$license_plan_offer]
+				{% plan-banner.dv %}
+				[/$license_plan_offer]
+				$license_plan_offer?
 			</div>
 		</div>
 	</div>

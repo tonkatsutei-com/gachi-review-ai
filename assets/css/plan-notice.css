@@ -1,0 +1,37 @@
+
+div.gachireai-plan-notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 10px 12px;
+}
+.gachireai-plan-notice .gachireai-plan-notice__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin: 0;
+}
+.gachireai-plan-notice .gachireai-plan-notice__body .button {
+	margin: 0;
+	text-decoration: none;
+}
+.gachireai-plan-notice__dismiss {
+	margin-left: auto;
+	color: #646970;
+	font-size: 12px;
+	line-height: 1.6;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+.gachireai-plan-notice__dismiss:hover,
+.gachireai-plan-notice__dismiss:focus {
+	color: #1d2327;
+}
+.gachireai-plan-notice__dismiss:focus {
+	outline: 1px dashed currentColor;
+	outline-offset: 2px;
+}
