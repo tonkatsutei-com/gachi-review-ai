@@ -262,7 +262,10 @@ final class Rakuten_Client {
 		}
 		return array(
 			'type'      => 'success',
-			'message'   => __( '接続テストに成功しました（楽天ウェブサービスへの接続を確認しました）。', GACHIREAI_TEXT_DOMAIN ),
+			'message'   => __( '接続テストに成功しました（楽天ウェブサービスへの接続を確認しました）。', GACHIREAI_TEXT_DOMAIN )
+				. ( '' === trim( (string) ( $settings['affiliate_id'] ?? '' ) )
+					? ' ' . __( '※メインECに選ぶにも、検索ボタンを出すのにも、アフィリエイトID の入力が必要です。', GACHIREAI_TEXT_DOMAIN )
+					: '' ),
 			'connected' => true,
 		);
 	}

@@ -74,7 +74,7 @@ final class Yahoo_Client {
 			}
 			return array(
 				'type'      => 'success',
-				'message'   => $message,
+				'message'   => $message . ' ' . __( '※メインECに選ぶにも、検索ボタンを出すのにも、アフィリエイトコード（バリューコマース）の入力が必要です。', GACHIREAI_TEXT_DOMAIN ),
 				'connected' => true,
 			);
 		}

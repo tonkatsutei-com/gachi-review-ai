@@ -12,10 +12,7 @@ final class Providers {
 	public static function valid( Settings $settings ): array {
 		$providers = array();
 		$rakuten = (array) $settings->get( Product_Selector::EC_RAKUTEN, array() );
-		if (
-			Connection_Status::is_verified( Product_Selector::EC_RAKUTEN, $settings )
-			&& '' !== trim( (string) ( $rakuten['affiliate_id'] ?? '' ) )
-		) {
+		if ( '' !== trim( (string) ( $rakuten['affiliate_id'] ?? '' ) ) ) {
 			$providers[] = array(
 				'provider' => Product_Selector::EC_RAKUTEN,
 				'label'    => __( '楽天市場', GACHIREAI_TEXT_DOMAIN ),
@@ -25,10 +22,7 @@ final class Providers {
 			);
 		}
 		$yahoo = (array) $settings->get( Product_Selector::EC_YAHOO, array() );
-		if (
-			Connection_Status::is_verified( Product_Selector::EC_YAHOO, $settings )
-			&& '' !== trim( (string) ( $yahoo['affiliate_code'] ?? '' ) )
-		) {
+		if ( '' !== trim( (string) ( $yahoo['affiliate_code'] ?? '' ) ) ) {
 			$providers[] = array(
 				'provider' => Product_Selector::EC_YAHOO,
 				'label'    => __( 'Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN ),
@@ -38,7 +32,7 @@ final class Providers {
 			);
 		}
 		$amazon = (array) $settings->get( Product_Selector::EC_AMAZON, array() );
-		if ( Amazon_Client::is_usable( $amazon, $settings ) ) {
+		if ( '' !== trim( (string) ( $amazon['partner_tag'] ?? '' ) ) ) {
 			$providers[] = array(
 				'provider' => Product_Selector::EC_AMAZON,
 				'label'    => __( 'Amazon', GACHIREAI_TEXT_DOMAIN ),

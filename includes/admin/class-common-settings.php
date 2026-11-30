@@ -589,7 +589,7 @@ final class Common_Settings extends Screen {
 				'label'       => __( 'アフィリエイトID', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 200,
-				'description' => __( '楽天アフィリエイトの ID です（アフィリエイトURLの生成に使います）。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( '楽天アフィリエイトの ID です（アフィリエイトURLの生成に使います）。メインEC・検索ボタンに必要です。※正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN ),
 			),
 			'site_url'       => array(
 				'label'       => __( 'サイトURL', GACHIREAI_TEXT_DOMAIN ),
@@ -633,7 +633,7 @@ final class Common_Settings extends Screen {
 				'label'       => __( 'パートナータグ', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 100,
-				'description' => __( 'Amazon アソシエイトのトラッキング ID（例: xxxxx-22）です。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( 'Amazon アソシエイトのトラッキング ID（例: xxxxx-22）です。メインEC・検索ボタンに必要です。※正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
 	}
@@ -650,7 +650,7 @@ final class Common_Settings extends Screen {
 				'type'        => 'textarea',
 				'max'         => 2000,
 				'rows'        => 4,
-				'description' => __( 'バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください（URL を自動で取り出します）。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( 'バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください（URL を自動で取り出します）。メインEC・検索ボタンに必要です。※正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN ),
 				'normalize'   => array( Yahoo_Client::class, 'extract_affiliate_url' ),
 			),
 		);

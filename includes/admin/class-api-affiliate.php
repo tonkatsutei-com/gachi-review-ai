@@ -1219,6 +1219,11 @@ final class Api_Affiliate extends Screen
 					__('%s（アフィリエイトID/コード未設定）', GACHIREAI_TEXT_DOMAIN),
 					$label
 				);
+			} elseif (Product_Selector::AVAILABILITY_MISSING_CONFIG === $state) {
+				$ec_options[$slug] = sprintf(
+					__('%s（APIキー未設定）', GACHIREAI_TEXT_DOMAIN),
+					$label
+				);
 			} else {
 				$ec_options[$slug] = sprintf(
 					__('%s（未接続）', GACHIREAI_TEXT_DOMAIN),
@@ -1280,7 +1285,7 @@ final class Api_Affiliate extends Screen
 				'label'       => __('パートナータグ（アソシエイトタグ）', GACHIREAI_TEXT_DOMAIN),
 				'type'        => 'text',
 				'max'         => 100,
-				'description' => __('アソシエイトのトラッキング ID（例: example-22）です。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('アソシエイトのトラッキング ID（例: example-22）です。メインECに選ぶにも、検索ボタンを出すのにも必要です。※パートナータグの正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN),
 			),
 		);
 		$definitions[Amazon_Client::USE_CREATORS] = array(
@@ -1295,13 +1300,13 @@ final class Api_Affiliate extends Screen
 			'label'       => __('Credential ID', GACHIREAI_TEXT_DOMAIN),
 			'type'        => 'text',
 			'max'         => 200,
-			'description' => __('Amazon アソシエイトの「CreatorsAPI」タブで作成した資格情報の ID です。', GACHIREAI_TEXT_DOMAIN),
+			'description' => __('Amazon アソシエイトの「CreatorsAPI」タブで作成した資格情報の ID です。メインECに選ぶには（Credential Secret と合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
 		);
 		$definitions[Amazon_Client::CLIENT_SECRET] = array(
 			'label'       => __('Credential Secret', GACHIREAI_TEXT_DOMAIN),
 			'type'        => 'text',
 			'max'         => 200,
-			'description' => __('Credential ID と対になる秘密の値です。', GACHIREAI_TEXT_DOMAIN),
+			'description' => __('Credential ID と対になる秘密の値です。メインECに選ぶには（Credential ID と合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
 		);
 		$definitions[Amazon_Client::VERSION] = array(
 			'label'       => __('Credential version', GACHIREAI_TEXT_DOMAIN),
@@ -1319,7 +1324,7 @@ final class Api_Affiliate extends Screen
 				'label'       => __('Client ID（アプリケーションID）', GACHIREAI_TEXT_DOMAIN),
 				'type'        => 'text',
 				'max'         => 200,
-				'description' => __('Yahoo!デベロッパーネットワークで発行した Client ID です（ショッピングAPI の利用権限が必要）。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('Yahoo!デベロッパーネットワークで発行した Client ID です（ショッピングAPI の利用権限が必要）。メインECに選ぶには（アフィリエイトコードと合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
 			),
 			'affiliate_code' => array(
 				'label'       => __('アフィリエイトコード（バリューコマース）', GACHIREAI_TEXT_DOMAIN),
@@ -1329,7 +1334,7 @@ final class Api_Affiliate extends Screen
 				'normalize'   => static function ($value): string {
 					return Yahoo_Client::extract_affiliate_url((string) $value);
 				},
-				'description' => __('バリューコマースの「自由テキストリンク」の HTML をそのまま貼り付けます（任意・sid 単体では動きません）。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('バリューコマースの「自由テキストリンク」の HTML をそのまま貼り付けます。メインECに選ぶにも、検索ボタンを出すのにも必要です（sid 単体では動きません）。※アフィリエイトコードの正しさは接続テストでは検証できません（商品URLがアフィリエイトURLに置き換わるかまでは確認します）。', GACHIREAI_TEXT_DOMAIN),
 			),
 		);
 	}
@@ -1340,19 +1345,19 @@ final class Api_Affiliate extends Screen
 				'label'       => __('アプリケーションID', GACHIREAI_TEXT_DOMAIN),
 				'type'        => 'text',
 				'max'         => 100,
-				'description' => __('楽天ウェブサービスのアプリケーションIDです。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('楽天ウェブサービスのアプリケーションIDです。メインECに選ぶには（アクセスキーと合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
 			),
 			'access_key'     => array(
 				'label'       => __('アクセスキー', GACHIREAI_TEXT_DOMAIN),
 				'type'        => 'text',
 				'max'         => 200,
-				'description' => __('楽天ウェブサービスのアクセスキーです。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('楽天ウェブサービスのアクセスキーです。メインECに選ぶには（アプリケーションIDと合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
 			),
 			'affiliate_id'   => array(
 				'label'       => __('アフィリエイトID', GACHIREAI_TEXT_DOMAIN),
 				'type'        => 'text',
 				'max'         => 100,
-				'description' => __('楽天アフィリエイトID です。', GACHIREAI_TEXT_DOMAIN),
+				'description' => __('楽天アフィリエイトID です。メインECに選ぶにも、検索ボタンを出すのにも必要です。※アフィリエイトIDの正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN),
 			),
 			'site_url'       => array(
 				'label'       => __('サイトURL（Referer / Origin）', GACHIREAI_TEXT_DOMAIN),
