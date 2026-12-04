@@ -1,7 +1,11 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Source_Shortcode {
 	public const TAG = 'gachireai_source';
 	public const META_CREDITS = 'gachireai_source_credits';
@@ -65,7 +69,7 @@ final class Source_Shortcode {
 		}
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/source-attribution',
 					array(
 						'kind_cite'      => true,
@@ -102,7 +106,7 @@ final class Source_Shortcode {
 		}
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/source-attribution',
 					array(
 						'kind_cite'      => false,

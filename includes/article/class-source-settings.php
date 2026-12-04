@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Collector;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -180,6 +184,7 @@ final class Source_Settings {
 		$threads  = Activator::table( 'threads' );
 		$comments = Activator::table( 'comments' );
 		$cutoff   = wp_date( 'Y-m-d H:i:s', time() - $days * 86400 );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$deleted_comments = $wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$comments} WHERE source = %s AND thread_id IN ( SELECT id FROM {$threads} WHERE source = %s AND collected_at < %s )",
@@ -188,6 +193,7 @@ final class Source_Settings {
 				$cutoff
 			)
 		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$deleted_threads = $wpdb->query(
 			$wpdb->prepare(
 				"DELETE FROM {$threads} WHERE source = %s AND collected_at < %s",

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
@@ -53,6 +57,9 @@ final class Manager {
 		return self::provider( $image, $api_key );
 	}
 	public static function gateway_enabled(): bool {
+		if ( defined( 'GACHIREAI_FREE_BUILD' ) ) {
+			return false;
+		}
 		if ( ! Gateway_Client::is_configured() ) {
 			return false;
 		}

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
@@ -63,9 +67,11 @@ final class Maintenance extends Screen
 	public function handle_backup(): void
 	{
 		$this->require_manager(self::NONCE_BACKUP);
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$selected = isset($_POST[self::BACKUP_SITES_FIELD]) && is_array($_POST[self::BACKUP_SITES_FIELD])
 			? array_map('absint', (array) wp_unslash($_POST[self::BACKUP_SITES_FIELD]))
 			: array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$include_common = isset($_POST[self::BACKUP_COMMON_FIELD]) && '1' === sanitize_key(wp_unslash((string) $_POST[self::BACKUP_COMMON_FIELD]));
 		$json = wp_json_encode(
 			$this->export_payload($selected, $include_common),
@@ -83,7 +89,7 @@ final class Maintenance extends Screen
 		header('Content-Type: application/json; charset=utf-8');
 		header('Content-Disposition: attachment; filename="' . $filename . '"');
 		header('Content-Length: ' . (string) strlen($json));
-		echo $json; 
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		exit;
 	}
 	private function require_manager(string $nonce_action): void
@@ -119,9 +125,11 @@ final class Maintenance extends Screen
 		if (null === $payload) {
 			$this->redirect('mapping_missing');
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$map = isset($_POST[self::RESTORE_MAP_FIELD]) && is_array($_POST[self::RESTORE_MAP_FIELD])
 			? (array) wp_unslash($_POST[self::RESTORE_MAP_FIELD])
 			: array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$overwrite = isset($_POST[self::RESTORE_OVERWRITE_FIELD]) && '1' === sanitize_key(wp_unslash((string) $_POST[self::RESTORE_OVERWRITE_FIELD]));
 		$result = $this->apply_backup($payload, $map, $overwrite);
 		delete_transient(self::PAYLOAD_TRANSIENT_PREFIX . get_current_user_id());
@@ -136,6 +144,7 @@ final class Maintenance extends Screen
 	public function handle_reset(): void
 	{
 		$this->require_manager(self::NONCE_RESET);
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$confirmed = isset($_POST[self::RESET_CONFIRM_FIELD])
 			&& '1' === sanitize_key(wp_unslash((string) $_POST[self::RESET_CONFIRM_FIELD]));
 		if (! $confirmed) {
@@ -153,6 +162,7 @@ final class Maintenance extends Screen
 	public function handle_network_setup(): void
 	{
 		$this->require_manager(self::NONCE_NETWORK);
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$confirmed = isset($_POST[self::NETWORK_CONFIRM_FIELD])
 			&& '1' === sanitize_key(wp_unslash((string) $_POST[self::NETWORK_CONFIRM_FIELD]));
 		if (! $confirmed) {
@@ -161,9 +171,11 @@ final class Maintenance extends Screen
 		if (! Status::capabilities()->can_use_multisite()) {
 			$this->redirect('network_not_pro', array(), self::NETWORK_SECTION_ANCHOR);
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$step = isset($_POST[self::NETWORK_STEP_FIELD])
 			? sanitize_key(wp_unslash((string) $_POST[self::NETWORK_STEP_FIELD]))
 			: '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$subdomain = isset($_POST[self::NETWORK_SUBDOMAIN_FIELD])
 			&& '1' === sanitize_key(wp_unslash((string) $_POST[self::NETWORK_SUBDOMAIN_FIELD]));
 		$setup  = new Network_Setup();
@@ -206,6 +218,7 @@ final class Maintenance extends Screen
 		if (! current_user_can('install_plugins')) {
 			$this->redirect('plugin_no_permission');
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$slug = isset($_POST[self::INSTALL_PLUGIN_FIELD])
 			? sanitize_key(wp_unslash((string) $_POST[self::INSTALL_PLUGIN_FIELD]))
 			: '';
@@ -607,6 +620,8 @@ final class Maintenance extends Screen
 			'recommended_plugins_field'         => esc_attr(self::INSTALL_PLUGIN_FIELD),
 			'recommended_plugins_groups'        => $groups,
 			'recommended_plugins_install_label' => esc_html__('インストール', GACHIREAI_TEXT_DOMAIN),
+			'recommended_plugins_disabled'      => gachireai_is_free_build(),
+			'free_disabled_note'                => esc_html__('無料版ではご利用いただけません。', GACHIREAI_TEXT_DOMAIN),
 			'recommended_plugins_messages'      => $this->recommended_plugins_messages(),
 		);
 	}
@@ -644,6 +659,8 @@ final class Maintenance extends Screen
 			'wp_settings_button_label'    => esc_html__('一括設定', GACHIREAI_TEXT_DOMAIN),
 			'wp_settings_messages'        => $this->wp_settings_messages(),
 			'wp_settings_details_title'   => esc_html__('設定内容', GACHIREAI_TEXT_DOMAIN),
+			'wp_settings_toggle_closed'   => esc_html__('設定内容を見る ▼', GACHIREAI_TEXT_DOMAIN),
+			'wp_settings_toggle_open'     => esc_html__('設定内容を閉じる ▲', GACHIREAI_TEXT_DOMAIN),
 			'wp_settings_legend'          => $this->settings_legend(),
 			'wp_settings_groups'          => $this->wp_settings_definitions(),
 		);
@@ -669,6 +686,8 @@ final class Maintenance extends Screen
 			'theme_details_label'          => '',
 			'theme_settings_legend'        => array(),
 			'theme_settings_groups'        => array(),
+			'theme_disabled'               => false,
+			'free_disabled_note'           => '',
 		);
 		if ($this->common_mode) {
 			return $hidden;
@@ -690,8 +709,12 @@ final class Maintenance extends Screen
 			'theme_settings_button_label'  => esc_html__('実行', GACHIREAI_TEXT_DOMAIN),
 			'theme_settings_messages'      => $this->theme_settings_messages(),
 			'theme_details_label'          => esc_html__('設定内容', GACHIREAI_TEXT_DOMAIN),
+			'theme_toggle_closed'          => esc_html__('設定内容を見る ▼', GACHIREAI_TEXT_DOMAIN),
+			'theme_toggle_open'            => esc_html__('設定内容を閉じる ▲', GACHIREAI_TEXT_DOMAIN),
 			'theme_settings_legend'        => $this->settings_legend(),
 			'theme_settings_groups'        => $this->theme_settings_definitions(),
+			'theme_disabled'               => gachireai_is_free_build(),
+			'free_disabled_note'           => esc_html__('無料版ではご利用いただけません。', GACHIREAI_TEXT_DOMAIN),
 		);
 	}
 	private function wp_settings_definitions(): array
@@ -1036,6 +1059,7 @@ final class Maintenance extends Screen
 	}
 	private function result_plugin_name(): string
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみ（state を変えない）。
 		$slug = isset($_GET['plugin']) ? sanitize_key(wp_unslash((string) $_GET['plugin'])) : '';
 		if ('' === $slug) {
 			return '';
@@ -1060,6 +1084,7 @@ final class Maintenance extends Screen
 		if ($this->common_mode) {
 			return true;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 分岐のみ（nonce は require_manager で検証）。
 		return isset($_POST[self::COMMON_FIELD]) && '1' === sanitize_key(wp_unslash((string) $_POST[self::COMMON_FIELD]));
 	}
 	private function capability(): string
@@ -1173,7 +1198,9 @@ final class Maintenance extends Screen
 			);
 		}
 		if ('restored' === $result) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみ（state を変えない）。
 			$applied = isset($_GET['applied']) ? absint(wp_unslash((string) $_GET['applied'])) : 0;
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみ（state を変えない）。
 			$skipped = isset($_GET['skipped']) ? absint(wp_unslash((string) $_GET['skipped'])) : 0;
 			return array(
 				$this->message(
@@ -1263,7 +1290,7 @@ final class Maintenance extends Screen
 			'network_subdomain_label'     => '',
 			'network_subdir_label'        => '',
 		);
-		if ($this->common_mode) {
+		if ($this->common_mode || gachireai_is_free_build()) {
 			return $hidden;
 		}
 		$is_pro            = Status::capabilities()->can_use_multisite();
@@ -1635,6 +1662,7 @@ final class Maintenance extends Screen
 			if ((string) $table !== (string) $exists) {
 				continue;
 			}
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は固定文字列。
 			$wpdb->query("TRUNCATE TABLE {$table}");
 		}
 	}
@@ -1644,6 +1672,7 @@ final class Maintenance extends Screen
 	}
 	private function result(): string
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみ（state を変えない）。
 		return isset($_GET[self::RESULT_ARG])
 			? sanitize_key(wp_unslash((string) $_GET[self::RESULT_ARG]))
 			: '';
@@ -1655,9 +1684,11 @@ final class Maintenance extends Screen
 	}
 	private function read_upload(): ?array
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		if (! isset($_FILES[self::RESTORE_FILE_FIELD]) || ! is_array($_FILES[self::RESTORE_FILE_FIELD])) {
 			return null;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$file = (array) $_FILES[self::RESTORE_FILE_FIELD];
 		if (UPLOAD_ERR_OK !== (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE)) {
 			return null;
@@ -1669,6 +1700,7 @@ final class Maintenance extends Screen
 		if (self::MAX_UPLOAD_BYTES < (int) ($file['size'] ?? 0)) {
 			return null;
 		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- アップロードの一時ファイル。
 		$raw = (string) file_get_contents($tmp);
 		if ('' === $raw) {
 			return null;

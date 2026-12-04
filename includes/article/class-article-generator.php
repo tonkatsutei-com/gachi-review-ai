@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Positioner;
@@ -26,7 +30,7 @@ use Tonkatsutei\Gachi_Review_AI\Reddit\Reddit_Collector;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
 final class Article_Generator {
 	private const KEYS = array( 'title', 'lead', 'body', 'category', 'tags', 'slug' );
@@ -51,6 +55,7 @@ final class Article_Generator {
 	}
 	public function generate( ?array $product = null, ?array $collected = null, string $ec = '', string $query = '', bool $force = false, ?int $author_id = null, string $genre_id = '', bool $with_eyecatch = true ): array {
 		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			@set_time_limit( 180 );
 		}
 		$profile = new Site_Profile();
@@ -620,6 +625,7 @@ final class Article_Generator {
 			$params[] = $stored;
 		}
 		$params[] = self::MAX_CANDIDATE_THREADS;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, source, external_id, community, title, product_name, permalink, url, score, num_comments, judge, rating FROM {$table} WHERE {$where} ORDER BY score DESC, num_comments DESC, created_utc DESC LIMIT %d",
@@ -703,6 +709,7 @@ final class Article_Generator {
 	private function thread_comments_text( int $thread_id ): string {
 		global $wpdb;
 		$table = Activator::table( 'comments' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$bodies = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT body FROM {$table} WHERE thread_id = %d ORDER BY score DESC LIMIT %d",
@@ -720,6 +727,7 @@ final class Article_Generator {
 	private function has_threads(): bool {
 		global $wpdb;
 		$table = Activator::table( 'threads' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$count = $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
 		return null !== $count && 0 < (int) $count;
 	}
@@ -1000,11 +1008,12 @@ final class Article_Generator {
 			$slug     = (string) $provider['provider'];
 			$class    = (string) $provider['class'];
 			$settings = (array) $provider['settings'];
-			$search   = ( new $class() )->search_url( $product_name, $settings );
 			$is_base  = $slug === $base_ec;
-			$plain_search = method_exists( $class, 'plain_search_url' )
+			$affiliate_search = ( new $class() )->search_url( $product_name, $settings );
+			$plain_search     = method_exists( $class, 'plain_search_url' )
 				? (string) ( new $class() )->plain_search_url( $product_name )
 				: '';
+			$search = '' !== $affiliate_search ? $affiliate_search : $plain_search;
 			$item     = $is_base ? $selected_item : array();
 			$has_link = $is_base && '' !== Box_Renderer::product_link( $item );
 			if ( $is_base && array() !== $item && '' === trim( (string) ( $item['price_fetched_at'] ?? '' ) ) ) {
@@ -1016,7 +1025,7 @@ final class Article_Generator {
 				'status'           => $is_base ? $class::STATUS_MATCHED : Providers::STATUS_SEARCH_ONLY,
 				'message'          => '',
 				'item'             => $item,
-				'search_url'       => $search,
+				'search_url'       => $affiliate_search,
 				'plain_search_url' => $plain_search,
 				'has_item'         => $has_link,
 				'has_box'          => $has_link || '' !== $search,
@@ -1068,7 +1077,7 @@ final class Article_Generator {
 		);
 	}
 	private function affiliate_providers(): array {
-		return Providers::valid( $this->settings );
+		return Providers::search_providers( $this->settings );
 	}
 	private function box_error( \Throwable $e ): string {
 		return sprintf(
@@ -1149,7 +1158,7 @@ final class Article_Generator {
 				'block_source_reviews'  => implode( ',', array_map( 'strval', $block_source_reviews ) ),
 			);
 		}
-		return trim( ( new Div_Renderer() )->render( 'article/article-body', $model ) );
+		return trim( ( new Php_Renderer() )->render( 'article/article-body', $model ) );
 	}
 	private static function dialogue_speaker( string $text ): string {
 		$text = ltrim( $text );
@@ -1250,6 +1259,7 @@ final class Article_Generator {
 		global $wpdb;
 		$item = (array) $affiliate['item'];
 		$now  = current_time( 'mysql' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- 記事生成時の記録（中間データ。一覧は設けない）。
 		$wpdb->insert(
 			Activator::table( 'candidates' ),
 			array(
@@ -1274,12 +1284,12 @@ final class Article_Generator {
 	}
 	private function article_type(): string {
 		$article = (array) $this->settings->get( 'article', array() );
-		$type    = (string) ( $article['article_type'] ?? 'summary' );
+		$type = (string) ( $article['article_type'] ?? 'quote' );
 		$allowed = Status::capabilities()->allowed_article_types();
 		if ( in_array( $type, $allowed, true ) ) {
 			return $type;
 		}
-		return (string) ( $allowed[0] ?? 'summary' );
+		return 'quote';
 	}
 	private static function article_type_label( string $type ): string {
 		$labels = array(

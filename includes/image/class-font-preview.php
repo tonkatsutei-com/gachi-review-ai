@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Font_Preview {
@@ -51,7 +55,7 @@ final class Font_Preview {
 			$base_id = (int) get_post_meta( $top_id, '_gachireai_image_base_attachment_id', true );
 			$path    = 0 < $base_id ? (string) get_attached_file( $base_id ) : (string) get_attached_file( $top_id );
 			if ( '' !== $path && is_readable( $path ) ) {
-				$binary = @file_get_contents( $path ); 
+				$binary = @file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged
 				if ( is_string( $binary ) && '' !== $binary ) {
 					return $binary;
 				}

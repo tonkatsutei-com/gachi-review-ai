@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Widget;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Disclosure_Widget extends \WP_Widget {
 	public function __construct()
 	{
@@ -28,9 +32,9 @@ final class Disclosure_Widget extends \WP_Widget {
 		if ('' === $html) {
 			return;
 		}
-		echo isset($args['before_widget']) ? (string) $args['before_widget'] : ''; 
-		echo $html; 
-		echo isset($args['after_widget']) ? (string) $args['after_widget'] : ''; 
+		echo isset($args['before_widget']) ? (string) $args['before_widget'] : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo isset($args['after_widget']) ? (string) $args['after_widget'] : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	public function form($instance): void
 	{
@@ -39,7 +43,7 @@ final class Disclosure_Widget extends \WP_Widget {
 			: ( new Settings() )->disclosure_heading();
 		$html = '';
 		try {
-			$html = (new Div_Renderer())->render(
+			$html = (new Php_Renderer())->render(
 				'admin/partials/disclosure-widget-form',
 				array(
 					'field_id'    => esc_attr($this->get_field_id('title')),
@@ -52,7 +56,7 @@ final class Disclosure_Widget extends \WP_Widget {
 		} catch (\Throwable $e) {
 			return;
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	public function update($new_instance, $old_instance): array
 	{

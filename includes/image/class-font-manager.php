@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Font_Manager {
 	public const OPTION_KEY = 'gachireai_font_custom';
 	private const DIRECTORY = 'gachireai-fonts';
@@ -86,7 +90,7 @@ final class Font_Manager {
 		if ( '' === $path || ! is_readable( $path ) ) {
 			return '';
 		}
-		$data = @file_get_contents( $path ); 
+		$data = @file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( ! is_string( $data ) || 12 > strlen( $data ) ) {
 			return '';
 		}
@@ -235,11 +239,11 @@ final class Font_Manager {
 		$dir  = self::dir();
 		$path = $dir['path'] . '/' . $slug . '-' . $weight . '.ttf';
 		$tmp  = $path . '.' . getmypid() . '.tmp';
-		if ( false === @file_put_contents( $tmp, $binary ) ) { 
+		if ( false === @file_put_contents( $tmp, $binary ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents, WordPress.PHP.NoSilencedErrors.Discouraged
 			return null;
 		}
-		if ( ! @rename( $tmp, $path ) ) { 
-			@unlink( $tmp ); 
+		if ( ! @rename( $tmp, $path ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename, WordPress.PHP.NoSilencedErrors.Discouraged
+			@unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink, WordPress.PHP.NoSilencedErrors.Discouraged
 			return null;
 		}
 		return self::is_font_file( $path ) ? $path : null;
@@ -284,7 +288,7 @@ final class Font_Manager {
 				),
 			)
 		);
-		$body    = @file_get_contents( $url, false, $context ); 
+		$body    = @file_get_contents( $url, false, $context ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPress.PHP.NoSilencedErrors.Discouraged
 		return is_string( $body ) ? $body : '';
 	}
 	private static function decode_name( string $raw, int $platform ): string {
@@ -325,7 +329,7 @@ final class Font_Manager {
 		if ( '' === $path || ! is_readable( $path ) ) {
 			return false;
 		}
-		$handle = @fopen( $path, 'rb' ); 
+		$handle = @fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen, WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( false === $handle ) {
 			return false;
 		}
@@ -381,7 +385,7 @@ final class Font_Manager {
 			if ( function_exists( 'wp_mkdir_p' ) ) {
 				wp_mkdir_p( $dir['path'] );
 			} else {
-				@mkdir( $dir['path'], 0755, true ); 
+				@mkdir( $dir['path'], 0755, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.PHP.NoSilencedErrors.Discouraged
 			}
 		}
 		return is_dir( $dir['path'] ) && is_writable( $dir['path'] );

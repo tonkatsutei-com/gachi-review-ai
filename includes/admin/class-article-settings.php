@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Positioner;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Renderer;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Sample;
@@ -378,7 +382,7 @@ final class Article_Settings extends Screen {
 				'field_disabled' => $gen_disabled,
 				'disabled_by' => 'eyecatch',
 				'field_locked' => $section_disabled || $generate_disabled,
-				'description' => __( '生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( 'アイキャッチに文字入れする場合の位置です。<br>シンプル以外では、生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。', GACHIREAI_TEXT_DOMAIN ),
 			),
 			'prompt_llm'   => array(
 				'label'       => __( 'プロンプトの英語化', GACHIREAI_TEXT_DOMAIN ),
@@ -419,6 +423,9 @@ final class Article_Settings extends Screen {
 		return array();
 	}
 	private function auto_post_save(): array {
+		if ( gachireai_is_free_build() ) {
+			return array();
+		}
 		$settings = new Settings();
 		$current  = (array) $settings->get( self::ARTICLE_GROUP, array() );
 		$posted   = $this->auto_post_posted();
@@ -467,6 +474,9 @@ final class Article_Settings extends Screen {
 		return $values;
 	}
 	private function auto_post_display_values(): array {
+		if ( gachireai_is_free_build() ) {
+			return array();
+		}
 		$values = $this->auto_post_values();
 		$posted = $this->auto_post_posted();
 		if ( isset( $posted[ Cron_Schedule::KEY ] ) ) {
@@ -561,13 +571,13 @@ final class Article_Settings extends Screen {
 		return new Form( $this->auto_post_definitions() );
 	}
 	private function all_definitions(): array {
-		return array(
+		$definitions = array(
 			'article_type' => array(
 				'label'       => __( '記事タイプ', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'radio',
 				'options'     => array(
-					'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
 					'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
+					'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
 					'experience' => __( '体験談型', GACHIREAI_TEXT_DOMAIN ),
 					'dialogue'   => __( '対話型', GACHIREAI_TEXT_DOMAIN ),
 				),
@@ -577,16 +587,18 @@ final class Article_Settings extends Screen {
 						Status::capabilities()->allowed_article_types()
 					)
 				),
-				'default'     => (string) ( Status::capabilities()->allowed_article_types()[0] ?? 'summary' ),
+			'default'     => 'quote',
 				'driver'      => 'article_type',
-				'description' => __( "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。", GACHIREAI_TEXT_DOMAIN ) . ( gachireai_is_free_build() ? '<br> ' . __( '無料版では「引用型」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN ) : '' ),
 			),
-			Cron_Schedule::KEY => array(
+		);
+		if ( ! gachireai_is_free_build() ) {
+			$definitions[ Cron_Schedule::KEY ] = array(
 				'label'       => __( '投稿時刻', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'cron',
 				'description' => __( "設定した時間に記事を生成します。\n最低間隔は1時間です。\n<strong>分</strong>\n0〜59 の整数を 1 つ入力します。\n範囲・間隔・カンマ区切りは使えません。\n<strong>時</strong>\ncrontab 形式で指定できます。\n0〜23 で、数値（例: 9,12,18）・範囲（例: 9-18）・間隔（例: */2）・カンマ区切りが使えます。\n<strong>日・月・曜日</strong>\n「*」固定（毎日実行）。", GACHIREAI_TEXT_DOMAIN ),
-			),
-			Auto_Post_Scheduler::KEY_ENABLED => array(
+			);
+			$definitions[ Auto_Post_Scheduler::KEY_ENABLED ] = array(
 				'label'       => __( '自動投稿', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'checkbox',
 				'options'     => array(
@@ -594,8 +606,8 @@ final class Article_Settings extends Screen {
 				),
 				'disabled'    => Status::capabilities()->can_use_cron() ? array() : array( '1' ),
 				'description' => __( "指定時刻に自動生成された記事を投稿（公開）します。", GACHIREAI_TEXT_DOMAIN ),
-			),
-			Auto_Post_Scheduler::KEY_CRON_MODE => array(
+			);
+			$definitions[ Auto_Post_Scheduler::KEY_CRON_MODE ] = array(
 				'label'       => __( '実行方式', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'radio',
 				'options'     => array(
@@ -604,15 +616,16 @@ final class Article_Settings extends Screen {
 				),
 				'default'     => Auto_Post_Scheduler::MODE_WP,
 				'description' => __( "自動投稿を実行する仕組みを選択してください。\n<strong>WP-Cron</strong>\nWordPressの標準タイマー機能です。\n疑似タイマー機能であり、サイトへの訪問をきっかけに実行されます。\n<strong>＜メリット＞</strong>\n特に設定しなくても動作します。\n<strong>＜デメリット＞</strong>\n訪問が無いと動きません（投稿されません）。\n訪問時に動作するので表示が重くなります。\n<strong>サーバーcron（推奨）</strong>\nサーバーの crontab（タイマー機能）を利用します。\n<strong>＜メリット＞</strong>\n訪問が無くても動作します（投稿されます）。\n定期的に処理を済ませていくので、訪問した際の表示が軽いです。\n<strong>＜デメリット＞</strong>\nサーバー側の設定が必要です。\nただし、設定ファイルは自動生成しますので、サーバーのコントロールパネルでマニュアルに従って簡単な設定をするだけです。", GACHIREAI_TEXT_DOMAIN ),
-			),
-			'reuse_interval_days' => array(
+			);
+		}
+		$definitions['reuse_interval_days'] = array(
 				'label'       => __( '投稿許可間隔', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'select',
 				'options'     => Reuse_Interval::options(),
 				'default'     => Reuse_Interval::DEFAULT_DAYS,
 				'description' => __( "同じ商品や、同じ商品ジャンルの連続投稿を防止するための設定です。\n<strong>判定の単位</strong>\nサイトのタイプで変わります。\n「総合」＝同じジャンル\n「ジャンル指定」「ニッチ」＝同じ商品\n<strong>設定値</strong>\n一度投稿した商品や商品ジャンルを、次の投稿を許可するまでの間隔を指定してください。\n「制限無」＝制限間隔を設けずすぐに再投稿できます。\n「永久」＝一度記事にしたものは再投稿しません。", GACHIREAI_TEXT_DOMAIN ),
-			),
 		);
+		return $definitions;
 	}
 	private function article_definitions(): array {
 		$all = $this->all_definitions();
@@ -622,6 +635,9 @@ final class Article_Settings extends Screen {
 		);
 	}
 	private function auto_post_definitions(): array {
+		if ( gachireai_is_free_build() ) {
+			return array();
+		}
 		$all = $this->all_definitions();
 		return array(
 			Auto_Post_Scheduler::KEY_ENABLED   => $all[ Auto_Post_Scheduler::KEY_ENABLED ],
@@ -690,8 +706,8 @@ final class Article_Settings extends Screen {
 		foreach ( Providers::valid( new Settings() ) as $provider ) {
 			$valid_ecs[] = (string) ( $provider['provider'] ?? '' );
 		}
-		$ec_disabled = static function ( string $ec ) use ( $valid_ecs ): array {
-			return in_array( $ec, $valid_ecs, true ) ? array() : array( '1' );
+		$ec_disabled = static function ( string $ec ): array {
+			return array();
 		};
 		$toggle = static function ( array $definition = array() ): array {
 			return $definition + array(
@@ -786,10 +802,12 @@ final class Article_Settings extends Screen {
 			array(
 				'label' => esc_html__( '検索ボタン', GACHIREAI_TEXT_DOMAIN ),
 				'keys'  => array_values( Card_Settings::ec_toggle_keys() ),
+				'note'  => $this->card_reward_note(),
 			),
 			array(
 				'label' => esc_html__( '要素', GACHIREAI_TEXT_DOMAIN ),
 				'keys'  => array( Card_Settings::KEY_SHOW_NAME, Card_Settings::KEY_SHOW_PRICE, Card_Settings::KEY_SHOW_DISCLOSURE ),
+				'note'  => '',
 			),
 		);
 		foreach ( $groups as $index => $group ) {
@@ -800,6 +818,7 @@ final class Article_Settings extends Screen {
 				'label'    => (string) $group['label'],
 				'is_color' => false,
 				'checks'   => $this->toggle_checks( (array) $group['keys'] ),
+				'note'     => (string) ( $group['note'] ?? '' ),
 			);
 		}
 		$colors = array_values( $this->card_color_fields() );
@@ -811,6 +830,14 @@ final class Article_Settings extends Screen {
 			$rows[] = $field;
 		}
 		return $rows;
+	}
+	private function card_reward_note(): string {
+		if ( ! Status::capabilities()->is_free() ) {
+			return '';
+		}
+		return gachireai_is_free_build()
+			? __( '無料版では楽天市場以外は報酬が発生しません。', GACHIREAI_TEXT_DOMAIN )
+			: __( 'FREEライセンスでは楽天市場以外は報酬が発生しません。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function toggle_checks( array $keys ): array {
 		$fields = $this->card_form()->build_list(
@@ -875,10 +902,11 @@ final class Article_Settings extends Screen {
 	private function card_current(): array {
 		$selected = Card_Settings::pattern( new Settings() );
 		$previews = $this->style_previews();
+		$labels = Box_Renderer::patterns();
 		return array(
 			'label'   => sprintf(
 				esc_html__( '選択中: %s', GACHIREAI_TEXT_DOMAIN ),
-				esc_html( $selected )
+				esc_html( (string) ( $labels[ $selected ] ?? $selected ) )
 			),
 			'preview' => (string) ( $previews[ $selected ] ?? '' ),
 		);
@@ -908,6 +936,7 @@ final class Article_Settings extends Screen {
 			'article_messages'       => array(),
 			'article_submit_label'   => esc_html__( '保存', GACHIREAI_TEXT_DOMAIN ),
 			'article_submit_action'  => esc_attr( self::AJAX_ACTION_SAVE_ARTICLE ),
+			'auto_post_visible'       => ! gachireai_is_free_build(),
 			'auto_post_form_action'   => esc_url( Tabs::url( Tabs::TAB_ARTICLE ) ),
 			'auto_post_hidden_fields' => array(
 				array(
@@ -941,12 +970,18 @@ final class Article_Settings extends Screen {
 			),
 			'card_title'             => esc_html__( '商品ボックス設定', GACHIREAI_TEXT_DOMAIN ),
 			'card_anchor'            => esc_attr( 'card_settings' ),
-			'card_intro'             => esc_html__( "記事に挿入する商品ボックス（アフィリエイトカード）を設定します。\n表示位置は複数選べ、この設定は生成済みの記事にも反映されます。", GACHIREAI_TEXT_DOMAIN ),
+			'card_intro'             => esc_html__( '記事に挿入する商品ボックス（アフィリエイトカード）を設定します。', GACHIREAI_TEXT_DOMAIN )
+				. '<br>' . esc_html__( '表示位置は複数選べ、この設定は生成済みの記事にも反映されます。', GACHIREAI_TEXT_DOMAIN )
+				. ( Status::capabilities()->is_free()
+					? '<br>' . ( gachireai_is_free_build()
+						? esc_html__( '無料版では「01」しか選択できません。', GACHIREAI_TEXT_DOMAIN )
+						: esc_html__( 'FREEライセンスでは「01」しか選択できません。', GACHIREAI_TEXT_DOMAIN ) )
+					: '' ),
 			'card_pattern_name'      => esc_attr( Card_Settings::GROUP_KEY . '[' . Card_Settings::KEY_PATTERN . ']' ),
 			'card_preview_classes'   => esc_attr( Card_Settings::preview_classes( new Settings() ) ),
 			'card_style_title'       => esc_html__( 'スタイル', GACHIREAI_TEXT_DOMAIN ),
 			'card_style_summary'     => esc_html__( 'スタイルを選ぶ（10 種）', GACHIREAI_TEXT_DOMAIN ),
-			'card_style_note'        => esc_html__( "記事の商品ボックスに使うテンプレートを 1 つ選びます。\nFREEライセンスでは「01」しか選択できません。", GACHIREAI_TEXT_DOMAIN ),
+			'card_style_note'        => '',
 			'card_positions'         => $this->card_positions_fields(),
 			'card_grid'              => $this->card_grid(),
 			'card_color_note'        => esc_html__( "未設定なら現行（テーマの既定色）のままです。\n複数の設定方法に対応しています。\n・▼をクリックして WordPressやテーマのCSS変数を選択。\n・カラーピッカーから色を選択。\n・入力欄にカラーコード（例: #000000）やCSS変数を直接入力。\nボタンの文字色はボタンの色に応じて白黒を自動で選びます。", GACHIREAI_TEXT_DOMAIN ),
@@ -959,9 +994,11 @@ final class Article_Settings extends Screen {
 		) + $this->eyecatch_form_fields() + $this->dialogue_form_fields();
 	}
 	private function posted_array( string $key ): ?array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側で検証済み。
 		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
 			return null;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側で検証済み。
 		return (array) wp_unslash( $_POST[ $key ] );
 	}
 }

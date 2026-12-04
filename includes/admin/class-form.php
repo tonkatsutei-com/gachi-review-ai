@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Article\Cron_Schedule;
 final class Form {
 	private array $definitions;
@@ -101,12 +105,16 @@ final class Form {
 		if ( ( $is_select || $is_radio || $is_number ) && '' === $value ) {
 			$value = (string) ( $definition['default'] ?? '' );
 		}
+		$disabled_values = array_map( 'strval', (array) ( $definition['disabled'] ?? array() ) );
+		if ( '' !== $value && in_array( $value, $disabled_values, true ) ) {
+			$value = (string) ( $definition['default'] ?? '' );
+		}
 		$field      = array(
 			'name'           => esc_attr( $name ),
 			'label'          => esc_html( (string) ( $definition['label'] ?? '' ) ),
 			'value'          => $is_area ? esc_textarea( $value ) : esc_attr( $value ),
 			'placeholder'    => esc_attr( (string) ( $definition['placeholder'] ?? '' ) ),
-			'description'    => wp_kses( (string) ( $definition['description'] ?? '' ), array( 'strong' => array() ) ),
+			'description'    => wp_kses( (string) ( $definition['description'] ?? '' ), array( 'strong' => array(), 'br' => array() ) ),
 			'warning'        => esc_html( (string) ( $definition['warning'] ?? '' ) ),
 			'note'           => (string) ( $definition['note'] ?? '' ),
 			'driver'             => esc_attr( $driver ),

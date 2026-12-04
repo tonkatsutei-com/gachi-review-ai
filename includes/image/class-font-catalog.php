@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Font_Catalog {
 	public const DEFAULT_FONT = 'noto_sans';
 	public const DEFAULT_WEIGHT = '700';

@@ -1,5 +1,9 @@
 <?php
 declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Store;

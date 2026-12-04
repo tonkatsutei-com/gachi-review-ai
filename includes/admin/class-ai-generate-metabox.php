@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Article\Batch_Generator;
 use Tonkatsutei\Gachi_Review_AI\Article\Generate_Progress;
 use Tonkatsutei\Gachi_Review_AI\Setup_Progress;
@@ -34,6 +38,7 @@ final class Ai_Generate_Metabox extends Screen {
 	public function ajax_generate(): void {
 		$this->guard_ajax( self::NONCE_ACTION );
 		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			@set_time_limit( 300 );
 		}
 		$progress = new Setup_Progress();

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Ai_Review;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
@@ -84,6 +88,7 @@ final class Data_Setup extends Screen {
 	public function ajax_save(): void {
 		$this->guard_ajax( self::NONCE_ACTION );
 		$saved = $this->save();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
 		if ( ! in_array( $section, $this->groups(), true ) ) {
 			$section = self::AI_REVIEW_GROUP;
@@ -114,6 +119,7 @@ final class Data_Setup extends Screen {
 	}
 	public function ajax_propose(): void {
 		$this->guard_ajax( self::NONCE_ACTION );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$section = isset( $_POST[ self::PROPOSE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::PROPOSE_FIELD ] ) ) : '';
 		$values = $this->posted_values();
 		if ( ! in_array( $section, array( self::FIVECH_GROUP, self::REDDIT_GROUP ), true ) ) {
@@ -196,6 +202,7 @@ final class Data_Setup extends Screen {
 		return array( 'subreddits' => implode( ', ', $result['subreddits'] ) );
 	}
 	private function save(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
 		foreach ( $this->groups() as $group ) {
 			$this->apply_common_switch( $group );
@@ -267,6 +274,7 @@ final class Data_Setup extends Screen {
 		return ( new Form( $this->definitions( $group ) ) )->sanitize( $raw, $current );
 	}
 	private function posted( string $group = self::FIVECH_GROUP ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		return isset( $_POST[ $group ] ) && is_array( $_POST[ $group ] )
 			? (array) wp_unslash( $_POST[ $group ] )
 			: array();
@@ -281,6 +289,7 @@ final class Data_Setup extends Screen {
 	}
 	private function notices(): array {
 		$notices = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		if ( isset( $_GET[ self::ERROR_ARG ] ) ) {
 			$notices[] = $this->notice( 'error', esc_html( Ai_Review::published_max_error() ) );
 		}
@@ -330,6 +339,15 @@ final class Data_Setup extends Screen {
 		foreach ( $groups as $group ) {
 			$values[ $group ] = array_merge( (array) ( $values[ $group ] ?? array() ), (array) ( $pending[ $group ] ?? array() ) );
 		}
+		$sections = $this->sections( $values, $messages, $header_messages );
+		if ( gachireai_is_free_build() ) {
+			$sections = array_values(
+				array_filter(
+					$sections,
+					static fn( array $section ): bool => self::AI_REVIEW_GROUP === (string) ( $section['section_key'] ?? '' )
+				)
+			);
+		}
 		return array(
 			'form_action'    => esc_url( Tabs::url( Tabs::TAB_REVIEW ) ),
 			'hidden_fields'  => array(
@@ -342,7 +360,7 @@ final class Data_Setup extends Screen {
 					'value' => esc_attr( wp_create_nonce( self::NONCE_ACTION ) ),
 				),
 			),
-			'sections'       => $this->sections( $values, $messages, $header_messages ),
+			'sections'       => $sections,
 			'submit_label'   => '',
 			'submit_action'  => '',
 			'submit_testing' => false,
@@ -763,7 +781,9 @@ final class Data_Setup extends Screen {
 					? array( Ai_Review::MODE_OFF, Ai_Review::MODE_FILL )
 					: array(),
 				'warning'      => Status::capabilities()->is_free()
-					? __( 'FREEライセンスでは「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN )
+					? ( gachireai_is_free_build()
+						? __( '無料版では「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN )
+						: __( 'FREEライセンスでは「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN ) )
 					: '',
 				'description'  => __( '使用できるレビューが最低掲載数に満たない時の挙動を選びます。', GACHIREAI_TEXT_DOMAIN ),
 			),

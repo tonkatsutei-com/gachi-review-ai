@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Common_Tabs {
 	public const PAGE_SLUG = 'gachi-review-ai-common';
 	public const TAB_DASHBOARD = 'dashboard';
@@ -38,6 +42,7 @@ final class Common_Tabs {
 		return sprintf( __( '（共通）%s', GACHIREAI_TEXT_DOMAIN ), self::label( $tab ) );
 	}
 	public static function current(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示の切替のみ（state を変えない）。
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : '';
 		return in_array( $tab, self::slugs(), true ) ? $tab : self::TAB_DASHBOARD;
 	}

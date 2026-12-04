@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Event_Logger {
 	public const TYPE_SELECT = 'select';
 	public const TYPE_COLLECT = 'collect';
@@ -59,6 +63,7 @@ final class Event_Logger {
 		$table = self::table();
 		$limit  = max( 1, $limit );
 		$offset = max( 0, $offset );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は固定文字列。
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, type, level, message, payload, post_id, user_id, elapsed_ms, created_at
@@ -122,6 +127,7 @@ final class Event_Logger {
 			return 0;
 		}
 		$table = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は固定文字列。
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
 	}
 	public static function page_size(): int {
@@ -134,6 +140,7 @@ final class Event_Logger {
 		}
 		$threshold = date( 'Y-m-d H:i:s', strtotime( self::now() ) - self::RETENTION_DAYS * DAY_IN_SECONDS );
 		$table     = self::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は固定文字列。
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $threshold ) );
 	}
 }

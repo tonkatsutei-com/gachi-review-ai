@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Widget;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Disclosure {
 	public const WIDGET_ID_BASE = 'gachireai_disclosure';
 	private const MODE_OPTION = 'gachireai_disclosure_mode';
@@ -75,7 +79,7 @@ final class Disclosure {
 			return;
 		}
 		self::$content_prepended = true;
-		echo self::render_content_area(); 
+		echo self::render_content_area(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	public static function register_area(): void {
 		if ( ! function_exists( 'register_sidebar' ) ) {
@@ -111,7 +115,7 @@ final class Disclosure {
 		}
 		$title = trim( $title );
 		try {
-			return ( new Div_Renderer() )->render(
+			return ( new Php_Renderer() )->render(
 				'front/disclosure-widget',
 				array(
 					'title'            => esc_html( $title ),

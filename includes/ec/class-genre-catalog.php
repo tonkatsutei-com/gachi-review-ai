@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
@@ -169,6 +173,7 @@ final class Genre_Catalog {
 			$sql     .= ' LIMIT %d';
 			$params[] = $limit;
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		$nodes = array();
 		foreach ( (array) $rows as $row ) {
@@ -184,6 +189,7 @@ final class Genre_Catalog {
 		global $wpdb;
 		$ec = Product_Selector::normalize_ec( $ec );
 		$this->ensure_level( $ec, $level, $budget );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT genre_id, name, level FROM ' . Activator::table( 'genres' ) . ' WHERE ec = %s AND level = %d AND excluded = 0 ORDER BY name ASC',
@@ -210,6 +216,7 @@ final class Genre_Catalog {
 			return;
 		}
 		$sql = 'UPDATE ' . Activator::table( 'genres' ) . ' SET excluded = 1 WHERE ec = %s AND genre_id = %s';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, $ec, $genre_id ) );
 	}
 	private function ensure_level( string $ec, int $level, int $budget = 0 ): void {
@@ -248,6 +255,7 @@ final class Genre_Catalog {
 		if ( Product_Selector::EC_AMAZON === $ec ) {
 			return $this->amazon_children( $nav );
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT genre_id, name, level FROM ' . Activator::table( 'genres' ) . ' WHERE ec = %s AND parent_id = %s AND level >= 1 ORDER BY level ASC, name ASC',
@@ -276,6 +284,7 @@ final class Genre_Catalog {
 		if ( '' === $genre_id ) {
 			return array();
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
 				'SELECT ec, parent_id, genre_id, name, level, fetched_at FROM ' . Activator::table( 'genres' ) . ' WHERE ec = %s AND genre_id = %s LIMIT 1',
@@ -464,6 +473,7 @@ final class Genre_Catalog {
 			$sql     .= ' LIMIT %d';
 			$params[] = $limit;
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		$nodes = array();
 		foreach ( (array) $rows as $row ) {
@@ -550,6 +560,7 @@ final class Genre_Catalog {
 				ON DUPLICATE KEY UPDATE parent_id = VALUES(parent_id), name = VALUES(name), level = VALUES(level), excluded = 0, fetched_at = VALUES(fetched_at)";
 			$params[] = (string) ( $row['fetched_at'] ?? '' );
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, $params ) );
 	}
 	private function delete_missing( string $ec, string $nav, array $keep ): void {
@@ -558,6 +569,7 @@ final class Genre_Catalog {
 		if ( array() !== $keep ) {
 			$sql .= ' AND genre_id NOT IN (' . implode( ',', array_fill( 0, count( $keep ), '%s' ) ) . ')';
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, array_merge( array( $ec, $nav ), $keep ) ) );
 	}
 	private function amazon_find( string $genre_id ): array {

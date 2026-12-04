@@ -1,5 +1,9 @@
 <?php
 declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 if (!defined('WP_UNINSTALL_PLUGIN')) {
 	exit;
 }
@@ -15,6 +19,7 @@ $options = array(
 	'gachireai_policy_page_seeded',
 	'gachireai_policy_page_id',
 	'gachireai_policy_page_created',
+	'gachireai_image_levels',
 	'gachi_site_profile',
 	'gachi_db_version',
 );
@@ -39,6 +44,7 @@ $gachireai_cleanup_site = static function () use ( $wpdb, $options, $table_suffi
 	wp_clear_scheduled_hook( 'gachireai_retention_cleanup' );
 	foreach ( $table_suffixes as $suffix ) {
 		$table = $wpdb->prefix . $suffix;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は固定文字列。
 		$wpdb->query( "DROP TABLE IF EXISTS {$table}" );
 	}
 };

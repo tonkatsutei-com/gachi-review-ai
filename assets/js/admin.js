@@ -88,6 +88,95 @@
 			sync_from_driver( driver );
 		}
 	}
+	function sync_style_picker( familySelect ) {
+		var row = familySelect.closest ? familySelect.closest( '[data-gachireai-style-picker]' ) : null;
+		if ( ! row ) {
+			return;
+		}
+		var sub = row.querySelector( '[data-gachireai-style-sub]' );
+		var tpl = row.querySelector( '[data-gachireai-style-sub-template]' );
+		if ( ! sub || ! tpl || ! tpl.content ) {
+			return;
+		}
+		var family  = familySelect.value;
+		var current = sub.value;
+		var all     = tpl.content.querySelectorAll( 'option' );
+		var matched      = [];
+		var has_category = false;
+		for ( var i = 0; i < all.length; i++ ) {
+			if ( all[ i ].getAttribute( 'data-family' ) !== family ) {
+				continue;
+			}
+			matched.push( all[ i ] );
+			if ( all[ i ].getAttribute( 'data-category' ) ) {
+				has_category = true;
+			}
+		}
+		while ( sub.firstChild ) {
+			sub.removeChild( sub.firstChild );
+		}
+		var first = null;
+		var match = null;
+		var append_opt = function ( parent, src ) {
+			var opt = document.createElement( 'option' );
+			opt.value = src.value;
+			opt.textContent = src.textContent;
+			opt.setAttribute( 'data-family', src.getAttribute( 'data-family' ) );
+			parent.appendChild( opt );
+			if ( ! first ) {
+				first = opt;
+			}
+			if ( src.value === current ) {
+				match = opt;
+			}
+		};
+		if ( has_category ) {
+			var groups = {};
+			var order  = [];
+			for ( var j = 0; j < matched.length; j++ ) {
+				var cat = matched[ j ].getAttribute( 'data-category' ) || '';
+				if ( ! groups[ cat ] ) {
+					groups[ cat ] = {
+						label: matched[ j ].getAttribute( 'data-category-label' ) || '',
+						items: []
+					};
+					order.push( cat );
+				}
+				groups[ cat ].items.push( matched[ j ] );
+			}
+			for ( var g = 0; g < order.length; g++ ) {
+				var key = order[ g ];
+				if ( '' !== key ) {
+					var og = document.createElement( 'optgroup' );
+					og.label = groups[ key ].label;
+					for ( var m = 0; m < groups[ key ].items.length; m++ ) {
+						append_opt( og, groups[ key ].items[ m ] );
+					}
+					sub.appendChild( og );
+				} else {
+					for ( var n = 0; n < groups[ key ].items.length; n++ ) {
+						append_opt( sub, groups[ key ].items[ n ] );
+					}
+				}
+			}
+		} else {
+			for ( var k = 0; k < matched.length; k++ ) {
+				append_opt( sub, matched[ k ] );
+			}
+		}
+		if ( match ) {
+			match.selected = true;
+		} else if ( first ) {
+			first.selected = true;
+		}
+		sub.hidden = ( 0 === sub.options.length );
+	}
+	function sync_all_style_pickers() {
+		var list = document.querySelectorAll( '[data-gachireai-style-family]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			sync_style_picker( list[ i ] );
+		}
+	}
 	document.addEventListener( 'change', function ( event ) {
 		var input = event.target;
 		if ( ! input ) {
@@ -95,6 +184,9 @@
 		}
 		if ( input.hasAttribute && input.hasAttribute( 'data-gachireai-driver' ) ) {
 			sync_from_driver( input );
+		}
+		if ( input.hasAttribute && input.hasAttribute( 'data-gachireai-style-family' ) ) {
+			sync_style_picker( input );
 		}
 		if ( 'radio' !== input.type && 'select-one' !== input.type ) {
 			return;
@@ -116,6 +208,11 @@
 		document.addEventListener( 'DOMContentLoaded', sync_all_dependencies );
 	} else {
 		sync_all_dependencies();
+	}
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', sync_all_style_pickers );
+	} else {
+		sync_all_style_pickers();
 	}
 	function sync_master_disable( master ) {
 		var group = master.getAttribute ? master.getAttribute( 'data-gachireai-master' ) : '';
@@ -528,10 +625,41 @@
 				if ( progress ) {
 					progress.remove();
 				}
+				var keep_preview = null;
+				var keep_img     = document.querySelector( '[data-gachireai-font-preview-image]' );
+				var keep_top     = document.querySelector( 'input[name="site_images[top_eyecatch]"]' );
+				var keep_font    = document.querySelector( '[data-gachireai-font]' );
+				var keep_weight  = document.querySelector( '[data-gachireai-font-weight]' );
+				if ( keep_img && keep_top ) {
+					keep_preview = {
+						src: keep_img.getAttribute( 'src' ) || '',
+						top: keep_top.value,
+						font: keep_font ? keep_font.value : '',
+						weight: keep_weight ? keep_weight.value : '',
+					};
+				}
 				form.outerHTML = payload.data.html;
 				replace_ec_form( payload.data.ec_form_html );
 				sync_all_dependencies();
-				sync_all_font_previews();
+				sync_all_style_pickers();
+				var new_preview_img    = document.querySelector( '[data-gachireai-font-preview-image]' );
+				var new_preview_top    = document.querySelector( 'input[name="site_images[top_eyecatch]"]' );
+				var new_preview_font   = document.querySelector( '[data-gachireai-font]' );
+				var new_preview_weight = document.querySelector( '[data-gachireai-font-weight]' );
+				var preview_kept       = !! (
+					keep_preview
+					&& new_preview_img
+					&& keep_preview.src
+					&& new_preview_top
+					&& keep_preview.top === new_preview_top.value
+					&& keep_preview.font === ( new_preview_font ? new_preview_font.value : '' )
+					&& keep_preview.weight === ( new_preview_weight ? new_preview_weight.value : '' )
+				);
+				if ( preview_kept ) {
+					new_preview_img.setAttribute( 'src', keep_preview.src );
+				} else {
+					sync_all_font_previews();
+				}
 				sync_card_form();
 				replace_logs( payload.data.logs_html );
 				sync_exclusive( payload.data.exclusive );
@@ -620,6 +748,7 @@
 					form.outerHTML = payload.data.html;
 					modal.hidden = true;
 					sync_all_dependencies();
+					sync_all_style_pickers();
 					return;
 				}
 				body.outerHTML = payload.data.html;
@@ -696,28 +825,6 @@
 			clear_step_result( button );
 		}
 		submit_form( form, action, button );
-	} );
-	document.addEventListener( 'change', function ( event ) {
-		var input = event.target;
-		if ( ! input || 'image[style_family]' !== input.name ) {
-			return;
-		}
-		if ( event.isTrusted === false ) {
-			return;
-		}
-		if ( 'custom' === input.value || busy ) {
-			return;
-		}
-		var form = input.form || ( input.closest ? input.closest( 'form' ) : null );
-		if ( ! form ) {
-			return;
-		}
-		var save   = form.querySelector( '[data-gachireai-save-images]' );
-		var action = save ? save.getAttribute( 'data-gachireai-ajax' ) : '';
-		if ( ! save || ! action || ! config.ajaxUrl ) {
-			return;
-		}
-		submit_form( form, action, save );
 	} );
 	function render_image_preview( box, url ) {
 		var holder = box.querySelector( '[data-gachireai-image-preview-box]' );

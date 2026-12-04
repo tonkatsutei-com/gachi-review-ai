@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Cron_Schedule {
 	public const KEY = 'cron_schedule';
 	public const MIN_INTERVAL_MINUTES = 60;

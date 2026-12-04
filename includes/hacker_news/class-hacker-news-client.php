@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Hacker_News;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Rate_Limit_Exception;
 final class Hacker_News_Client {
 	private const SEARCH_URL = 'https://hn.algolia.com/api/v1/search';

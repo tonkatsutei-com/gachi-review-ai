@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Policy;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Policy_Page {
 	private const POLICY_PAGE_SEEDED_OPTION = 'gachireai_policy_page_seeded';
 	private const POLICY_PAGE_LEGACY_SHORTCODE = 'gachireai_policy';

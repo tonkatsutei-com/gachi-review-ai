@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Sns;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 final class Sns_Review_Collector {
@@ -35,6 +39,7 @@ final class Sns_Review_Collector {
 		$result['sources'][ $sns ] = array( $keyword );
 		Source_Settings::delete_stale( $sns );
 		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			@set_time_limit( 180 );
 		}
 		$posts = $this->fetch( $sns, $keyword );
@@ -205,12 +210,14 @@ final class Sns_Review_Collector {
 	private function thread_id( string $sns, string $external_id ): int {
 		global $wpdb;
 		$table = Activator::table( 'threads' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE source = %s AND external_id = %s", $sns, $external_id ) );
 		return null === $id ? 0 : (int) $id;
 	}
 	private function comment_exists( string $sns, string $external_id ): bool {
 		global $wpdb;
 		$table = Activator::table( 'comments' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE source = %s AND external_id = %s", $sns, $external_id ) );
 		return null !== $id;
 	}

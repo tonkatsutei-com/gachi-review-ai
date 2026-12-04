@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Connection_Tester;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
@@ -27,9 +31,11 @@ final class Scraping_Settings extends Screen {
 			);
 		}
 		check_admin_referer( self::NONCE_SAVE );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce は check_admin_referer で検証済み。
 		$service = isset( $_POST['service'] ) ? sanitize_key( wp_unslash( (string) $_POST['service'] ) ) : '';
 		$posted  = isset( $_POST[ self::FIELD ] ) ? (string) wp_unslash( $_POST[ self::FIELD ] ) : '';
 		$copy    = isset( $_POST[ self::COPY_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::COPY_FIELD ] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		if ( ! Service_Catalog::exists( $service ) ) {
 			wp_safe_redirect( Tabs::url( Tabs::TAB_SCRAPING ) );
 			exit;
@@ -90,8 +96,10 @@ final class Scraping_Settings extends Screen {
 		$common = is_multisite() ? new Common_Store() : null;
 		$site_rows   = (array) $site->get( 'scraping.services', array() );
 		$common_rows = null !== $common ? (array) $common->get( 'scraping.services', array() ) : array();
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		$result         = isset( $_GET[ self::RESULT_ARG ] ) ? (string) $_GET[ self::RESULT_ARG ] : '';
 		$result_service = isset( $_GET[ self::SERVICE_ARG ] ) ? sanitize_key( (string) $_GET[ self::SERVICE_ARG ] ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$sections = array();
 		foreach ( Service_Catalog::all() as $id => $definition ) {
 			$copy_key   = 'scraping_' . $id;

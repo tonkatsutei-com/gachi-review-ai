@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Provider_Error {
 	public static function message( array $body ): string {
 		$error = $body['error'] ?? null;

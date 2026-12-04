@@ -1,8 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Eyecatch_Shortcode {
 	public const TAG_IMAGE = 'gachireai_eyecatch';
 	public const TAG_NOTICE = 'gachireai_eyecatch_notice';
@@ -28,7 +32,7 @@ final class Eyecatch_Shortcode {
 		}
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/eyecatch',
 					array(
 						'image_url' => esc_url( $url ),
@@ -73,7 +77,7 @@ final class Eyecatch_Shortcode {
 		}
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/eyecatch-notice',
 					array( 'notice_text' => esc_html( $text ) )
 				)
@@ -84,7 +88,7 @@ final class Eyecatch_Shortcode {
 	}
 	private static function shortcode_block( string $shortcode ): string {
 		return trim(
-			( new Div_Renderer() )->render(
+			( new Php_Renderer() )->render(
 				self::TEMPLATE_BLOCK,
 				array( 'block_shortcode' => $shortcode )
 			)

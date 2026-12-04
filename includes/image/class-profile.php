@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -87,9 +91,12 @@ final class Profile {
 		);
 	}
 	private function generate_simple( array $image ): array {
-		$site_name = (string) ( $this->profile->get_site_elements()['site_name'] ?? '' );
-		$seed      = '' !== trim( $site_name ) ? $site_name : (string) get_bloginfo( 'name' );
-		$generated = Simple_Image::profile( $seed );
+		$style = Status::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
+		$param_seed = (string) ( $image['pattern_params'] ?? '' );
+		$avoid_icon = (string) get_option( 'gachireai_last_profile_icon', '' );
+		$generated = Simple_Image::profile( $pattern, $param_seed, $avoid_icon );
+		update_option( 'gachireai_last_profile_icon', (string) ( $generated['icon'] ?? '' ), false );
 		$persona   = $this->profile->get_my_persona();
 		$name      = wp_strip_all_tags( (string) ( $persona['name'] ?? '' ) );
 		$title = '' !== trim( $name )

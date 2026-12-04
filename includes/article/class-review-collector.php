@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Collector;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Fivech\Fivech_Client;
@@ -92,7 +96,9 @@ final class Review_Collector {
 		}
 		if ( '' !== $source && array() === $wanted ) {
 			$result['skipped'] = true;
-			$result['message'] = __( 'この取得元は現在のライセンスでは利用できません。FREE は AI 生成のみ利用できます。', GACHIREAI_TEXT_DOMAIN );
+			$result['message'] = gachireai_is_free_build()
+				? __( 'この取得元は無料版では利用できません。無料版は AI 生成のみ利用できます。', GACHIREAI_TEXT_DOMAIN )
+				: __( 'この取得元は現在のライセンスでは利用できません。FREE は AI 生成のみ利用できます。', GACHIREAI_TEXT_DOMAIN );
 			return $result;
 		}
 		if ( '' === $source && array() === $wanted ) {

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Model_Catalog {
 	public const OPENAI   = 'openai';
 	public const DEEPSEEK = 'deepseek';

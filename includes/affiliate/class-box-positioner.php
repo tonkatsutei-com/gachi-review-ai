@@ -1,13 +1,17 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Box_Positioner {
 	private const META_BOXES = 'gachireai_affiliate_boxes';
 	public static function shortcode_block( string $type ): string {
 		$shortcode = sprintf( '[%s type="%s"]', Box_Shortcode::TAG, $type );
 		return trim(
-			( new Div_Renderer() )->render(
+			( new Php_Renderer() )->render(
 				'article/block-shortcode',
 				array( 'block_shortcode' => $shortcode )
 			)
@@ -37,7 +41,7 @@ final class Box_Positioner {
 				'post_status'      => array( 'publish', 'draft', 'pending', 'future', 'private' ),
 				'numberposts'      => -1,
 				'fields'           => 'ids',
-				'meta_key'         => self::META_BOXES, 
+				'meta_key'         => self::META_BOXES, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'suppress_filters' => false,
 			)
 		);

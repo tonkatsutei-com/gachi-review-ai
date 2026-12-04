@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -27,7 +27,7 @@ final class Multisite {
 			return;
 		}
 		try {
-			$html = ( new Div_Renderer() )->render(
+			$html = ( new Php_Renderer() )->render(
 				'admin/partials/notice',
 				array(
 					'type' => 'warning',
@@ -37,7 +37,7 @@ final class Multisite {
 		} catch ( \RuntimeException $e ) {
 			return;
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	private static function allows_multisite(): bool {
 		return Status::capabilities()->can_use_multisite();

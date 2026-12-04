@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Jev_Client {
 	public const ENDPOINT = 'https://api.typesafe.ai/v1/systemone';
 	public const DEFAULT_MODEL = 'jev-latest';

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Scraping;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Service_Catalog {
 	public const ZENROWS          = 'zenrows';
 	public const BRIGHT_DATA      = 'bright_data';

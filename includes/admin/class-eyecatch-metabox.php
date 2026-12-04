@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Image\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -10,7 +14,7 @@ final class Eyecatch_Metabox extends Screen {
 	private const NONCE_ACTION = 'gachireai_generate_eyecatch';
 	private const NOTICE_PREFIX = 'gachireai_eyecatch_notice_';
 	public function add(): void {
-		$post_id = isset( $_GET['post'] ) ? absint( wp_unslash( (string) $_GET['post'] ) ) : 0; 
+		$post_id = isset( $_GET['post'] ) ? absint( wp_unslash( (string) $_GET['post'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( 0 >= $post_id || '' === (string) get_post_meta( $post_id, 'gachireai_product_name', true ) ) {
 			return;
 		}
@@ -108,6 +112,7 @@ final class Eyecatch_Metabox extends Screen {
 		exit;
 	}
 	private function messages(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ。
 		if ( ! isset( $_GET['gachireai_eyecatch'] ) ) {
 			return array();
 		}

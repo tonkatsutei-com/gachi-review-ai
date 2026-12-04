@@ -21,7 +21,7 @@ final class Site_Create_Progress {
 	public function finish(): void {
 		$path = $this->path();
 		if ( '' !== $path && is_file( $path ) ) {
-			@unlink( $path ); 
+			@unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 	}
 	private function write( string $label, int $phase, int $total ): void {
@@ -41,7 +41,7 @@ final class Site_Create_Progress {
 		if ( ! is_string( $json ) || '' === $json ) {
 			$json = $label;
 		}
-		@file_put_contents( $path, $json, LOCK_EX ); 
+		@file_put_contents( $path, $json, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 	private function path(): string {
 		if ( '' === $this->dir || '' === $this->token ) {

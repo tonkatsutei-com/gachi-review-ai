@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Dialogue_Shortcode {
 	public const TAG = 'gachireai_dialogue';
 	public const SPEAKER_MENTOR = 'mentor';
@@ -44,7 +48,7 @@ final class Dialogue_Shortcode {
 			: '';
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/dialogue-persona',
 					array(
 						'persona_speaker'   => esc_attr( $speaker ),

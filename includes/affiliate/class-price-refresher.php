@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 final class Price_Refresher {
@@ -127,6 +131,7 @@ final class Price_Refresher {
 			}
 			$args[] = $checked_at;
 			$args[] = (int) $row['id'];
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 			$wpdb->query( $wpdb->prepare( $sql, $args ) );
 			return;
 		}
@@ -137,12 +142,14 @@ final class Price_Refresher {
 			$args[] = $fetched_at;
 		}
 		$args[] = $checked_at;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, $args ) );
 	}
 	private function find( string $ec, string $item_code ): array {
 		global $wpdb;
 		$table = Activator::table( 'prices' );
 		$sql   = "SELECT id, ec, item_code, item_price, status, message, fetched_at, checked_at FROM {$table} WHERE ec = %s AND item_code = %s LIMIT 1";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, $ec, $item_code ), ARRAY_A );
 		return is_array( $row ) ? $row : array();
 	}
@@ -152,6 +159,7 @@ final class Price_Refresher {
 		}
 		global $wpdb;
 		$table = Activator::table( 'prices' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 		self::$table_ready = ( $found === $table );
 		return self::$table_ready;

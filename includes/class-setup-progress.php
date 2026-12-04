@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
@@ -27,14 +31,17 @@ final class Setup_Progress {
 		$this->profile  = $profile;
 	}
 	public function tabs(): array {
-		return array(
+		$tabs = array(
 			$this->tab( Tabs::TAB_ASP, $this->asp_sections() ),
 			$this->tab( Tabs::TAB_LLM, $this->ai_sections() ),
-			$this->tab( Tabs::TAB_SCRAPING, $this->scraping_sections() ),
-			$this->tab( Tabs::TAB_SITE, $this->site_sections() ),
-			$this->tab( Tabs::TAB_ARTICLE, $this->article_sections() ),
-			$this->tab( Tabs::TAB_REVIEW, $this->review_sections() ),
 		);
+		if ( ! gachireai_is_free_build() ) {
+			$tabs[] = $this->tab( Tabs::TAB_SCRAPING, $this->scraping_sections() );
+		}
+		$tabs[] = $this->tab( Tabs::TAB_SITE, $this->site_sections() );
+		$tabs[] = $this->tab( Tabs::TAB_ARTICLE, $this->article_sections() );
+		$tabs[] = $this->tab( Tabs::TAB_REVIEW, $this->review_sections() );
+		return $tabs;
 	}
 	public function missing_required(): array {
 		$missing = array();
@@ -95,7 +102,7 @@ final class Setup_Progress {
 	}
 	private function ai_sections(): array {
 		$settings = $this->settings();
-		return array(
+		$sections = array(
 			$this->section(
 				__( '文章生成AI', GACHIREAI_TEXT_DOMAIN ),
 				self::MARK_SINGLE,
@@ -104,23 +111,26 @@ final class Setup_Progress {
 				1,
 				Api_Affiliate::llm_section_key()
 			),
-			$this->section(
+		);
+		if ( ! gachireai_is_free_build() ) {
+			$sections[] = $this->section(
 				__( '判定AI', GACHIREAI_TEXT_DOMAIN ),
 				'',
 				Connection_Status::is_verified( 'jev', $settings ),
 				$this->verified_note( 'jev', __( '未設定ではレビューが判定されません。', GACHIREAI_TEXT_DOMAIN ) ),
 				1,
 				'jev'
-			),
-			$this->section(
+			);
+			$sections[] = $this->section(
 				__( '画像生成AI', GACHIREAI_TEXT_DOMAIN ),
 				'',
 				Connection_Status::is_verified( 'image', $settings ),
 				$this->verified_note( 'image', '' ),
 				1,
 				'image'
-			),
-		);
+			);
+		}
+		return $sections;
 	}
 	private function verified_note( string $group, string $base ): string {
 		if ( Connection_Status::is_revoked( $group, $this->settings() ) ) {
@@ -139,14 +149,17 @@ final class Setup_Progress {
 				'ec'
 			),
 		);
-		$slugs = array( Product_Selector::EC_RAKUTEN, Product_Selector::EC_AMAZON, Product_Selector::EC_YAHOO );
+		$free  = gachireai_is_free_build();
+		$slugs = $free
+			? array( Product_Selector::EC_RAKUTEN )
+			: array( Product_Selector::EC_RAKUTEN, Product_Selector::EC_AMAZON, Product_Selector::EC_YAHOO );
 		foreach ( $slugs as $index => $slug ) {
 			$sections[] = $this->section(
 				Product_Selector::ec_label( $slug ),
-				self::MARK_EC,
+				$free ? self::MARK_SINGLE : self::MARK_EC,
 				Product_Selector::AVAILABILITY_READY === $this->availability_of( $slug ),
-				0 === $index ? __( '*2　一つ以上のECを設定すること。', GACHIREAI_TEXT_DOMAIN ) : '',
-				0 === $index ? count( $slugs ) : 1,
+				$free ? '' : ( 0 === $index ? __( '*2　一つ以上のECを設定すること。', GACHIREAI_TEXT_DOMAIN ) : '' ),
+				$free ? 1 : ( 0 === $index ? count( $slugs ) : 1 ),
 				$slug
 			);
 		}
@@ -221,12 +234,15 @@ final class Setup_Progress {
 		return true;
 	}
 	private function article_sections(): array {
-		return array(
+		$sections = array(
 			$this->section( __( '記事生成投稿設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, $this->is_article_complete(), '', 1, 'article_settings' ),
-			$this->section( __( '自動投稿設定', GACHIREAI_TEXT_DOMAIN ), '', $this->is_auto_post_saved(), '', 1, 'auto_post_settings' ),
-			$this->section( __( 'アイキャッチ設定', GACHIREAI_TEXT_DOMAIN ), '', is_array( $this->settings()->get( 'image', array() ) ) && array() !== $this->settings()->get( 'image', array() ), '', 1, 'eyecatch' ),
-			$this->section( __( '商品ボックス設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, true, '', 1, 'card_settings' ),
 		);
+		if ( ! gachireai_is_free_build() ) {
+			$sections[] = $this->section( __( '自動投稿設定', GACHIREAI_TEXT_DOMAIN ), '', $this->is_auto_post_saved(), '', 1, 'auto_post_settings' );
+		}
+		$sections[] = $this->section( __( 'アイキャッチ設定', GACHIREAI_TEXT_DOMAIN ), '', is_array( $this->settings()->get( 'image', array() ) ) && array() !== $this->settings()->get( 'image', array() ), '', 1, 'eyecatch' );
+		$sections[] = $this->section( __( '商品ボックス設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, true, '', 1, 'card_settings' );
+		return $sections;
 	}
 	private function is_article_complete(): bool {
 		$article = $this->settings()->get( 'article', array() );
@@ -245,8 +261,11 @@ final class Setup_Progress {
 	private function review_sections(): array {
 		$sections = array(
 			$this->section( __( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, true, '', 1, 'ai_review' ),
-			$this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP ),
 		);
+		if ( gachireai_is_free_build() ) {
+			return $sections;
+		}
+		$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
 		$review_note = Status::is_free()
 			? __( '*3　FREE は AI 生成のみのため、実レビューの取得設定は不要です。', GACHIREAI_TEXT_DOMAIN )
 			: __( '*3　一つ以上を取得対象にすること。', GACHIREAI_TEXT_DOMAIN );

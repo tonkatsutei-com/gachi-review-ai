@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -144,8 +148,9 @@ final class Top_Eyecatch {
 			$site_name = (string) get_bloginfo( 'name' );
 		}
 		$style = Status::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
-		$seed  = '' !== trim( $site_name ) ? $site_name : $description;
-		$processed = Simple_Image::eyecatch( $style, $seed );
+		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
+		$param_seed = (string) ( $image['pattern_params'] ?? '' );
+		$processed = Simple_Image::eyecatch( $pattern, $param_seed );
 		$title = '' !== trim( $site_name )
 			? sprintf(
 				__( '%s のトップページ用アイキャッチ', GACHIREAI_TEXT_DOMAIN ),

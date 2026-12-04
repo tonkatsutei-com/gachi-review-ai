@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Retention_Cleaner;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
@@ -135,6 +139,7 @@ final class Activator {
 			if ( '' === $root ) {
 				continue;
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 			$wpdb->query(
 				$wpdb->prepare(
 					"UPDATE `{$table}` SET parent_id = '' WHERE ec = %s AND parent_id = %s AND level >= 1",
@@ -333,6 +338,7 @@ final class Activator {
 			if ( ! in_array( $legacy, $existing, true ) || in_array( $current, $existing, true ) ) {
 				continue;
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 			$wpdb->query( "RENAME TABLE `{$legacy}` TO `{$current}`" );
 		}
 		$legacy_options = array(
@@ -356,6 +362,7 @@ final class Activator {
 		$threads  = self::table( 'threads' );
 		$comments = self::table( 'comments' );
 		if ( self::column_exists( $threads, 'reddit_id' ) && ! self::column_exists( $threads, 'external_id' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名・列名は固定値。
 			$wpdb->query(
 				"ALTER TABLE `{$threads}`
 					ADD COLUMN `source` VARCHAR(16) NOT NULL DEFAULT 'reddit' AFTER `id`,
@@ -369,6 +376,7 @@ final class Activator {
 			);
 		}
 		if ( self::column_exists( $comments, 'reddit_id' ) && ! self::column_exists( $comments, 'external_id' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名・列名は固定値。
 			$wpdb->query(
 				"ALTER TABLE `{$comments}`
 					ADD COLUMN `source` VARCHAR(16) NOT NULL DEFAULT 'reddit' AFTER `id`,
@@ -382,6 +390,7 @@ final class Activator {
 	public static function migrate_genre_schema(): void {
 		global $wpdb;
 		$table = self::table( 'genres' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- information_schema への参照（プレースホルダ使用）。
 		$nullable = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s',
@@ -393,6 +402,7 @@ final class Activator {
 		if ( null === $nullable || 'YES' === (string) $nullable ) {
 			return;
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$wpdb->query( "ALTER TABLE `{$table}` MODIFY COLUMN `fetched_at` DATETIME NULL DEFAULT NULL" );
 	}
 	public static function migrate_genre_reset(): void {
@@ -405,6 +415,7 @@ final class Activator {
 		if ( ! in_array( $table, self::existing_tables(), true ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$wpdb->query( "DELETE FROM `{$table}`" );
 	}
 	public static function migrate_reuse_units_schema(): void {
@@ -412,9 +423,11 @@ final class Activator {
 		$products = self::table( 'products' );
 		$genres   = self::table( 'genres' );
 		if ( ! self::column_exists( $products, 'genre_id' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 			$wpdb->query( "ALTER TABLE `{$products}` ADD COLUMN `genre_id` VARCHAR(32) NOT NULL DEFAULT '' AFTER `keyword`, ADD KEY `genre_id` (`genre_id`)" );
 		}
 		if ( ! self::column_exists( $genres, 'excluded' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 			$wpdb->query( "ALTER TABLE `{$genres}` ADD COLUMN `excluded` TINYINT(1) NOT NULL DEFAULT 0 AFTER `level`" );
 		}
 	}
@@ -422,16 +435,19 @@ final class Activator {
 		global $wpdb;
 		$products = self::table( 'products' );
 		if ( ! self::column_exists( $products, 'excluded' ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 			$wpdb->query( "ALTER TABLE `{$products}` ADD COLUMN `excluded` TINYINT(1) NOT NULL DEFAULT 0 AFTER `post_id`" );
 		}
 	}
 	public static function migrate_drop_keyword_stock(): void {
 		global $wpdb;
 		$table = self::table( 'keywords' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" );
 	}
 	private static function column_exists( string $table, string $column ): bool {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- information_schema への参照（プレースホルダ使用）。
 		$found = $wpdb->get_var(
 			$wpdb->prepare(
 				'SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s',
@@ -444,6 +460,7 @@ final class Activator {
 	}
 	private static function existing_tables(): array {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- SHOW TABLES はプレースホルダを使用できない。
 		$tables = $wpdb->get_col( 'SHOW TABLES' );
 		return is_array( $tables ) ? $tables : array();
 	}

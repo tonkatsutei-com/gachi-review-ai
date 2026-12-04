@@ -53,6 +53,7 @@ final class Site_Builder {
 	}
 	public function build( string $theme, string $ec_choice, string $type_choice, string $article_choice, array $maintenance = array(), ?callable $progress = null ): array {
 		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			@set_time_limit( self::TIME_LIMIT );
 		}
 		$theme = trim( $theme );

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
@@ -134,8 +138,9 @@ final class Eyecatch {
 		}
 		$image = $this->settings->image();
 		$style = Status::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
-		$seed  = '' !== trim( $title ) ? $title : (string) get_the_title( $post_id );
-		$generated = Simple_Image::eyecatch( $style, $seed );
+		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
+		$param_seed = (string) wp_rand( 1, 4294967295 );
+		$generated = Simple_Image::eyecatch( $pattern, $param_seed );
 		$processed = array(
 			'data'   => $generated['data'],
 			'mime'   => $generated['mime'],

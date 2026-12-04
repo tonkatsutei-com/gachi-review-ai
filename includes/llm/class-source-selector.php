@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
 final class Source_Selector {
@@ -30,7 +34,7 @@ final class Source_Selector {
 			$cached = array();
 			return $cached;
 		}
-		$data = json_decode( (string) file_get_contents( $path ), true ); 
+		$data = json_decode( (string) file_get_contents( $path ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- 同梱の読み取り専用データ。
 		if ( ! is_array( $data ) ) {
 			$cached = array();
 			return $cached;

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Image_Catalog {
 	public const CLOUDFLARE = 'cloudflare';
 	public const GOOGLE     = 'google';
@@ -20,7 +24,14 @@ final class Image_Catalog {
 	private const FAMILIES = array(
 		self::FAMILY_SIMPLE       => array(
 			'label'  => 'シンプル（非AI）',
-			'styles' => array( 'simple-solid', 'simple-gradient', 'simple-stripes', 'simple-geometric' ),
+			'styles' => array(
+				'simple-cat-basic',
+				'simple-cat-line',
+				'simple-cat-dot',
+				'simple-cat-grid',
+				'simple-cat-gradient',
+				'simple-cat-texture',
+			),
 		),
 		self::FAMILY_PHOTOREAL    => array(
 			'label'  => '実写・フォトリアル',
@@ -88,6 +99,161 @@ final class Image_Catalog {
 		),
 		'simple-geometric' => array(
 			'label'  => 'シンプル（幾何学模様）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-gradient-horizontal' => array(
+			'label'  => 'シンプル（グラデーション・横）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-gradient-diagonal' => array(
+			'label'  => 'シンプル（グラデーション・斜め）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-stripes-horizontal' => array(
+			'label'  => 'シンプル（ストライプ・横）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-stripes-vertical' => array(
+			'label'  => 'シンプル（ストライプ・縦）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-chevron' => array(
+			'label'  => 'シンプル（シェブロン）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-crosshatch' => array(
+			'label'  => 'シンプル（クロスハッチ）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-basic' => array(
+			'label'  => '単色',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-line' => array(
+			'label'  => 'ライン・ストライプ',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-dot' => array(
+			'label'  => 'ドット・サークル',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-grid' => array(
+			'label'  => 'グリッド・幾何学',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-gradient' => array(
+			'label'  => 'グラデーション・光',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-cat-texture' => array(
+			'label'  => '質感・テクスチャ',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-geometric-checker' => array(
+			'label'  => 'シンプル（幾何学模様・チェッカー）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-geometric-waves' => array(
+			'label'  => 'シンプル（幾何学模様・波）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-dots' => array(
+			'label'  => 'シンプル（水玉）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-dots-staggered' => array(
+			'label'  => 'シンプル（水玉・千鳥）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-concentric' => array(
+			'label'  => 'シンプル（同心円）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-bubbles' => array(
+			'label'  => 'シンプル（バブル）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-memphis' => array(
+			'label'  => 'シンプル（メンフィス）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-grid' => array(
+			'label'  => 'シンプル（方眼）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-gingham' => array(
+			'label'  => 'シンプル（ギンガムチェック）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-triangles' => array(
+			'label'  => 'シンプル（三角形モザイク）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-honeycomb' => array(
+			'label'  => 'シンプル（六角形）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-radial' => array(
+			'label'  => 'シンプル（放射状）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-bokeh' => array(
+			'label'  => 'シンプル（ボケ味）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-aurora' => array(
+			'label'  => 'シンプル（オーロラ）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-washi' => array(
+			'label'  => 'シンプル（和紙）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-noise' => array(
+			'label'  => 'シンプル（ノイズ）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-speedlines' => array(
+			'label'  => 'シンプル（集中線）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-sunburst' => array(
+			'label'  => 'シンプル（サンバースト）',
+			'prompt' => '',
+			'family' => self::FAMILY_SIMPLE,
+		),
+		'simple-pixel' => array(
+			'label'  => 'シンプル（ドット絵）',
 			'prompt' => '',
 			'family' => self::FAMILY_SIMPLE,
 		),
@@ -437,6 +603,83 @@ final class Image_Catalog {
 		}
 		return $styles;
 	}
+	public static function simple_categories(): array {
+		return array(
+			'simple-cat-basic'    => array(
+				'label'  => '単色',
+				'styles' => array( 'simple-solid' ),
+			),
+			'simple-cat-line'     => array(
+				'label'  => 'ライン・ストライプ',
+				'styles' => array( 'simple-stripes', 'simple-stripes-horizontal', 'simple-stripes-vertical', 'simple-chevron', 'simple-crosshatch' ),
+			),
+			'simple-cat-dot'      => array(
+				'label'  => 'ドット・サークル',
+				'styles' => array( 'simple-geometric', 'simple-dots', 'simple-dots-staggered', 'simple-concentric', 'simple-bubbles', 'simple-memphis' ),
+			),
+			'simple-cat-grid'     => array(
+				'label'  => 'グリッド・幾何学',
+				'styles' => array( 'simple-geometric-checker', 'simple-grid', 'simple-gingham', 'simple-triangles', 'simple-honeycomb' ),
+			),
+			'simple-cat-gradient' => array(
+				'label'  => 'グラデーション・光',
+				'styles' => array( 'simple-gradient', 'simple-gradient-horizontal', 'simple-gradient-diagonal', 'simple-radial', 'simple-bokeh', 'simple-aurora' ),
+			),
+			'simple-cat-texture'  => array(
+				'label'  => '質感・テクスチャ',
+				'styles' => array( 'simple-geometric-waves', 'simple-washi', 'simple-noise', 'simple-speedlines', 'simple-sunburst', 'simple-pixel' ),
+			),
+		);
+	}
+	public static function simple_category_of( string $style ): string {
+		$style = self::normalize_style( $style );
+		foreach ( self::simple_categories() as $cat => $def ) {
+			if ( $cat === $style || in_array( $style, (array) $def['styles'], true ) ) {
+				return (string) $cat;
+			}
+		}
+		return '';
+	}
+	private static function pattern_pool( string $category ): array {
+		$cats = self::simple_categories();
+		return isset( $cats[ $category ]['styles'] ) ? array_values( (array) $cats[ $category ]['styles'] ) : array();
+	}
+	public static function default_pattern( string $category ): string {
+		$pool = self::pattern_pool( $category );
+		return (string) ( $pool[0] ?? self::STYLE_SIMPLE_SOLID );
+	}
+	public static function random_pattern( string $category, array $exclude = array() ): string {
+		$pool = self::pattern_pool( $category );
+		if ( array() === $pool ) {
+			return self::STYLE_SIMPLE_SOLID;
+		}
+		if ( array() !== $exclude ) {
+			$filtered = array_values( array_diff( $pool, $exclude ) );
+			if ( array() !== $filtered ) {
+				$pool = $filtered;
+			}
+		}
+		return (string) $pool[ array_rand( $pool ) ];
+	}
+	public static function normalize_pattern( string $pattern ): string {
+		$cats = self::simple_categories();
+		if ( isset( $cats[ $pattern ] ) ) {
+			return self::default_pattern( $pattern );
+		}
+		foreach ( $cats as $def ) {
+			if ( in_array( $pattern, (array) $def['styles'], true ) ) {
+				return $pattern;
+			}
+		}
+		return self::STYLE_SIMPLE_SOLID;
+	}
+	public static function pattern_for_category( string $pattern, string $category ): string {
+		$pool = self::pattern_pool( $category );
+		if ( in_array( $pattern, $pool, true ) ) {
+			return $pattern;
+		}
+		return (string) ( $pool[0] ?? self::STYLE_SIMPLE_SOLID );
+	}
 	public static function family_of( string $style ): string {
 		if ( self::STYLE_CUSTOM === $style ) {
 			return self::STYLE_CUSTOM;
@@ -447,12 +690,9 @@ final class Image_Catalog {
 	public static function is_simple_style( string $style ): bool {
 		return self::FAMILY_SIMPLE === self::family_of( $style );
 	}
-	public static function random_style( string $family ): string {
+	public static function default_style( string $family ): string {
 		$styles = array_keys( self::styles_in_family( $family ) );
-		if ( array() === $styles ) {
-			return self::STYLE_CINEMATIC;
-		}
-		return (string) $styles[ array_rand( $styles ) ];
+		return (string) ( $styles[0] ?? self::STYLE_CINEMATIC );
 	}
 	public static function normalize_style( string $style ): string {
 		if ( self::STYLE_CUSTOM === $style ) {

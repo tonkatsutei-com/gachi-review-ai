@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Article;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 final class Generate_Progress {
 	private const DIRNAME = 'gachireai-progress';
@@ -107,7 +111,7 @@ final class Generate_Progress {
 		if ( ! is_string( $json ) || '' === $json ) {
 			$json = $label;
 		}
-		@file_put_contents( $path, $json, LOCK_EX ); 
+		@file_put_contents( $path, $json, LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 	}
 	public static function finish( int $user_id ): void {
 		Manager::set_progress_callback( null );

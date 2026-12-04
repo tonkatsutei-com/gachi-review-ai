@@ -1099,6 +1099,16 @@ h3.gachireai-block__title {
 	border: 1px solid rgba(0, 0, 0, 0.2);
 	border-radius: 2px;
 }
+.gachireai-style-picker {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+.gachireai-style-picker__family,
+.gachireai-style-picker__style {
+	min-width: 180px;
+}
 .gachireai-image__preview {
 	margin-bottom: 8px;
 }
@@ -1504,6 +1514,32 @@ h3.gachireai-block__title {
 .gachireai-wp-settings__legend-item {
 	display: block;
 	font-weight: 400;
+}
+.gachireai-wp-settings__accordion {
+	display: block;
+	margin-top: 12px;
+	padding-top: 10px;
+	border-top: 1px dashed #dcdcde;
+}
+.gachireai-wp-settings__summary {
+	cursor: pointer;
+	list-style: none;
+	font-weight: 600;
+}
+.gachireai-wp-settings__summary::-webkit-details-marker {
+	display: none;
+}
+.gachireai-wp-settings__summary-open {
+	display: none;
+}
+.gachireai-wp-settings__accordion[open] .gachireai-wp-settings__summary-closed {
+	display: none;
+}
+.gachireai-wp-settings__accordion[open] .gachireai-wp-settings__summary-open {
+	display: inline;
+}
+.gachireai-wp-settings__accordion .gachireai-wp-settings__body {
+	margin-top: 10px;
 }
 .gachireai-section__desc--row {
 	display: flex;

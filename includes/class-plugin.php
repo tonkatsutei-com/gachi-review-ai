@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Sample;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Shortcode;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
@@ -26,16 +30,21 @@ final class Plugin {
 		return self::$instance;
 	}
 	public function init(): void {
-		if ( is_multisite() ) {
+		$free = gachireai_is_free_build();
+		if ( ! $free && is_multisite() ) {
 			add_action( 'wp_initialize_site', array( Activator::class, 'activate_new_site' ) );
 			add_action( 'admin_init', array( Network_Setup::class, 'maybe_network_activate_recorded_plugins' ) );
 		}
-		if ( Multisite::should_show_network_notice() ) {
+		if ( ! $free && Multisite::should_show_network_notice() ) {
 			add_action( 'network_admin_notices', array( Multisite::class, 'render_network_notice' ) );
 		}
-		add_action( 'admin_init', array( Status::class, 'maybe_refresh' ) );
-		if ( Multisite::is_enabled_on_current_blog() ) {
-			Auto_Post_Scheduler::apply_cron_runtime();
+		if ( ! $free ) {
+			add_action( 'admin_init', array( Status::class, 'maybe_refresh' ) );
+		}
+		if ( $free || Multisite::is_enabled_on_current_blog() ) {
+			if ( ! $free ) {
+				Auto_Post_Scheduler::apply_cron_runtime();
+			}
 			$this->register_hooks();
 		}
 		if ( is_admin() ) {
@@ -43,6 +52,7 @@ final class Plugin {
 		}
 	}
 	private function register_hooks(): void {
+		$free = gachireai_is_free_build();
 		add_action( 'admin_init', array( Activator::class, 'maybe_upgrade' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_ec_to_scope' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_genre_parent' ) );
@@ -54,10 +64,12 @@ final class Plugin {
 		add_action( 'admin_init', array( Activator::class, 'migrate_disclosure' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_disclosure_widget' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_verified_records' ) );
-		Auto_Post_Scheduler::register_hooks();
-		add_action( 'admin_init', array( Auto_Post_Scheduler::class, 'sync' ) );
-		Retention_Cleaner::register_hooks();
-		add_action( 'admin_init', array( Retention_Cleaner::class, 'sync' ) );
+		if ( ! $free ) {
+			Auto_Post_Scheduler::register_hooks();
+			add_action( 'admin_init', array( Auto_Post_Scheduler::class, 'sync' ) );
+			Retention_Cleaner::register_hooks();
+			add_action( 'admin_init', array( Retention_Cleaner::class, 'sync' ) );
+		}
 		Box_Shortcode::register();
 		Source_Shortcode::register();
 		Eyecatch_Shortcode::register();
@@ -65,10 +77,14 @@ final class Plugin {
 		Dialogue_Shortcode::register();
 		Top_Page_Shortcode::register();
 		Ogp::register();
-		Sister_Sites::register();
+		if ( ! $free ) {
+			Sister_Sites::register();
+		}
 		Disclosure::register();
-		Sitemap::register();
-		Update_Checker::register();
+		if ( ! $free ) {
+			Sitemap::register();
+			Update_Checker::register();
+		}
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_front_assets' ) );
 	}
 	public function enqueue_front_assets(): void {

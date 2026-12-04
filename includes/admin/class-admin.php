@@ -1,11 +1,15 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
 use Tonkatsutei\Gachi_Review_AI\Article\Generate_Progress;
 use Tonkatsutei\Gachi_Review_AI\Multisite;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Admin {
 	private static ?Admin $instance = null;
 	private ?Dashboard $dashboard = null;
@@ -25,18 +29,27 @@ final class Admin {
 		return self::$instance;
 	}
 	public function init(): void {
+		$free = gachireai_is_free_build();
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
-		add_action( 'admin_init', array( License_Settings::class, 'maybe_save' ) );
+		if ( ! $free ) {
+			add_action( 'admin_init', array( License_Settings::class, 'maybe_save' ) );
+		}
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		Plan_Notice::register();
-		add_action( 'wp_ajax_' . Plan_Notice::AJAX_ACTION, array( Plan_Notice::class, 'ajax_dismiss' ) );
-		if ( is_multisite() ) {
+		if ( ! $free ) {
+			Plan_Notice::register();
+			add_action( 'wp_ajax_' . Plan_Notice::AJAX_ACTION, array( Plan_Notice::class, 'ajax_dismiss' ) );
+		}
+		if ( $free ) {
+			Free_Upsell_Notice::register();
+			add_action( 'wp_ajax_' . Free_Upsell_Notice::AJAX_ACTION, array( Free_Upsell_Notice::class, 'ajax_dismiss' ) );
+		}
+		if ( ! $free && is_multisite() ) {
 			add_action( 'network_admin_menu', array( $this, 'register_common_menus' ) );
 			add_action( 'admin_post_' . Common_Settings::ACTION_SAVE, array( $this->common_settings(), 'handle_save' ) );
 			add_action( 'admin_post_' . Site_Create::ACTION, array( new Site_Create(), 'handle_submit' ) );
 			add_action( 'wp_ajax_' . Site_Create::AJAX_ACTION, array( new Site_Create(), 'ajax_generate' ) );
 		}
-		if ( ! Multisite::is_enabled_on_current_blog() ) {
+		if ( ! $free && ! Multisite::is_enabled_on_current_blog() ) {
 			return;
 		}
 		add_action( 'admin_init', array( $this->site_setup(), 'maybe_save' ) );
@@ -108,23 +121,15 @@ final class Admin {
 		add_action( 'admin_post_' . Maintenance::ACTION_WP_SETTINGS, array( $maintenance, 'handle_wp_settings' ) );
 		add_action( 'admin_post_' . Maintenance::ACTION_INSTALL_THEME, array( $maintenance, 'handle_install_theme' ) );
 		add_action( 'admin_post_' . Maintenance::ACTION_THEME_SETTINGS, array( $maintenance, 'handle_theme_settings' ) );
-		add_action( 'admin_post_' . Scraping_Settings::ACTION_SAVE, array( $this->scraping_settings(), 'handle_save' ) );
+		if ( ! $free ) {
+			add_action( 'admin_post_' . Scraping_Settings::ACTION_SAVE, array( $this->scraping_settings(), 'handle_save' ) );
+		}
 		$eyecatch_metabox = $this->eyecatch_metabox();
 		add_action( 'add_meta_boxes_post', array( $eyecatch_metabox, 'add' ) );
 		add_action( 'admin_post_' . Eyecatch_Metabox::ACTION, array( $eyecatch_metabox, 'handle' ) );
 		$ai_generate_metabox = $this->ai_generate_metabox();
 		add_action( 'add_meta_boxes_post', array( $ai_generate_metabox, 'add' ) );
 		add_action( 'wp_ajax_' . Ai_Generate_Metabox::AJAX_ACTION, array( $ai_generate_metabox, 'ajax_generate' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_GENERATE, array( $this->dashboard(), 'ajax_generate' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_EYECATCH, array( $this->dashboard(), 'ajax_eyecatch' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_BULK, array( $this->dashboard(), 'ajax_bulk' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_FORCE, array( $this->dashboard(), 'ajax_force_generate' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_SELECT, array( $this->dashboard(), 'ajax_select' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_FORCE_SELECT, array( $this->dashboard(), 'ajax_force_select' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_REVIEWS, array( $this->dashboard(), 'ajax_reviews' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_CLEAR, array( $this->dashboard(), 'ajax_clear' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_MARK_POSTED, array( $this->dashboard(), 'ajax_mark_posted' ) );
-		add_action( 'wp_ajax_' . Dashboard::AJAX_ACTION_MARK_EXCLUDED, array( $this->dashboard(), 'ajax_mark_excluded' ) );
 	}
 	private function enqueue_plan_banner_style(): void {
 		$path = GACHIREAI_PLUGIN_DIR . 'assets/css/plan-banner.css';
@@ -206,21 +211,7 @@ final class Admin {
 				array(
 					'ajaxUrl'         => admin_url( 'admin-ajax.php' ),
 					'fontPreviewAction' => Site_Setup::AJAX_ACTION_FONT_PREVIEW,
-					'dashboardActions' => array(
-						'select'   => Dashboard::AJAX_ACTION_SELECT,
-						'reviews'  => Dashboard::AJAX_ACTION_REVIEWS,
-						'generate' => Dashboard::AJAX_ACTION_GENERATE,
-						'eyecatch' => Dashboard::AJAX_ACTION_EYECATCH,
-						'bulk'     => Dashboard::AJAX_ACTION_BULK,
-					),
 					'progressLabels'  => array(
-						Dashboard::AJAX_ACTION_SELECT   => __( '商品を選定中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_FORCE_SELECT => __( '商品を選定中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_REVIEWS  => __( 'レビューを取得中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_GENERATE => __( '記事即時生成中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_EYECATCH => __( 'アイキャッチ画像を生成中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_BULK     => __( '一括生成・公開を実行中...', GACHIREAI_TEXT_DOMAIN ),
-						Dashboard::AJAX_ACTION_FORCE    => __( '記事即時生成中...', GACHIREAI_TEXT_DOMAIN ),
 						Site_Setup::AJAX_ACTION_GENERATE_FAVICON        => __( 'ファビコンを生成中...', GACHIREAI_TEXT_DOMAIN ),
 						Site_Setup::AJAX_ACTION_GENERATE_PROFILE_PHOTO  => __( 'プロフィール画像を生成中...', GACHIREAI_TEXT_DOMAIN ),
 						Site_Create::AJAX_ACTION => __( 'サイトを生成中...', GACHIREAI_TEXT_DOMAIN ),
@@ -377,7 +368,7 @@ final class Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( ! Multisite::is_enabled_on_current_blog() ) {
+		if ( ! gachireai_is_free_build() && ! Multisite::is_enabled_on_current_blog() ) {
 			$this->render_license_only();
 			return;
 		}
@@ -399,7 +390,11 @@ final class Admin {
 				$this->data_setup()->render();
 				break;
 			case Tabs::TAB_SCRAPING:
-				$this->scraping_settings()->render();
+				if ( gachireai_is_free_build() ) {
+					$this->dashboard()->render();
+				} else {
+					$this->scraping_settings()->render();
+				}
 				break;
 			case Tabs::TAB_MAINTENANCE:
 				$this->maintenance()->render();
@@ -413,6 +408,7 @@ final class Admin {
 	private function render_license_only(): void {
 		$model = array(
 			'page_title' => esc_html__( 'ライセンス認証', GACHIREAI_TEXT_DOMAIN ),
+			'license_visible' => true,
 			'notices'    => array(
 				array(
 					'type' => 'warning',
@@ -422,7 +418,7 @@ final class Admin {
 		) + License_Settings::form_model() + Screen::plugin_badge();
 		$html = '';
 		try {
-			$html = ( new Div_Renderer() )->render( 'admin/license-only', $model );
+			$html = ( new Php_Renderer() )->render( 'admin/license-only', $model );
 		} catch ( \RuntimeException $e ) {
 			wp_die(
 				esc_html( $e->getMessage() ),
@@ -430,6 +426,6 @@ final class Admin {
 				array( 'response' => 500 )
 			);
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }

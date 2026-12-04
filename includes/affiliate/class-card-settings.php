@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Card_Settings {
 	public const GROUP_KEY = 'card';
 	public const KEY_PATTERN = 'pattern';
@@ -250,7 +254,7 @@ final class Card_Settings {
 		$toggles = self::toggles( $settings );
 		$colors  = self::colors( $settings );
 		$css     = trim(
-			( new Div_Renderer() )->render(
+			( new Php_Renderer() )->render(
 				'front/card-style',
 				array(
 					'card_hide_price'        => $with_toggles && '0' === $toggles[ self::KEY_SHOW_PRICE ],

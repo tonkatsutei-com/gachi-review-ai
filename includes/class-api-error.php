@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Api_Error {
 	public const ORIGINAL_MAX = 300;
 	public static function excerpt( string $raw, int $max = self::ORIGINAL_MAX ): string {

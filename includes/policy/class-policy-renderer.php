@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Policy;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Policy_Renderer {
 	public function content(): string {
-		return ( new Div_Renderer() )->render( 'policy/policy' );
+		return ( new Php_Renderer() )->render( 'policy/policy' );
 	}
 }

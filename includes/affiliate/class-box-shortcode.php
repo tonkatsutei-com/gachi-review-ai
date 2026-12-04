@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Box_Shortcode {
@@ -22,8 +26,9 @@ final class Box_Shortcode {
 			return '';
 		}
 		$settings = new Settings();
-		$providers = Providers::valid( $settings );
-		$info      = Providers::render_info_from( $providers );
+		$providers    = Providers::search_providers( $settings );
+		$credentialed = Providers::valid( $settings );
+		$info         = Providers::render_info_from( $providers );
 		$valid     = self::filter_boxes( $boxes, $info );
 		if ( array() === $valid ) {
 			return '';
@@ -36,9 +41,9 @@ final class Box_Shortcode {
 		$base     = self::base_box( $valid, $base_ec );
 		$item     = (array) ( $base['item'] ?? array() );
 		$searches = self::search_buttons( $valid, $info, Card_Settings::enabled_ecs( $settings ), $plain );
-		$item = self::refresh_price( $item, (string) ( $base['provider'] ?? '' ), $providers );
+		$item = self::refresh_price( $item, (string) ( $base['provider'] ?? '' ), $credentialed );
 		if ( $plain ) {
-			$item = self::plain_item( $item, (string) ( $base['provider'] ?? '' ), $providers );
+			$item = self::plain_item( $item, (string) ( $base['provider'] ?? '' ), $credentialed );
 		}
 		try {
 			return ( new Box_Renderer() )->render( $item, $searches, $is_cta, $product_name, $pattern, $plain );
@@ -121,13 +126,12 @@ final class Box_Shortcode {
 		return $searches;
 	}
 	private static function search_link( array $box, bool $plain ): string {
+		$affiliate = trim( (string) ( $box['search_url'] ?? '' ) );
+		$plain_url = trim( (string) ( $box['plain_search_url'] ?? '' ) );
 		if ( $plain ) {
-			$plain_url = trim( (string) ( $box['plain_search_url'] ?? '' ) );
-			if ( '' !== $plain_url ) {
-				return $plain_url;
-			}
+			return '' !== $plain_url ? $plain_url : $affiliate;
 		}
-		return trim( (string) ( $box['search_url'] ?? '' ) );
+		return '' !== $affiliate ? $affiliate : $plain_url;
 	}
 	private static function plain_item( array $item, string $slug, array $providers ): array {
 		if ( array() === $item ) {

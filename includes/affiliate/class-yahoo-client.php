@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Yahoo_Client {
 	public const ENDPOINT = 'https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch';
 	public const CATEGORY_ENDPOINT = 'https://shopping.yahooapis.jp/ShoppingWebService/V1/json/categorySearch';

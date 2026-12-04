@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Provider_Exception extends \RuntimeException {
 	private const RETRYABLE = array( 429, 500, 502, 503, 504 );
 	private int $status;

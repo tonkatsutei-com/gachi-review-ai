@@ -1,9 +1,0 @@
-
-<a class="gachireai-plan-banner gachireai-plan-banner--{$tone}" href="{$url}" target="_blank" rel="noopener">
-	<img class="gachireai-plan-banner__logo" src="{$image}" alt="" width="56" height="56" decoding="async">
-	<span class="gachireai-plan-banner__body">
-		<span class="gachireai-plan-banner__headline">{$headline}</span>
-		<span class="gachireai-plan-banner__message">{$message}</span>
-	</span>
-	<span class="gachireai-plan-banner__action">{$label}</span>
-</a>

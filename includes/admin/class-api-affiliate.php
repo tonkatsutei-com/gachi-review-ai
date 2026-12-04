@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
@@ -604,9 +608,9 @@ final class Api_Affiliate extends Screen
 	private function form_keys(string $tab): array
 	{
 		if (self::TAB_ASP === $tab) {
-			return array(self::KEY_EC, self::KEY_RAKUTEN, self::KEY_AMAZON, self::KEY_YAHOO);
+			return gachireai_is_free_build() ? array(self::KEY_EC, self::KEY_RAKUTEN) : array(self::KEY_EC, self::KEY_RAKUTEN, self::KEY_AMAZON, self::KEY_YAHOO);
 		}
-		return array(self::KEY_LLM, self::KEY_JEV, self::KEY_IMAGE);
+		return gachireai_is_free_build() ? array(self::KEY_LLM) : array(self::KEY_LLM, self::KEY_JEV, self::KEY_IMAGE);
 	}
 	public static function llm_section_key(): string
 	{
@@ -741,6 +745,7 @@ final class Api_Affiliate extends Screen
 	}
 	private function current_tab(): string
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示の切替のみ（state を変えない）。
 		$tab = isset($_GET['tab']) ? sanitize_key(wp_unslash((string) $_GET['tab'])) : '';
 		return in_array($tab, $this->tab_slugs(), true) ? $tab : self::TAB_LLM;
 	}
@@ -1197,10 +1202,17 @@ final class Api_Affiliate extends Screen
 			) as $slug => $label
 		) {
 			if (! Status::capabilities()->can_use_ec($slug)) {
-				$ec_options[$slug] = sprintf(
-					__('%s（このライセンスでは使えません）', GACHIREAI_TEXT_DOMAIN),
-					$label
-				);
+				if (gachireai_is_free_build()) {
+					$ec_options[$slug] = sprintf(
+						__('%s（無料版では選択できません）', GACHIREAI_TEXT_DOMAIN),
+						$label
+					);
+				} else {
+					$ec_options[$slug] = sprintf(
+						__('%s（このライセンスでは使えません）', GACHIREAI_TEXT_DOMAIN),
+						$label
+					);
+				}
 				$ec_disabled[] = $slug;
 				continue;
 			}

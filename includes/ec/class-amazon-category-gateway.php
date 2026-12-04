@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Api_Error;
 use Tonkatsutei\Gachi_Review_AI\License\Client as License_Client;
 use Tonkatsutei\Gachi_Review_AI\License\Store as License_Store;

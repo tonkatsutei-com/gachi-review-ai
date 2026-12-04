@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Fivech;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Rate_Limit_Exception;
 final class Fivech_Client {
 	private const BBSMENU_CACHE_KEY = 'gachireai_5ch_bbsmenu_v2';

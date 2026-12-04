@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Tabs {
 	public const PAGE_SLUG = 'gachi-review-ai';
 	public const TAB_DASHBOARD = 'dashboard';
@@ -43,7 +47,11 @@ final class Tabs {
 		return __( 'ダッシュボード', GACHIREAI_TEXT_DOMAIN );
 	}
 	public static function current(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示の切替のみ（state を変えない）。
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : '';
+		if ( gachireai_is_free_build() && self::TAB_SCRAPING === $tab ) {
+			return self::TAB_DASHBOARD;
+		}
 		return in_array( $tab, self::slugs(), true ) ? $tab : self::TAB_DASHBOARD;
 	}
 	public static function url( string $tab, array $args = array() ): string {
@@ -53,6 +61,9 @@ final class Tabs {
 	public static function models( string $current ): array {
 		$tabs = array();
 		foreach ( self::slugs() as $tab ) {
+			if ( gachireai_is_free_build() && self::TAB_SCRAPING === $tab ) {
+				continue;
+			}
 			$tabs[] = array(
 				'tab_label'  => esc_html( self::label( $tab ) ),
 				'tab_url'    => esc_url( self::url( $tab ) ),

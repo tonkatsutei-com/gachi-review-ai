@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -77,6 +81,7 @@ final class Ec_Review_Rewriter {
 		}
 		global $wpdb;
 		$table = Activator::table( 'comments' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$body = $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT body FROM {$table} WHERE thread_id = %d ORDER BY score DESC LIMIT 1",

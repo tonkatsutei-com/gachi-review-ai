@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Icons;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -8,6 +12,28 @@ final class Providers {
 	public const STATUS_SEARCH_ONLY = 'search_only';
 	public static function icon( string $slug ): string {
 		return Icons::ec( $slug );
+	}
+	public static function search_providers( Settings $settings ): array {
+		$definitions = array(
+			Product_Selector::EC_RAKUTEN => array( 'label' => __( '楽天市場', GACHIREAI_TEXT_DOMAIN ), 'class' => Rakuten_Client::class ),
+			Product_Selector::EC_YAHOO   => array( 'label' => __( 'Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN ), 'class' => Yahoo_Client::class ),
+			Product_Selector::EC_AMAZON  => array( 'label' => __( 'Amazon', GACHIREAI_TEXT_DOMAIN ), 'class' => Amazon_Client::class ),
+		);
+		$enabled   = Card_Settings::enabled_ecs( $settings );
+		$providers = array();
+		foreach ( $definitions as $slug => $definition ) {
+			if ( ! in_array( (string) $slug, $enabled, true ) ) {
+				continue;
+			}
+			$providers[] = array(
+				'provider' => (string) $slug,
+				'label'    => (string) $definition['label'],
+				'class'    => (string) $definition['class'],
+				'settings' => (array) $settings->get( (string) $slug, array() ),
+				'icon'     => self::icon( (string) $slug ),
+			);
+		}
+		return $providers;
 	}
 	public static function valid( Settings $settings ): array {
 		$providers = array();

@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\License\Store;
 final class License_Settings
@@ -160,6 +164,7 @@ final class License_Settings
 		if (self::ACTION_AUTH !== sanitize_key(wp_unslash((string) $_POST[self::ACTION_FIELD]))) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- 分岐のみ（nonce は下で検証）。
 		$common = isset($_POST[self::COMMON_FIELD]) && '1' === sanitize_key(wp_unslash((string) $_POST[self::COMMON_FIELD]));
 		if (! current_user_can($common ? 'manage_network' : 'manage_options')) {
 			wp_die(
@@ -169,6 +174,7 @@ final class License_Settings
 			);
 		}
 		check_admin_referer(self::NONCE_ACTION);
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は上で検証済み。
 		$posted = isset($_POST[self::KEY_FIELD]) && is_scalar($_POST[self::KEY_FIELD])
 			? trim((string) wp_unslash($_POST[self::KEY_FIELD]))
 			: '';
@@ -188,6 +194,7 @@ final class License_Settings
 	}
 	private static function result_messages(): array
 	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		$result = isset($_GET[self::RESULT_ARG])
 			? sanitize_key(wp_unslash((string) $_GET[self::RESULT_ARG]))
 			: '';

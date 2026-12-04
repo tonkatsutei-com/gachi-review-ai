@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Catalog;
+use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
 class Settings {
 	public const OPTION_KEY = 'gachireai_settings';
@@ -36,6 +41,7 @@ class Settings {
 	protected array $data;
 	protected bool $common_fallback = true;
 	private ?array $common_overrides_cache = null;
+	private ?array $image_preview = null;
 	public function __construct() {
 		$saved      = $this->load_data();
 		$this->data = is_array( $saved ) ? $saved : array();
@@ -296,7 +302,7 @@ class Settings {
 		);
 	}
 	public function image(): array {
-		$image = $this->get( 'image', array() );
+		$image = null !== $this->image_preview ? $this->image_preview : $this->get( 'image', array() );
 		if ( ! is_array( $image ) ) {
 			$image = array();
 		}
@@ -305,6 +311,10 @@ class Settings {
 				? (string) $source[ $key ]
 				: $default;
 		};
+		$style   = self::normalize_image_style( $value( $image, 'style', 'cinematic' ) );
+		$pattern = Image_Catalog::is_simple_style( $style )
+			? Image_Catalog::pattern_for_category( $value( $image, 'pattern', '' ), $style )
+			: '';
 		return array(
 			'provider'     => $value( $image, 'provider', 'cloudflare' ),
 			'api_key'      => $value( $image, 'api_key', '' ),
@@ -313,7 +323,9 @@ class Settings {
 			'steps'        => $value( $image, 'steps', '4' ),
 			'reuse_llm'    => $value( $image, 'reuse_llm', '' ),
 			'fail_behavior' => self::normalize_image_fail_behavior( $value( $image, 'fail_behavior', self::IMAGE_FAIL_ABORT ) ),
-			'style'        => $value( $image, 'style', 'cinematic' ),
+			'style'        => $style,
+			'pattern'      => $pattern,
+			'pattern_params' => $value( $image, 'pattern_params', '' ),
 			'style_text'   => $value( $image, 'style_text', '' ),
 			'style_text_en' => $value( $image, 'style_text_en', '' ),
 			'style_text_src' => $value( $image, 'style_text_src', '' ),
@@ -329,6 +341,13 @@ class Settings {
 			'font'         => $value( $image, 'font', Font_Catalog::DEFAULT_FONT ),
 			'font_weight'  => $value( $image, 'font_weight', Font_Catalog::DEFAULT_WEIGHT ),
 		);
+	}
+	private static function normalize_image_style( string $style ): string {
+		$category = Image_Catalog::simple_category_of( $style );
+		return '' !== $category ? $category : Image_Catalog::normalize_style( $style );
+	}
+	public function preview_image( array $image ): void {
+		$this->image_preview = $image;
 	}
 	public function disclosure(): array {
 		return $this->read_items( 'disclosure', self::DISCLOSURE_KEYS, self::DISCLOSURE_DEFAULT_ENABLED, self::DISCLOSURE_DEFAULT_TEXTS );

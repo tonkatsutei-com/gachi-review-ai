@@ -1,7 +1,11 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Widget;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Sister_Sites {
 	public const WIDGET_ID_BASE = 'gachireai_sister_sites';
 	private const MODE_OPTION = 'gachireai_sister_sites_mode';
@@ -98,7 +102,7 @@ final class Sister_Sites {
 			return;
 		}
 		self::$content_appended = true;
-		echo self::render_content_area(); 
+		echo self::render_content_area(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	public static function sites(): array {
 		static $cache = null;
@@ -188,7 +192,7 @@ final class Sister_Sites {
 		}
 		$title = trim( $title );
 		try {
-			return ( new Div_Renderer() )->render(
+			return ( new Php_Renderer() )->render(
 				'front/sister-sites',
 				array(
 					'title'     => esc_html( $title ),

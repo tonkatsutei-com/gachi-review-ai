@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
@@ -42,6 +46,7 @@ final class Product_Selector {
 	public const STATUS_NO_HIT = 'no_hit';
 	public const STATUS_API_ERROR = 'api_error';
 	public const STATUS_UNSUPPORTED = 'unsupported_ec';
+	public const STATUS_MISSING_CONFIG = 'missing_config';
 	private const GROUP = 'ec';
 	private const HITS = 10;
 	private const MAX_CANDIDATES = 100;

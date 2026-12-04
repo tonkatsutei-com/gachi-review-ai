@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Top;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Top_Page_Shortcode {
 	public const TAG_PROFILE_PHOTO = 'gachireai_profile_photo';
 	public const TAG_TOP_EYECATCH = 'gachireai_top_eyecatch';
@@ -50,7 +54,7 @@ final class Top_Page_Shortcode {
 		}
 		try {
 			return trim(
-				( new Div_Renderer() )->render(
+				( new Php_Renderer() )->render(
 					'article/eyecatch-notice',
 					array( 'notice_text' => esc_html( $text ) )
 				)
@@ -68,7 +72,7 @@ final class Top_Page_Shortcode {
 			return '';
 		}
 		try {
-			return ( new Div_Renderer() )->render(
+			return ( new Php_Renderer() )->render(
 				$template,
 				array(
 					'image_url' => esc_url( $url ),

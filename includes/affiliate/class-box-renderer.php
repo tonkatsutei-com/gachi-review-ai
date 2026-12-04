@@ -1,7 +1,11 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Box_Renderer {
 	public const DEFAULT_PATTERN = 'p01';
 	public const DISCLOSURE = '本記事にはアフィリエイトリンクが含まれます。商品の購入により、当サイトが報酬を受け取ることがあります。';
@@ -49,16 +53,22 @@ final class Box_Renderer {
 		}
 		$link = self::product_link( $item, $plain_links );
 		$buttons = array();
+		$free = gachireai_is_free_build();
 		foreach ( $searches as $search ) {
 			$url = trim( (string) ( $search['url'] ?? '' ) );
 			if ( '' === $url ) {
 				continue;
 			}
-			$icon = trim( (string) ( $search['icon'] ?? '' ) );
+			$icon  = trim( (string) ( $search['icon'] ?? '' ) );
+			$label = (string) ( $search['label'] ?? '' );
+			if ( $free ) {
+				$icon  = '';
+				$label = sprintf( __( '%sで検索', GACHIREAI_TEXT_DOMAIN ), $label );
+			}
 			$buttons[] = array(
 				'search_ec'       => esc_attr( (string) ( $search['slug'] ?? '' ) ),
 				'search_url'      => esc_url( $url ),
-				'search_label'    => esc_html( (string) ( $search['label'] ?? '' ) ),
+				'search_label'    => esc_html( $label ),
 				'search_icon'     => esc_url( $icon ),
 				'search_has_icon' => '' !== $icon,
 			);
@@ -85,6 +95,6 @@ final class Box_Renderer {
 			'affiliate_searches'       => $buttons,
 			'affiliate_disclosure'     => esc_html__( self::DISCLOSURE, GACHIREAI_TEXT_DOMAIN ),
 		);
-		return ( new Div_Renderer() )->render( 'article/affiliate-box', $model );
+		return ( new Php_Renderer() )->render( 'article/affiliate-box', $model );
 	}
 }

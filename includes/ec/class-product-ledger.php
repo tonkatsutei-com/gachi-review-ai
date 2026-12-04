@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Article\Reuse_Interval;
 use Tonkatsutei\Gachi_Review_AI\Article\Term_Assigner;
@@ -32,6 +36,7 @@ final class Product_Ledger {
 			}
 			$sql = 'SELECT ' . self::COLUMNS . ' FROM ' . Activator::table( 'products' )
 				. " WHERE {$key} = %s AND {$key} <> '' ORDER BY id ASC LIMIT 1";
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値、列名は self::KEYS の固定値。
 			$row = $wpdb->get_row( $wpdb->prepare( $sql, $value ), ARRAY_A );
 			if ( is_array( $row ) ) {
 				return array(
@@ -51,6 +56,7 @@ final class Product_Ledger {
 		}
 		$sql = 'SELECT ' . self::COLUMNS . ' FROM ' . Activator::table( 'products' )
 			. " WHERE ec = %s AND item_code = %s AND item_code <> '' ORDER BY id ASC LIMIT 1";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, $ec, $item_code ), ARRAY_A );
 		return is_array( $row ) ? $this->row_of( $row ) : array();
 	}
@@ -66,12 +72,14 @@ final class Product_Ledger {
 			$params[] = $this->expiry();
 		}
 		$sql .= ' ORDER BY id ASC LIMIT 1';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		return is_array( $row ) ? $this->row_of( $row ) : array();
 	}
 	public function clear_selected(): int {
 		global $wpdb;
 		$sql = 'DELETE FROM ' . Activator::table( 'products' ) . ' WHERE status = %s';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		return (int) $wpdb->query( $wpdb->prepare( $sql, array( self::STATUS_SELECTED ) ) );
 	}
 	public function register( string $ec, array $product, string $keyword = '', string $genre_id = '' ): array {
@@ -123,6 +131,7 @@ final class Product_Ledger {
 		}
 		$sql = 'UPDATE ' . Activator::table( 'products' )
 			. ' SET last_posted_at = %s, post_id = %d, status = %s WHERE id = %d';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		return 0 < (int) $wpdb->query( $wpdb->prepare( $sql, array( $this->now(), max( 0, $post_id ), self::STATUS_POSTED, $id ) ) );
 	}
 	public function mark_skipped( int $id ): bool {
@@ -131,6 +140,7 @@ final class Product_Ledger {
 			return false;
 		}
 		$sql = 'UPDATE ' . Activator::table( 'products' ) . ' SET status = %s WHERE id = %d';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		return 0 < (int) $wpdb->query( $wpdb->prepare( $sql, array( self::STATUS_SKIPPED, $id ) ) );
 	}
 	public function mark_excluded( int $id ): bool {
@@ -139,6 +149,7 @@ final class Product_Ledger {
 			return false;
 		}
 		$sql = 'UPDATE ' . Activator::table( 'products' ) . ' SET excluded = 1 WHERE id = %d';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		return 0 < (int) $wpdb->query( $wpdb->prepare( $sql, array( $id ) ) );
 	}
 	public function is_excluded( array $row ): bool {
@@ -165,9 +176,11 @@ final class Product_Ledger {
 		$table = Activator::table( 'products' );
 		if ( Reuse_Interval::is_permanent() ) {
 			$sql = "SELECT DISTINCT genre_id FROM {$table} WHERE genre_id <> '' AND last_posted_at IS NOT NULL";
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 			$rows = $wpdb->get_col( $sql );
 		} else {
 			$sql = "SELECT DISTINCT genre_id FROM {$table} WHERE genre_id <> '' AND last_posted_at IS NOT NULL AND last_posted_at >= %s";
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 			$rows = $wpdb->get_col( $wpdb->prepare( $sql, $this->expiry() ) );
 		}
 		if ( ! is_array( $rows ) ) {
@@ -188,6 +201,7 @@ final class Product_Ledger {
 			$sql     .= ' WHERE ec = %s';
 			$params[] = Product_Selector::normalize_ec( $ec );
 		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$row = $wpdb->get_row( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		return array(
 			'selected' => (int) ( $row['selected'] ?? 0 ),
@@ -221,6 +235,7 @@ final class Product_Ledger {
 			self::STATUS_SELECTED,
 			$this->now(),
 		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, $params ) );
 		return (int) $wpdb->insert_id;
 	}
@@ -248,6 +263,7 @@ final class Product_Ledger {
 			(string) $row['genre_id'],
 			$id,
 		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		$wpdb->query( $wpdb->prepare( $sql, $params ) );
 	}
 	private function row_of( array $row ): array {

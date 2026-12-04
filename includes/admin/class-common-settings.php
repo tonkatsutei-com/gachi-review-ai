@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
@@ -53,6 +57,7 @@ final class Common_Settings extends Screen {
 		$model = array(
 			'page_title' => esc_html( Common_Tabs::heading( Common_Tabs::TAB_DASHBOARD ) ),
 			'tabs'       => Common_Tabs::models( Common_Tabs::TAB_DASHBOARD ),
+			'license_visible' => true,
 		) + License_Settings::form_model() + ( new Site_Create() )->form_model();
 		$model['license_form_action']     = esc_url( Common_Tabs::url( Common_Tabs::TAB_DASHBOARD ) );
 		$model['license_hidden_fields'][] = array(
@@ -276,8 +281,10 @@ final class Common_Settings extends Screen {
 		return $sites;
 	}
 	private function result_messages( string $section ): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		$saved  = isset( $_GET[ self::SAVED_ARG ] ) ? sanitize_key( wp_unslash( (string) $_GET[ self::SAVED_ARG ] ) ) : '';
 		$tested = isset( $_GET[ self::TESTED_ARG ] ) ? sanitize_key( wp_unslash( (string) $_GET[ self::TESTED_ARG ] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		if ( $saved !== $section ) {
 			return array();
 		}
@@ -321,6 +328,7 @@ final class Common_Settings extends Screen {
 			);
 		}
 		check_admin_referer( self::NONCE_SAVE );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は check_admin_referer で検証済み。
 		$section = isset( $_POST['section'] ) ? sanitize_key( wp_unslash( (string) $_POST['section'] ) ) : '';
 		$store = new Store();
 		$type  = 'saved';
@@ -346,6 +354,7 @@ final class Common_Settings extends Screen {
 				break;
 			case 'yahoo':
 				$values = $this->prepare_simple( $store, 'yahoo', $this->definitions_yahoo() );
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は上で検証済み。
 				$posted = isset( $_POST['yahoo'] ) && is_array( $_POST['yahoo'] ) ? (array) wp_unslash( $_POST['yahoo'] ) : array();
 				$result = ( new Yahoo_Client() )->test( $values, $posted );
 				$type   = $this->apply_test( $result );
@@ -444,12 +453,14 @@ final class Common_Settings extends Screen {
 		$store->set( 'scraping.services', $rows );
 	}
 	private function prepare_simple( Store $store, string $group, array $definitions ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted  = isset( $_POST[ $group ] ) && is_array( $_POST[ $group ] ) ? (array) wp_unslash( $_POST[ $group ] ) : array();
 		$current = (array) $store->get( $group, array() );
 		$clean   = ( new Form( $definitions ) )->sanitize( $posted, $current );
 		return array_replace( $current, $clean );
 	}
 	private function prepare_amazon( Store $store ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted  = isset( $_POST['amazon'] ) && is_array( $_POST['amazon'] ) ? (array) wp_unslash( $_POST['amazon'] ) : array();
 		$current = (array) $store->get( 'amazon', array() );
 		$clean   = ( new Form( $this->definitions_amazon() ) )->sanitize( $posted, $current );
@@ -466,6 +477,7 @@ final class Common_Settings extends Screen {
 		return array_replace( $current, $clean );
 	}
 	private function prepare_llm( Store $store ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted = isset( $_POST['llm'] ) && is_array( $_POST['llm'] ) ? (array) wp_unslash( $_POST['llm'] ) : array();
 		$entries  = (array) $store->get( 'llm.entries', array() );
 		$active   = (string) $store->get( 'llm.active', '' );
@@ -494,6 +506,7 @@ final class Common_Settings extends Screen {
 		);
 	}
 	private function prepare_image( Store $store ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted  = isset( $_POST['image'] ) && is_array( $_POST['image'] ) ? (array) wp_unslash( $_POST['image'] ) : array();
 		$current = $store->image();
 		$clean   = ( new Form( $this->definitions_image() ) )->sanitize( $posted, $current );
@@ -506,6 +519,7 @@ final class Common_Settings extends Screen {
 		if ( ! Service_Catalog::exists( $service ) ) {
 			return array( 'save' => null, 'test' => array( 'api_key' => '' ) );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted  = isset( $_POST['api_key'] ) ? (string) wp_unslash( $_POST['api_key'] ) : '';
 		$rows    = (array) $store->get( 'scraping.services', array() );
 		$current = array( 'api_key' => (string) ( $rows[ $service ]['api_key'] ?? '' ) );

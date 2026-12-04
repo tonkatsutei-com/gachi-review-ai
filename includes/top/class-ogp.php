@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Top;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Ogp {
 	private const TOP_EYECATCH_KEY = 'top_eyecatch';
 	private const DESCRIPTION_WORDS = 55;
@@ -90,7 +94,7 @@ final class Ogp {
 			'twitter_card'    => $has_image ? 'summary_large_image' : 'summary',
 		);
 		try {
-			echo ( new Div_Renderer() )->render( 'front/ogp', $model ); 
+			echo ( new Php_Renderer() )->render( 'front/ogp', $model ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレート内でエスケープ済み。
 		} catch ( \Throwable $e ) {
 			return;
 		}

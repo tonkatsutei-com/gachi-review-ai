@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Llm;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
@@ -71,6 +75,7 @@ final class Jev_Judger {
 		}
 		$started = microtime( true );
 		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 			@set_time_limit( self::TIME_LIMIT );
 		}
 		$judged_at = (string) current_time( 'mysql' );
@@ -111,6 +116,7 @@ final class Jev_Judger {
 		$table        = Activator::table( 'threads' );
 		$placeholders = implode( ', ', array_fill( 0, count( $sources ), '%s' ) );
 		$args         = array_merge( array( $since ), $sources, array( $limit ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。プレースホルダは取得元の件数から組み立てる。
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT id, source, external_id, title, product_name FROM {$table} WHERE judge IS NULL AND collected_at >= %s AND source IN ({$placeholders}) ORDER BY collected_at DESC, id DESC LIMIT %d",
@@ -145,6 +151,7 @@ final class Jev_Judger {
 			return '';
 		}
 		$table = Activator::table( 'comments' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$bodies = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT body FROM {$table} WHERE thread_id = %d ORDER BY score DESC LIMIT %d",

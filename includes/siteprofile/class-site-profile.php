@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\SiteProfile;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Site_Profile {
 	private const OPTION_KEY = 'gachireai_site_profile';
 	public const DEFAULT_SITE_TYPE = 'category';

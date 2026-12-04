@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -28,11 +28,11 @@ final class Plan_Notice {
 			return;
 		}
 		try {
-			$html = ( new Div_Renderer() )->render( 'admin/partials/plan-notice', $model );
+			$html = ( new Php_Renderer() )->render( 'admin/partials/plan-notice', $model );
 		} catch ( \RuntimeException $e ) {
 			return;
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートが HTML を出力し、値は PHP 側でエスケープ済み。
 	}
 	public static function enqueue_script(): void {
 		if ( ! self::is_target_screen() || self::is_dismissed() || null === self::model() ) {
@@ -106,7 +106,7 @@ final class Plan_Notice {
 		if ( '' === $html ) {
 			return;
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートが HTML を出力し、値は PHP 側でエスケープ済み。
 	}
 	public static function enqueue_editor_script(): void {
 		if ( ! self::is_editor_screen() || ! self::is_block_editor_screen() ) {
@@ -135,7 +135,7 @@ final class Plan_Notice {
 			return '';
 		}
 		try {
-			return ( new Div_Renderer() )->render( 'admin/partials/plan-banner', $model );
+			return ( new Php_Renderer() )->render( 'admin/partials/plan-banner', $model );
 		} catch ( \RuntimeException $e ) {
 			return '';
 		}

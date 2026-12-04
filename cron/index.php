@@ -1,5 +1,9 @@
 <?php
 declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 if ( 'cli' !== PHP_SAPI ) {
 	http_response_code( 403 );
 	exit;

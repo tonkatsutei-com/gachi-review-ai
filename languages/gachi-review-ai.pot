@@ -1,0 +1,6143 @@
+# Copyright (C) 2026 Tonkatsutei
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: ガチレビュー.AI 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29T12:14:41+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: gachi-review-ai tools/build-pot.php\n"
+"X-Domain: gachi-review-ai\n"
+
+#: includes/article/class-batch-generator.php:183
+msgid "%1$s からのレビュー取得に失敗しました: %2$s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:768
+msgid "%1$s からレビューを取得しました（投稿 %2$d / コメント %3$d）。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:1521
+msgid "%1$s で記事にできる商品が見つかりませんでした（試した%2$s: %3$s／最後の応答: %4$s）。未投稿の商品が無く、%5$d 日以上前に投稿した商品も無いためです（新しい商品が出るまで待つか、③サイト設定の内容を見直してください）。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:1511
+msgid "%1$s で記事にできる商品が見つかりませんでした（試した%2$s: %3$s／最後の応答: %4$s）。未投稿の商品が無く、同じ商品の再投稿も「再投稿しない（永久）」に設定されているためできません（新しい商品が出るまで待つか、③サイト設定の内容を見直してください）。"
+msgstr ""
+
+#: includes/llm/providers/class-openai-compatible-provider.php:152
+msgid "%1$s に接続できませんでした（タイムアウトの可能性があります）。\n時間をおいて再試行するか、モデルを変えてください。\n%2$s"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:3034
+msgid "%1$s のAPIで想定外の応答です（HTTP %2$d %3$s）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:3017
+msgid "%1$s のAPIキーが無効か、利用権限・送信元が許可されていません（HTTP %2$d%3$s）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:3026
+msgid "%1$s のAPIリクエスト上限に達しました（HTTP 429%2$s）。時間をおいて再試行してください。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:750
+msgid "%1$s の取得で一部エラーがありました（投稿 %2$d / コメント %3$d）。"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:279
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: includes/article/class-term-assigner.php:410
+msgid "%1$s「%2$s」を設定できませんでした（%3$s）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3875
+msgid "%1$sの%2$s一覧から選択して追加"
+msgstr ""
+
+#: includes/article/class-term-assigner.php:173
+msgid "%1$sを記事へ設定できませんでした（%2$s）。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:385
+msgid "%1$sライセンス（有効期限: %2$s）"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:1492
+msgid "%d日以内に記事を生成した商品のみとなったため選択できません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3858
+msgid "%s"
+msgstr ""
+
+#: includes/sns/class-sns-review-collector.php:159
+msgid "%s で該当する投稿が見つかりませんでした（該当が無いか、取得元が一時的に応答していない可能性があります。少し時間をおいてもう一度お試しください）。"
+msgstr ""
+
+#: includes/image/class-top-eyecatch.php:125
+#: includes/image/class-top-eyecatch.php:245
+msgid "%s のトップページ用アイキャッチ"
+msgstr ""
+
+#: includes/image/class-favicon.php:104
+#: includes/image/class-favicon.php:164
+msgid "%s のファビコン"
+msgstr ""
+
+#: includes/image/class-profile.php:107
+#: includes/image/class-profile.php:170
+msgid "%s のプロフィール画像"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:877
+msgid "%s のレビューを取得中..."
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:827
+msgid "%s の公式APIが利用できません（設定画面で API キーを保存し、接続テストを成功させてください）。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:722
+msgid "%s の接続テストに合格していません。「ASP設定」タブで「保存」（＝接続テスト）を実行してください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:680
+msgid "%s を入力して「保存」を押してください（AI 提案も使えます）。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:886
+msgid "%s を取得中..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4683
+msgid "%s を追加しました。\n「保存」を押すと確定します。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:731
+msgid "%sの開示"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4761
+msgid "%sを選ぶ"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:341
+msgid "%sライセンスとして認証されました。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2255
+msgid "%s（このライセンスでは使えません）"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2280
+msgid "%s（アフィリエイトID/コード未設定）"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:132
+msgid "%s（メンティー）の画像"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2286
+msgid "%s（未接続）"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2273
+msgid "%s（準備中）"
+msgstr ""
+
+#: includes/class-setup-progress.php:328
+msgid "*2　一つ以上のECを設定すること。"
+msgstr ""
+
+#: includes/class-setup-progress.php:551
+msgid "*3　FREE は AI 生成のみのため、実レビューの取得設定は不要です。"
+msgstr ""
+
+#: includes/class-setup-progress.php:552
+msgid "*3　一つ以上を取得対象にすること。"
+msgstr ""
+
+#: includes/class-network-setup.php:145
+msgid ".htaccess に書き込めません（読み取り専用の可能性があります）。%s"
+msgstr ""
+
+#: includes/class-network-setup.php:516
+msgid ".htaccess を読み込めませんでした。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1426
+msgid "1 スレッドあたりに保存するレス数の上限です。\n板ごとのスレッド数は現状 6 件までです。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1457
+msgid "1 回の収集で採用する投稿数の上限です（コメントは現状、上位 10 投稿 × 各 50 件まで）。"
+msgstr ""
+
+#: includes/article/class-source-settings.php:170
+msgid "1 年"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:74
+msgid "1 日"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1572
+msgid "10 件"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1526
+msgid "10 件（上限）"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1494
+msgid "10 本（上限）"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1423
+msgid "100 レス（上限）"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1454
+msgid "100 件（上限）"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:76
+msgid "14 日"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:80
+msgid "180 日"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:106
+msgid "1スタイルのみ"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1573
+msgid "20 件"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1421
+msgid "25 レス"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1452
+msgid "25 件"
+msgstr ""
+
+#: includes/article/class-source-settings.php:168
+msgid "3 ヶ月"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1524
+msgid "3 件"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1492
+msgid "3 本"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:367
+msgid "3.3（極東＝日本・シンガポール・オーストラリア）"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:77
+#: includes/article/class-source-settings.php:167
+msgid "30 日"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:81
+msgid "365 日"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1574
+msgid "40 件（上限）"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1525
+msgid "5 件"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1493
+msgid "5 本"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1422
+msgid "50 レス"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1453
+msgid "50 件"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1406
+msgid "5ch のカテゴリー名をカンマ区切りで指定します。\n収集に使うのは「板」です。\n「AI 提案」が実データから選びます。"
+msgstr ""
+
+#: includes/article/class-review-collector.php:510
+msgid "5ch の板を特定できませんでした（設定: %s）。「レビュー設定」タブの「AI 提案」で板を選び直すか、入力を確認してください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:886
+#: includes/article/class-source-settings.php:264
+msgid "5ちゃんねる"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:894
+msgid "5ちゃんねる を取得中..."
+msgstr ""
+
+#: includes/admin/class-data-setup.php:667
+msgid "5ちゃんねるの板"
+msgstr ""
+
+#: includes/article/class-source-settings.php:169
+msgid "6 ヶ月"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:78
+msgid "60 日"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:131
+msgid "6種類"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:132
+msgid "6種類+自由記述"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:75
+msgid "7 日"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:79
+msgid "90 日"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4030
+msgid "AI でサイト要素と文体サンプルを提案"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2924
+msgid "AI でターゲットペルソナを提案"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2891
+msgid "AI でマイペルソナを提案"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3306
+msgid "AI で自動生成"
+msgstr ""
+
+#: includes/article/class-article-generator.php:409
+msgid "AI によるレビューを %1$d 件生成しました（%2$s）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:757
+msgid "AI の応答からコンセプト案を取り出せませんでした。もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2368
+msgid "AI の応答からサイト要素の候補を取り出せませんでした。\nサイトのタイプやペルソナを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:679
+msgid "AI の応答からサイト要素の候補を取り出せませんでした。サイトのタイプやペルソナを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:490
+msgid "AI の応答からターゲットペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:277
+msgid "AI の応答からペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:237
+msgid "AI の応答からメンティーのキャラ設定を取り出せませんでした。もう一度お試しください。"
+msgstr ""
+
+#: includes/article/class-ai-review-generator.php:127
+msgid "AI の応答からレビューを取り出せませんでした。もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2424
+msgid "AI の応答から文体サンプルを取り出せませんでした。\nペルソナを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:720
+msgid "AI の応答から文体サンプルを取り出せませんでした。ペルソナを具体的にして再実行してください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1509
+msgid "AI の応答から記事を取り出せませんでした。もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1086
+#: includes/admin/class-site-setup.php:4581
+msgid "AI 提案"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:343
+msgid "AI 提案の対象を判別できませんでした。画面を再読み込みしてから、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:379
+msgid "AI 提案を入力欄へ入れました。\n内容を確認して「保存」を押してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2123
+msgid "AI 自動生成して保存しました（%s）。\n下の内容を確認し、必要なら編集して保存し直してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2184
+msgid "AI 自動生成して保存しました（読者: %s）。\n下の内容を確認し、必要なら編集して保存し直してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2106
+#: includes/admin/class-site-setup.php:2167
+msgid "AI 自動生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-create.php:193
+msgid "AIがサイトを生成しています"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:187
+msgid "AIが記事を生成しています"
+msgstr ""
+
+#: includes/ec/class-ec-review-use.php:84
+msgid "AIでレビューごとにリライトする"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1890
+msgid "AIで画像を生成します（［保存］で反映）"
+msgstr ""
+
+#: includes/ec/class-ec-review-use.php:85
+msgid "AIで複数レビューを元に作成する"
+msgstr ""
+
+#: includes/ec/class-ec-review-use.php:83
+msgid "AIで要約する"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:179
+msgid "AIで記事を生成"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:715
+msgid "AIに作画内容を正確に伝えるために指示内容を英語で作ります（AI 生成のときだけ使います）。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:152
+#: includes/admin/class-site-create.php:190
+msgid "AIサイト生成"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:224
+msgid "AIサイト生成が完了しました: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:252
+msgid "AIサイト生成に失敗しました: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:168
+msgid "AIサイト生成を中止しました（設定の不備）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:153
+msgid "AIサイト生成を開始しました。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:704
+#: includes/admin/class-site-setup.php:782
+msgid "AIレビュー"
+msgstr ""
+
+#: includes/article/class-article-generator.php:398
+msgid "AIレビューを生成中..."
+msgstr ""
+
+#: includes/admin/class-site-create.php:159
+#: includes/admin/class-site-setup.php:4155
+msgid "AI提案"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1014
+#: includes/admin/class-data-setup.php:1370
+#: includes/admin/class-site-setup.php:1887
+msgid "AI生成"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:94
+msgid "AI生成のみ"
+msgstr ""
+
+#: includes/admin/class-admin.php:503
+#: includes/admin/class-ai-generate-metabox.php:188
+#: includes/admin/class-site-create.php:194
+msgid "AI生成を開始..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:709
+msgid "AI生成画像（トップページ）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:713
+msgid "AI生成画像（個別記事）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:705
+#: includes/admin/class-site-setup.php:783
+msgid "AI生成記事"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:86
+#: includes/admin/class-tabs.php:99
+msgid "AI設定"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2169
+msgid "AI設定のキーを使う"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2032
+#: includes/admin/class-api-affiliate.php:2092
+#: includes/admin/class-data-setup.php:1475
+msgid "API キー"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2153
+msgid "API キー / API トークン"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:181
+#: includes/scraping/class-free-amzn-creators-api-client.php:215
+#: includes/scraping/class-free-amzn-creators-api-client.php:250
+#: includes/scraping/class-free-amzn-creators-api-client.php:286
+#: includes/scraping/class-get-ec-reviews-api-client.php:280
+#: includes/scraping/class-get-ec-reviews-api-client.php:320
+#: includes/scraping/class-get-sns-reviews-api-client.php:256
+#: includes/scraping/class-get-sns-reviews-api-client.php:906
+msgid "API キーが入力されていません。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:524
+msgid "API キーが有効ではありません（アカウントが有効化されていません）。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1122
+#: includes/llm/class-jev-client.php:226
+msgid "API キーが未設定です。入力してから接続テストを実行してください。"
+msgstr ""
+
+#: includes/article/class-ai-review-generator.php:89
+msgid "API キーが未設定のため AI によるレビュー生成を行えません。「AI設定」タブで LLM の API キーを保存してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-generator.php:229
+msgid "API キーが未設定のため AI 自動生成は使えません。\n「AI設定」タブでプロバイダーと API キーを保存すると有効になります。\n手動入力での保存は可能です。"
+msgstr ""
+
+#: includes/ec/class-ec-review-rewriter.php:76
+msgid "API キーが未設定のため、EC公式サイトのレビューをAIで加工できません。「AI設定」タブで LLM の API キーを保存するか、「リライト」で「リスクを承知でそのまま転載する」を選んでください。"
+msgstr ""
+
+#: includes/article/class-review-cleaner.php:121
+msgid "API キーが未設定のため、レビューの不要部分を除去できませんでした（要クリーニングのレビューは元のまま使います）。「AI設定」タブで LLM の API キーを保存してください。"
+msgstr ""
+
+#: includes/llm/class-keyword-proposer.php:66
+msgid "API キーが未設定のためキーワードの提案は使えません。「AI設定」タブで LLM の API キーを保存すると有効になります。"
+msgstr ""
+
+#: includes/llm/class-review-source-proposer.php:77
+msgid "API キーが未設定のためレビューの取得元を特定できません。「AI設定」タブで LLM の API キーを保存すると有効になります。"
+msgstr ""
+
+#: includes/llm/class-product-identifier.php:79
+msgid "API キーが未設定のため商品の特定は使えません。「AI設定」タブで LLM の API キーを保存すると有効になります。"
+msgstr ""
+
+#: includes/llm/class-source-selector.php:89
+msgid "API キーが未設定のため検索先の提案は使えません。「AI設定」タブで LLM の API キーを保存すると有効になります。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:212
+msgid "API キーが未設定のため生成できません。「AI設定」タブで LLM の API キーを保存してください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1476
+msgid "API キーが未設定のため記事を生成できません。「AI設定」タブで LLM の API キーを保存してください。"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:53
+msgid "API キーが正しくない可能性があります。\nキーを確認して保存し直してください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1602
+msgid "API キーが無効、またはこの dataset を実行する権限がありません（Bright Data）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:618
+#: includes/scraping/class-free-amzn-creators-api-client.php:697
+#: includes/scraping/class-free-amzn-creators-api-client.php:1061
+#: includes/scraping/class-free-amzn-creators-api-client.php:1142
+#: includes/scraping/class-free-amzn-creators-api-client.php:1604
+#: includes/scraping/class-free-amzn-creators-api-client.php:2384
+#: includes/scraping/class-free-amzn-creators-api-client.php:2453
+#: includes/scraping/class-get-ec-reviews-api-client.php:627
+#: includes/scraping/class-get-ec-reviews-api-client.php:893
+#: includes/scraping/class-get-ec-reviews-api-client.php:980
+#: includes/scraping/class-get-ec-reviews-api-client.php:1322
+#: includes/scraping/class-get-ec-reviews-api-client.php:2198
+#: includes/scraping/class-get-ec-reviews-api-client.php:2267
+#: includes/scraping/class-get-sns-reviews-api-client.php:297
+#: includes/scraping/class-get-sns-reviews-api-client.php:411
+#: includes/scraping/class-get-sns-reviews-api-client.php:464
+#: includes/scraping/class-get-sns-reviews-api-client.php:500
+#: includes/scraping/class-get-sns-reviews-api-client.php:1168
+#: includes/scraping/class-get-sns-reviews-api-client.php:1294
+#: includes/scraping/class-get-sns-reviews-api-client.php:1389
+#: includes/scraping/class-get-sns-reviews-api-client.php:1711
+msgid "API キーが無効です（HTTP %d）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2335
+#: includes/scraping/class-get-ec-reviews-api-client.php:2020
+#: includes/scraping/class-get-sns-reviews-api-client.php:341
+msgid "API キーが無効です（HTTP 401 Invalid credentials）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2136
+msgid "API キーが無効です（HTTP 401/403）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2296
+#: includes/scraping/class-free-amzn-creators-api-client.php:2420
+#: includes/scraping/class-get-ec-reviews-api-client.php:1981
+#: includes/scraping/class-get-ec-reviews-api-client.php:2234
+#: includes/scraping/class-get-sns-reviews-api-client.php:378
+msgid "API キーが無効です（HTTP 401）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2149
+#: includes/scraping/class-get-sns-reviews-api-client.php:1899
+msgid "API キーが無効です（Web Unlocker API の認証エラー）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2372
+#: includes/scraping/class-get-ec-reviews-api-client.php:2186
+msgid "API キーは有効です（残クレジット: %s／無料枠は消費していません）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:518
+msgid "API キーは有効です（無料枠は消費していません。月間上限: %s リクエスト）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1150
+#: includes/scraping/class-free-amzn-creators-api-client.php:1612
+#: includes/scraping/class-free-amzn-creators-api-client.php:2339
+#: includes/scraping/class-free-amzn-creators-api-client.php:2375
+#: includes/scraping/class-free-amzn-creators-api-client.php:2416
+#: includes/scraping/class-free-amzn-creators-api-client.php:2461
+#: includes/scraping/class-get-ec-reviews-api-client.php:988
+#: includes/scraping/class-get-ec-reviews-api-client.php:1330
+#: includes/scraping/class-get-ec-reviews-api-client.php:2024
+#: includes/scraping/class-get-ec-reviews-api-client.php:2189
+#: includes/scraping/class-get-ec-reviews-api-client.php:2230
+#: includes/scraping/class-get-ec-reviews-api-client.php:2275
+#: includes/scraping/class-get-sns-reviews-api-client.php:305
+#: includes/scraping/class-get-sns-reviews-api-client.php:345
+#: includes/scraping/class-get-sns-reviews-api-client.php:374
+#: includes/scraping/class-get-sns-reviews-api-client.php:419
+#: includes/scraping/class-get-sns-reviews-api-client.php:455
+msgid "API キーは有効です（無料枠は消費していません）。"
+msgstr ""
+
+#: includes/image/class-validator.php:148
+msgid "API キー・トークンの権限を確認してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:783
+msgid "API キー（または AI設定の同じプロバイダーのキー）を設定してください。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:284
+#: includes/admin/class-common-settings.php:1054
+#: includes/admin/class-common-settings.php:1076
+#: includes/admin/class-common-settings.php:1110
+#: includes/admin/class-common-settings.php:1144
+#: includes/admin/class-scraping-settings.php:269
+msgid "APIキー"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:53
+msgid "APIキーが入力されていません。"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:315
+msgid "APIキーが有効ではありません（アカウントが有効化されていません）。"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:327
+msgid "APIキーが未入力のため、接続テストは行いませんでした。"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:410
+msgid "APIキーが無効です（HTTP %d）。"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:381
+msgid "APIキーは有効です。"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:333
+msgid "APIキーを保存しましたが、接続テストに失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:336
+msgid "APIキーを保存しましたが、接続テストに失敗しました。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1887
+#: includes/admin/class-common-settings.php:977
+msgid "API設定"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api.php:380
+#: includes/scraping/class-free-amzn-creators-api.php:442
+#: includes/scraping/class-free-amzn-creators-api.php:527
+#: includes/scraping/class-free-amzn-creators-api.php:589
+msgid "ASIN が不正です（10 桁の英数字で指定してください）。"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:84
+#: includes/admin/class-tabs.php:101
+msgid "ASP設定"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2142
+msgid "Account ID（Cloudflare）"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1539
+#: includes/admin/class-api-affiliate.php:2248
+#: includes/admin/class-common-settings.php:188
+#: includes/affiliate/class-box-sample.php:181
+#: includes/affiliate/class-providers.php:107
+#: includes/ec/class-product-selector.php:496
+#: includes/ec/class-product-selector.php:513
+#: includes/siteprofile/class-site-builder.php:1127
+msgid "Amazon"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1499
+msgid "Amazon Creators API: 一時的な失敗（HTTP %d）。再試行します。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1511
+#: includes/affiliate/class-amazon-client.php:1525
+msgid "Amazon Creators API: 失敗しました（HTTP %d）。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1476
+msgid "Amazon Creators API: 通信に失敗しました。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1412
+msgid "Amazon GetBrowseNodes: アクセストークンを取得できませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1389
+msgid "Amazon GetBrowseNodes: 資格情報またはパートナータグが未設定です。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:458
+#: includes/affiliate/class-amazon-client.php:520
+#: includes/affiliate/class-amazon-client.php:536
+#: includes/affiliate/class-amazon-client.php:951
+#: includes/affiliate/class-amazon-client.php:971
+#: includes/affiliate/class-amazon-client.php:986
+msgid "Amazon で該当する商品が見つかりませんでした。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:87
+msgid "Amazon の ASIN（10 桁の英数字。例: B0XXXXXXXX）。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:845
+msgid "Amazon の Credential ID / Credential Secret が未設定です。「ASP設定」タブの Amazon で保存してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:728
+msgid "Amazon の Credential ID / Credential Secret が未設定です。「ASP設定」タブの Amazon で入力して「保存」を押してください。"
+msgstr ""
+
+#: includes/ec/class-genre-catalog.php:808
+msgid "Amazon のカテゴリー取得は準備中です。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:741
+msgid "Amazon のパートナータグが未設定です。記事の商品ボックスを作れないため、メインEC に選べません。「ASP設定」タブの Amazon で保存してください。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:440
+#: includes/affiliate/class-amazon-client.php:852
+msgid "Amazon のパートナータグ（アソシエイトタグ）が未設定です。「ASP設定」タブの Amazon で保存してください。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:511
+msgid "Amazon の取得サービスが利用できません（API キーの保存と通信テストの成功が必要です）。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:629
+msgid "Amazon の取得サービスが利用できません（API キーの保存と通信テストの成功が必要です）。\nAmazon の取得サービスを設定してから、もう一度保存してください。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:424
+#: includes/affiliate/class-amazon-client.php:467
+msgid "Amazon の商品を特定できましたが、アフィリエイトリンクを生成できませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1571
+msgid "Amazon の商品データの取得方法を選びます。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:189
+msgid "Amazon の商品取得とアフィリエイトリンクに使う ID を設定します。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:477
+msgid "Amazon の商品検索の並び（優先順）を選びます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2406
+msgid "Amazon アソシエイトの「CreatorsAPI」タブで作成した資格情報の ID です。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1008
+msgid "Amazon アソシエイトのトラッキング ID（例: xxxxx-22）です。"
+msgstr ""
+
+#: includes/ec/class-amazon-category-gateway.php:204
+msgid "Amazon カテゴリーの取得に失敗しました（%s）。"
+msgstr ""
+
+#: includes/ec/class-amazon-category-gateway.php:222
+msgid "Amazon カテゴリーの取得に失敗しました（HTTP %d）。"
+msgstr ""
+
+#: includes/ec/class-amazon-category-gateway.php:231
+msgid "Amazon カテゴリーの応答を解釈できませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2400
+msgid "Amazon公式API Creators API（旧 PA-API 5.0 の後継）を使います。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2384
+msgid "Amazon公式APIをまだ使えない方はこちらをご利用ください。先にスクレイピング設定が必要です。[AMZN]が付いているサービスを最低一つ有効にすることでチェックできるようになります。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:977
+#: includes/ec/class-product-selector.php:1050
+msgid "Amazon（Creators API）のカテゴリーを解決できませんでした。③サイト設定の「扱うジャンル」を、Amazon のカテゴリーから選び直してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:871
+msgid "Amazon（Free AMZN Creators API）では「総合」「ジャンル指定」のサイトタイプで商品を選定できません（キーワード検索のみのため）。サイトのタイプを「ニッチ」にするか、「メインEC」を楽天市場／Yahoo!ショッピング／Amazon（Creators API）にしてください。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2137
+#: includes/scraping/class-get-ec-reviews-api-client.php:1767
+#: includes/scraping/class-get-sns-reviews-api-client.php:822
+msgid "Apify の Actor が見つかりません（HTTP 404）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2100
+#: includes/scraping/class-get-ec-reviews-api-client.php:1698
+#: includes/scraping/class-get-sns-reviews-api-client.php:753
+msgid "Apify のデータセット ID を取得できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2039
+#: includes/scraping/class-get-ec-reviews-api-client.php:1637
+#: includes/scraping/class-get-sns-reviews-api-client.php:692
+msgid "Apify の実行 ID を取得できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2163
+#: includes/scraping/class-get-ec-reviews-api-client.php:1793
+#: includes/scraping/class-get-sns-reviews-api-client.php:848
+msgid "Apify の実行が失敗しました（%1$s: %2$s）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2156
+#: includes/scraping/class-get-ec-reviews-api-client.php:1786
+#: includes/scraping/class-get-sns-reviews-api-client.php:841
+msgid "Apify の実行が失敗しました（%s）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2096
+#: includes/scraping/class-get-ec-reviews-api-client.php:1694
+#: includes/scraping/class-get-sns-reviews-api-client.php:749
+msgid "Apify の実行が完了しませんでした（実行中です）。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:1877
+msgid "Apify の実行結果から HTML を取得できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2121
+#: includes/scraping/class-get-ec-reviews-api-client.php:1719
+#: includes/scraping/class-get-sns-reviews-api-client.php:774
+msgid "Apify の応答を解析できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:1762
+#: includes/scraping/class-get-sns-reviews-api-client.php:817
+msgid "Apify の認証・権限エラーです（HTTP %1$d）。API 側の応答: %2$s"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:1766
+#: includes/scraping/class-get-sns-reviews-api-client.php:821
+msgid "Apify の認証・権限エラーです（HTTP 401/403）。API キーの権限をご確認ください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:439
+msgid "Bright Data でレビューを取得できませんでした（商品にレビューが無いか、応答を解析できませんでした）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1614
+msgid "Bright Data の dataset が見つかりません（HTTP 404）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1552
+msgid "Bright Data のジョブが失敗しました。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1618
+msgid "Bright Data の上限に達しました（HTTP 429）。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1608
+msgid "Bright Data の入力が不正です（HTTP 400 %s）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2235
+#: includes/scraping/class-get-ec-reviews-api-client.php:1920
+msgid "Bright Data の非同期ジョブが失敗しました。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2247
+#: includes/scraping/class-get-ec-reviews-api-client.php:1932
+msgid "Bright Data の非同期処理が完了しませんでした。商品によっては収集に数分かかることがあります。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2650
+msgid "Client ID が必要です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2448
+#: includes/admin/class-common-settings.php:1021
+msgid "Client ID（アプリケーションID）"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:201
+msgid "Client ID（アプリケーションID）を入力してください。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:288
+msgid "Cloudflare Workers AI に接続できました（モデル: %s）。"
+msgstr ""
+
+#: includes/image/class-validator.php:130
+msgid "Cloudflare Workers AI の無料枠（1日 10,000 ニューロン）を使い切りました。\n① 翌日（UTC 0時／日本時間 9:00 頃）のリセットを待つ\n② Cloudflare の Workers Paid プランへアップグレードする\n③ 別の画像生成AI（Google AI Studio / OpenAI）へ切り替える"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1107
+msgid "Cloudflare Workers AI を使うときのアカウント ID です。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:105
+msgid "Cloudflare の API トークンが未設定です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2150
+msgid "Cloudflare の Account ID（32 桁）です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:788
+msgid "Cloudflare の Account ID（32桁の16進）を入力してください。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:101
+msgid "Cloudflare の Account ID（32桁の16進）を確認してください。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:155
+msgid "Cloudflare の安全フィルターでプロンプトが拒否されました。\n安全な汎用プロンプトでも生成できませんでした。\n時間をおいて再試行するか、別の画像生成AIを選んでください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2163
+msgid "Cloudflare は「Workers AI: Read」権限が必要です。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:264
+msgid "Cloudflare へのリクエストに失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-create.php:179
+msgid "Cocoon"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1542
+msgid "Cocoon の推奨設定を一括で適用しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1561
+msgid "Cocoon の推奨設定を適用できませんでした。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:405
+msgid "Cocoon の推奨設定を適用中..."
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1492
+msgid "Cocoon はすでに有効化されています。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1504
+msgid "Cocoon をインストールし、子テーマを有効化しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1498
+msgid "Cocoon をインストール・有効化し、最新版へ更新しました。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2395
+msgid "Creators API"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:715
+msgid "Creators API に接続できました（アクセストークンの取得と商品検索を確認しました）。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:695
+#: includes/affiliate/class-amazon-client.php:873
+msgid "Creators API のアクセストークンを取得できませんでした: %s"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:937
+#: includes/affiliate/class-amazon-client.php:959
+#: includes/affiliate/class-amazon-client.php:1112
+#: includes/affiliate/class-amazon-client.php:1129
+msgid "Creators API の商品検索に失敗しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:981
+msgid "Creators API（公式）"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:989
+msgid "Creators API（公式）を使うときの Credential ID です。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:995
+msgid "Creators API（公式）を使うときの Credential Secret です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2403
+#: includes/admin/class-common-settings.php:986
+msgid "Credential ID"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:672
+msgid "Credential ID と Credential Secret を入力してください。\nCreators API の接続テストには両方が必要です。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:796
+msgid "Credential ID と Credential Secret を入力してください（Creators API の検索には両方が必要です）。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2412
+msgid "Credential ID と対になる秘密の値です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2409
+#: includes/admin/class-common-settings.php:992
+msgid "Credential Secret"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2415
+#: includes/admin/class-common-settings.php:998
+msgid "Credential version"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2404
+msgid "EC"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:551
+msgid "EC で対象商品を選定できませんでした。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:883
+msgid "EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:872
+msgid "EC公式サイトから取得したレビューを、記事の素材としてどのように使うかを決めます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1279
+msgid "EC公式サイトのレビュー"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1175
+msgid "EnsembleData の契約が有効ではありません（HTTP 493）。料金プランをご確認ください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1014
+msgid "EnsembleData は Instagram のみ対応しています。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1384
+msgid "FREEライセンスでは「AI生成のみ」のみ選択できます。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:2633
+msgid "Facebook のページ投稿を %1$d 件取得しましたが、キーワード「%2$s」を含む投稿はありませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2376
+#: includes/admin/class-common-settings.php:980
+msgid "Free AMZN Creators API"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4744
+msgid "Free AMZN Creators API では第%d階層までしか取得できません。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:644
+msgid "Free AMZN Creators API は利用できます。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:621
+msgid "Free Amzn Creators API が有効ではありません。\n姉妹プラグインを有効にするか、Amazon の使用APIを Creators API に切り替えてください。"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:200
+msgid "Google AI Studio に接続できましたが、モデル「%s」が一覧に見つかりません。\nモデル名を確認してください。"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:195
+msgid "Google AI Studio に接続できました（モデル: %s）。"
+msgstr ""
+
+#: includes/llm/providers/class-google-provider.php:107
+msgid "Google AI Studio に接続できませんでした（タイムアウトの可能性があります）。\n時間をおいて再試行するか、モデルを変えてください。\n%s"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:72
+msgid "Google AI Studio の API キーが未設定です。"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:129
+msgid "Google AI Studio の応答から画像を取り出せませんでした。"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:170
+msgid "Google AI Studio の接続テストに失敗しました: %s"
+msgstr ""
+
+#: includes/image/providers/class-google-provider.php:229
+msgid "Google AI Studio へのリクエストに失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1479
+msgid "Google Cloud で「YouTube Data API v3」を有効にして発行した API キーを貼り付けます。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1616
+msgid "Googleの複数サービスを一括管理できる無料のGoogle公式プラグイン。\n（Googleアナリティクス、Googleサーチコンソール、Googleアドセンス、PageSpeed Insights、Googleタグマネージャーなど）"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1686
+#: includes/scraping/class-get-ec-reviews-api-client.php:1404
+msgid "HTML の取得に失敗しました（%1$s %2$s）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1266
+#: includes/scraping/class-get-sns-reviews-api-client.php:1361
+#: includes/scraping/class-get-sns-reviews-api-client.php:1683
+#: includes/scraping/class-get-sns-reviews-api-client.php:1825
+msgid "HTML を取得できませんでした（HTTP 200・本文が空）。JS レンダリングの指定と URL をご確認ください: %s"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:955
+#: includes/article/class-source-settings.php:265
+msgid "Hacker News"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:896
+msgid "Hacker News を取得中..."
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:1048
+msgid "JANコード: %s"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:124
+msgid "JavaScript を有効にしてください。設定の保存や記事生成に必要です。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:140
+msgid "Jev の API キーが未設定です。"
+msgstr ""
+
+#: includes/llm/class-jev-judger.php:474
+msgid "Jev の API キーが未設定のため、レビューの判定を行いませんでした（判定なし＝現行どおり採用します）。「AI設定」タブで保存してください。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:201
+msgid "Jev の応答に判定結果（answers）がありません。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:192
+msgid "Jev の応答を JSON として解釈できませんでした: %s"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:174
+msgid "Jev への通信に失敗しました: %s"
+msgstr ""
+
+#: includes/llm/class-style-proposer.php:94
+#: includes/llm/class-style-proposer.php:135
+msgid "LLM から空の応答が返されました。もう一度お試しください。"
+msgstr ""
+
+#: includes/llm/class-style-proposer.php:164
+msgid "LLM との通信に失敗しました: "
+msgstr ""
+
+#: includes/llm/class-manager.php:458
+msgid "LLM の一時エラーのため再試行します（%1$d/%2$d・HTTP %3$d）。"
+msgstr ""
+
+#: includes/llm/class-gateway-client.php:174
+msgid "LLM ゲートウェイがエラーを返しました（HTTP %d）。"
+msgstr ""
+
+#: includes/llm/class-gateway-client.php:185
+msgid "LLM ゲートウェイの応答を解釈できませんでした。"
+msgstr ""
+
+#: includes/llm/class-gateway-client.php:151
+msgid "LLM ゲートウェイへ接続できませんでした（%s）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:327
+#: includes/admin/class-data-setup.php:970
+#: includes/article/class-source-settings.php:266
+msgid "Mastodon"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1559
+msgid "Mastodon の「開発」で作成したアプリのアクセストークン（read:search）を貼り付けます。"
+msgstr ""
+
+#: includes/mastodon/class-mastodon-client.php:419
+msgid "Mastodon のアクセストークンが無効か、権限（read:search）が不足しています。「レビュー設定」タブの「Mastodon」でトークンを確認してください。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:328
+msgid "Mastodon の接続設定です。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:898
+msgid "Mastodon を取得中..."
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1421
+msgid "NO IMAGE画像 : トップページのアイキャッチ画像"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1397
+msgid "OGP"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4335
+msgid "OGPの有効化"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:196
+msgid "OpenAI に接続できましたが、モデル「%s」が一覧に見つかりません。\nモデル名を確認してください。"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:191
+msgid "OpenAI に接続できました（モデル: %s）。"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:73
+msgid "OpenAI の API キーが未設定です。"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:118
+msgid "OpenAI の応答から画像を取り出せませんでした。"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:169
+msgid "OpenAI の接続テストに失敗しました: %s"
+msgstr ""
+
+#: includes/image/providers/class-openai-provider.php:225
+msgid "OpenAI へのリクエストに失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:447
+msgid "PRO なら、もっと自由に"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:184
+msgid "PRO, BASICライセンスをご購入頂いた方は、ダウンロードサイトで発行されたライセンスIDで認証してください。\n未認証の場合は FREEライセンスとしてご利用いただけます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:913
+#: includes/article/class-source-settings.php:263
+msgid "Reddit"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:671
+msgid "Reddit のサブレディット"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:892
+msgid "Reddit を取得中..."
+msgstr ""
+
+#: includes/sns/class-sns-review-collector.php:223
+msgid "SNS の取得が %d 秒以内に終わりませんでした（タイムアウト）。この取得元はスキップします。"
+msgstr ""
+
+#: includes/sns/class-sns-review-collector.php:245
+msgid "SNS の取得が %d 秒以内に終わりませんでした（タイムアウト）。次の取得元へ進みます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4338
+msgid "SNSでWebページのURLがシェアされた際に、そのページのタイトルや説明文、サムネイル画像を意図した通りにリッチカードとして自動表示させるための仕組みです。\nテーマにも OGP 出力機能が備わっている場合があります。\n重複しないように、いずれかの OGP を OFF にしてください。\n例: Cocoon"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1109
+msgid "WP-Cron"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1903
+msgid "Web Unlocker のリクエストが不正です（HTTP 400。zone 名・URL を確認してください）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2153
+msgid "Web Unlocker のリクエストが不正です（HTTP 400。ゾーン名・URL を確認してください）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2206
+msgid "WordPress の仕様により、サブディレクトリ型は選択できません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1460
+msgid "WordPress の設定はサイトごとに異なるため、共通設定からは実行できません。各サイトのメンテナンスタブで実行してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1454
+msgid "WordPress の設定を一括で適用しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1473
+msgid "WordPress の設定を適用できませんでした。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1592
+msgid "WordPressのお節介な文字変換で、文字化けなどの事故を防止するプラグイン。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1600
+msgid "WordPressのカテゴリーごとにアフィリエイト広告を一括管理できるプラグイン。\nガチレビュー.AIではカテゴリーが自動生成されるために使いどころは難しいかも。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:582
+#: includes/admin/class-maintenance.php:1249
+#: includes/admin/class-site-create.php:186
+msgid "WordPress設定"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:147
+msgid "XMLサイトマップ"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2828
+msgid "Yahoo で商品コードを解決できませんでした（商品が見つかりません）。Yahoo の商品コード（商品検索の Code。例: marbleshop_2915-001200）を指定してください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2781
+msgid "Yahoo の Client ID が設定されていません（設定画面で保存してください）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2447
+msgid "Yahoo のレビューURLを取得できませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1541
+#: includes/admin/class-api-affiliate.php:2247
+#: includes/admin/class-common-settings.php:197
+#: includes/affiliate/class-box-sample.php:180
+#: includes/affiliate/class-providers.php:92
+#: includes/ec/class-product-selector.php:495
+#: includes/ec/class-product-selector.php:512
+#: includes/scraping/class-get-ec-reviews-api.php:90
+#: includes/siteprofile/class-site-builder.php:1128
+msgid "Yahoo!ショッピング"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:632
+#: includes/affiliate/class-yahoo-client.php:717
+msgid "Yahoo!ショッピング で該当する商品が見つかりませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:548
+msgid "Yahoo!ショッピング で該当する商品が見つかりませんでした（HTTP 200 / 0 件。応答: %s）。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:485
+#: includes/affiliate/class-yahoo-client.php:579
+#: includes/affiliate/class-yahoo-client.php:656
+#: includes/affiliate/class-yahoo-client.php:900
+#: includes/ec/class-product-selector.php:732
+msgid "Yahoo!ショッピング の Client ID（アプリケーションID）が未設定です。「ASP設定」タブで保存してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:745
+msgid "Yahoo!ショッピング のアフィリエイトコードが未設定です。記事の商品ボックスを作れないため、メインEC に選べません。「ASP設定」タブで保存してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:481
+msgid "Yahoo!ショッピング の商品検索の並び（優先順）を選びます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1575
+msgid "Yahoo!ショッピング の設定です。\n1キーあたりの利用上限の目安: 50,000リクエスト/日、1クエリー/秒"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:939
+msgid "Yahoo!ショッピング カテゴリID取得API がエラーを返しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:954
+msgid "Yahoo!ショッピング カテゴリID取得API の応答からカテゴリを読み取れませんでした（応答: %s）。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:917
+msgid "Yahoo!ショッピング カテゴリID取得API への通信に失敗しました: %s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:705
+msgid "Yahoo!ショッピング 商品コード検索API がエラーを返しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:686
+msgid "Yahoo!ショッピング 商品コード検索API への通信に失敗しました: %s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:533
+#: includes/affiliate/class-yahoo-client.php:620
+msgid "Yahoo!ショッピング 商品検索API がエラーを返しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:511
+#: includes/affiliate/class-yahoo-client.php:600
+msgid "Yahoo!ショッピング 商品検索API への通信に失敗しました: %s"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:93
+msgid "Yahoo!ショッピングの商品コード（商品検索の「Code」。例: marbleshop_2915-001200）。ストア商品コード単体（例: 2915-001200）でも商品検索で解決します。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:198
+msgid "Yahoo!ショッピングの商品検索とアフィリエイトリンクに使う ID を設定します。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2451
+msgid "Yahoo!デベロッパーネットワークで発行した Client ID です（ショッピングAPI の利用権限が必要）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1024
+msgid "Yahoo!デベロッパーネットワークの Client ID です。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:318
+#: includes/admin/class-data-setup.php:934
+#: includes/article/class-source-settings.php:262
+msgid "YouTube"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1478
+msgid "YouTube Data API v3 の API キー"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1147
+msgid "YouTube Data API v3 の API キーです。"
+msgstr ""
+
+#: includes/youtube/class-quota-exceeded-exception.php:32
+msgid "YouTube Data API の 1 日のクォータを使い切りました。時間をおいて（クォータは太平洋時間の午前 0 時にリセットされます）お試しください。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:319
+msgid "YouTube Data API の接続設定です。"
+msgstr ""
+
+#: includes/youtube/class-youtube-client.php:449
+msgid "YouTube の API キーが未設定です。「レビュー設定」タブの「YouTube」で保存してください。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:890
+msgid "YouTube を取得中..."
+msgstr ""
+
+#: includes/widget/class-sister-sites.php:160
+msgid "[ガ]コンテンツ下部"
+msgstr ""
+
+#: includes/widget/class-sister-sites-widget.php:36
+msgid "[ガ]姉妹サイト"
+msgstr ""
+
+#: includes/widget/class-disclosure.php:206
+msgid "[ガ]表示位置"
+msgstr ""
+
+#: includes/widget/class-disclosure-widget.php:37
+msgid "[ガ]開示"
+msgstr ""
+
+#: includes/admin/class-admin.php:761
+#: includes/admin/class-api-affiliate.php:273
+#: includes/admin/class-api-affiliate.php:301
+#: includes/admin/class-article-settings.php:215
+#: includes/admin/class-article-settings.php:289
+#: includes/admin/class-article-settings.php:472
+#: includes/admin/class-article-settings.php:1182
+#: includes/admin/class-common-settings.php:507
+#: includes/admin/class-data-setup.php:231
+#: includes/admin/class-eyecatch-metabox.php:118
+#: includes/admin/class-eyecatch-metabox.php:131
+#: includes/admin/class-license-settings.php:289
+#: includes/admin/class-maintenance.php:289
+#: includes/admin/class-maintenance.php:316
+#: includes/admin/class-scraping-settings.php:84
+#: includes/admin/class-screen.php:371
+#: includes/admin/class-site-create.php:603
+#: includes/admin/class-site-setup.php:543
+#: includes/admin/class-site-setup.php:630
+#: includes/admin/class-site-setup.php:903
+#: includes/admin/class-site-setup.php:955
+msgid "gachi-review-ai"
+msgstr ""
+
+#: includes/class-multisite.php:80
+msgid "gachi-review-ai のマルチサイト機能は PRO ライセンスでのみ利用できます。現在のライセンスではメインサイトのみ動作します。PRO にすると、ネットワーク内のすべてのサイトで利用できます。"
+msgstr ""
+
+#: includes/class-activator.php:930
+msgid "gachi-review-ai を利用するには PHP 8.0 以上が必要です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1558
+msgid "read:search スコープのアクセストークン"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1170
+msgid "read:search スコープのユーザートークンです。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:368
+msgid "sid と pid"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2283
+#: includes/scraping/class-get-ec-reviews-api-client.php:1968
+msgid "snapshot のダウンロードに失敗しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1162
+msgid "ton活亭の無料プラグイン"
+msgstr ""
+
+#: includes/class-network-setup.php:118
+msgid "wp-config.php が見つかりませんでした。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2193
+msgid "wp-config.php に 6 つの定数（MULTISITE など）を追記し、.htaccess をマルチサイト用のリライトルールに置き換えます。反映後は再ログインが必要です。書き込み前に wp-config.php と .htaccess を手動でバックアップすることを推奨します。"
+msgstr ""
+
+#: includes/class-network-setup.php:286
+#: includes/class-network-setup.php:319
+msgid "wp-config.php に挿入位置が見つかりませんでした。"
+msgstr ""
+
+#: includes/class-network-setup.php:131
+msgid "wp-config.php に挿入位置（「That's all, stop editing!」の行）が見つかりませんでした。"
+msgstr ""
+
+#: includes/class-network-setup.php:123
+msgid "wp-config.php に書き込めません（読み取り専用の可能性があります）。%s"
+msgstr ""
+
+#: includes/class-network-setup.php:277
+#: includes/class-network-setup.php:311
+msgid "wp-config.php を読み込めませんでした。"
+msgstr ""
+
+#: includes/admin/class-free-upsell-notice.php:219
+#: includes/admin/class-plan-notice.php:502
+msgid "×しばらく表示しない"
+msgstr ""
+
+#: includes/admin/class-screen.php:93
+msgid "※共通設定と同じ値です。共通を使う場合は「共通設定の値を使用する」を選んでください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1429
+msgid "☐ IDを表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1399
+msgid "☐ OGPタグを挿入する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1437
+msgid "☐ 「タイトルからアイキャッチを生成する」機能を有効にする"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1358
+msgid "☐ すでに承認されたコメントの投稿者のコメントを許可し、それ以外のコメントを承認待ちにする"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1420
+msgid "☐ アイキャッチ自動設定を有効にする（※投稿・固定ページのみ）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1356
+msgid "☐ コメントがモデレーションのために保留されたとき"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1355
+msgid "☐ コメントが投稿されたとき"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1407
+#: includes/admin/class-maintenance.php:1413
+#: includes/admin/class-maintenance.php:1428
+msgid "☐ コメントを表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1406
+msgid "☐ サイト管理者も含めてアクセス解析する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1431
+msgid "☐ メモの内容を表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1350
+msgid "☐ 投稿中からリンクしたすべてのブログへの通知を試みる"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1427
+msgid "☐ 投稿者を表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1430
+msgid "☐ 文字数を表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1351
+msgid "☐ 新しい投稿に対し他のブログからの通知（ピンバック・トラックバック）を受け付ける"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1352
+msgid "☐ 新しい投稿へのコメントを許可する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1419
+msgid "☐ 本文上にアイキャッチを表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1343
+msgid "☐ 検索エンジンがサイトをインデックスしないようにする"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1357
+msgid "☑ コメントの手動承認を必須にする"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1353
+msgid "☑ コメントの投稿者の名前とメールアドレスの入力を必須にする"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1393
+msgid "☑ サイト全体のサムネイルを表示する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1354
+msgid "☑ ユーザー登録してログインしたユーザーのみコメントをつけられるようにする"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:616
+msgid "「%1$s」はスキップして、次の商品で再試行します。理由: %2$s"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:546
+msgid "「%s」のインストール"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:545
+msgid "「%s」のインストール・更新"
+msgstr ""
+
+#: includes/article/class-review-collector.php:222
+msgid "「%s」はブランド・型番が取れない一般名称のため、5ちゃんねる・Reddit からのレビュー取得を省略しました（他商品のレビューが混じるため）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1019
+msgid "「%s」をインストールできませんでした。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1735
+msgid "「%s」をインストール・有効化し、自動更新を有効にしました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1722
+msgid "「%s」をインストール・有効化・更新し、自動更新を有効にしました。"
+msgstr ""
+
+#: includes/admin/class-screen.php:469
+msgid "「%s」を保存しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1133
+msgid "「%s」を更新できませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3847
+msgid "「ASP設定」で変更します。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:474
+msgid "「お任せ」のみです（キーワード検索の先頭を採用し、カテゴリーは使いません）。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:531
+msgid "「サイト設定」>「取り扱い商品」>「カテゴリー」に、%s以外のカテゴリーが設定されています。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:342
+msgid "「トップページ用の画像で揃える」が選ばれていますが、サイト設定の「トップページ用アイキャッチ」が未設定です。先にトップ画像を生成してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2062
+#: includes/admin/class-maintenance.php:2271
+msgid "「リスクを理解しました」にチェックを入れてから実行してください。"
+msgstr ""
+
+#: includes/article/class-review-collector.php:307
+msgid "「レビュー設定」でレビューの検索先（5ちゃんねるの板・Reddit のサブレディット）が未設定です。「AI 提案」で選んで保存してください。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:382
+#: includes/article/class-review-collector.php:249
+msgid "「レビュー設定」タブでレビューを取得する取得元のスイッチが 1 つも ON になっていません。取得したい取得元を ON にしてください。"
+msgstr ""
+
+#: includes/article/class-source-settings.php:301
+msgid "「レビュー設定」タブの「レビュー取得元」で「%s」にチェックを入れてください。"
+msgstr ""
+
+#: includes/article/class-source-settings.php:296
+msgid "「レビュー設定」タブの「レビュー取得元」で「メインEC」にチェックを入れてください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1879
+msgid "「上書きする」を選ぶと空値も上書きします。「共通」から「サイト」へリストアした場合、共通に含まれない項目はすべて空値になります。"
+msgstr ""
+
+#: includes/article/class-cron-schedule.php:127
+msgid "「分」の形式が正しくありません。0〜59 の整数を 1 つ入力してください。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:220
+msgid "「実行方式」が「サーバーcron」ですが、DISABLE_WP_CRON が false で定義されています（%s）。サーバーcron ではサイト訪問による WP-Cron を止める必要があります。その定義を削除する（削除すればプラグインが true を設定します）か、true に変更してください。"
+msgstr ""
+
+#: includes/article/class-cron-schedule.php:138
+msgid "「時」の形式が正しくありません。0〜23 の数値・範囲（例: 9-18）・間隔（例: */2）・カンマ区切り（例: 9,12,18）で入力してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4243
+msgid "「自由設定」は PRO ライセンスでご利用いただけます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4292
+msgid "「自由設定」を選んだときに、画風を日本語で記述します（例: やわらかい水彩タッチ、明るい色合い、温かみのある光）。\n保存時に英語へ変換して画像生成に使います。文章生成AIの設定が必要です。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:380
+msgid "「選択した画像で揃える」の画像が未選択です。「記事設定」タブで画像を選択してください。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:684
+msgid "「選択した画像で揃える」を選択した場合に使う画像です。\nメディアライブラリから選びます。\nここで選択した画像を全記事で使います。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1273
+#: includes/scraping/class-get-ec-reviews-api-client.php:1051
+msgid "【診断】レビューの本文・タイトルを抽出できませんでした。お手数ですが以下の全文をご報告ください。 "
+msgstr ""
+
+#: includes/class-setup-progress.php:197
+msgid "いずれかの EC"
+msgstr ""
+
+#: includes/class-setup-progress.php:200
+msgid "いずれかのレビュー取得元"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:775
+#: includes/ec/class-product-selector.php:787
+msgid "おすすめ順"
+msgstr ""
+
+#: includes/admin/class-site-create.php:247
+msgid "おまかせ"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:769
+msgid "お任せ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2962
+msgid "ここの内容はワードプレスのサイト設定や、記事の内容に反映されます。\nAIで生成することも、手動で編集することも可能です。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:1753
+#: includes/scraping/class-get-sns-reviews-api-client.php:808
+msgid "この Apify Actor は初回に「権限の承認」が必要です。Apify コンソールで【Approve（承認する）】を押して、アカウントへのフルアクセス権限を許可してから再実行してください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:1750
+#: includes/scraping/class-get-sns-reviews-api-client.php:805
+msgid "この Apify Actor は初回に「権限の承認」が必要です。次の URL をブラウザで開き【Approve（承認する）】ボタンを押して、この Actor にアカウントへのフルアクセス権限を許可してから再実行してください: %s"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:717
+msgid "この EC をメインECにした商品選定には対応していません。「ASP設定」タブの設定を見直してください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:946
+msgid "この SNS は Apify での投稿取得に対応していません。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:2314
+msgid "この SNS は検索エンジン経由の取得に対応していません。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1076
+#: includes/scraping/class-get-ec-reviews-api-client.php:908
+#: includes/scraping/class-get-sns-reviews-api-client.php:1726
+msgid "この URL は ZenRows では取得できません（アクセス制限）。別のサービスで取得してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4788
+msgid "この%sを追加する"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:375
+msgid "このまとまりを独自設定しているサイト:"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:55
+msgid "このアカウントでは支払い情報（クレジット）が必要です。\nプロバイダーの Billing を確認してください。"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:57
+msgid "このキーでは許可されていない操作です。\nキーの権限を確認してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2862
+msgid "このサイトが何を扱うのかを決めます。\nこの内容は、ペルソナやサイト要素の自動生成にも反映されます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4584
+msgid "このサイトが扱う商品を検索するためのキーワードを提案します。\n既存分と重複しない 10 件を入力欄の最終行へ追記します。\n入力欄へ入るだけなので「保存」を押さなければデータベースに反映されません。"
+msgstr ""
+
+#: includes/admin/class-admin.php:749
+msgid "このサイトでは gachi-review-ai の機能は利用できません（マルチサイト機能は PRO ライセンスのみです）。ここで認証すると、ネットワーク内のすべてのサイトへ結果が反映されます。"
+msgstr ""
+
+#: includes/admin/class-screen.php:89
+#: includes/admin/class-screen.php:150
+msgid "このサイトで設定した値を使用します。共通設定の値は使用しません。"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:66
+msgid "このサイトについて"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2203
+msgid "このサイトには公開から1か月以上経過した投稿があります。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:468
+msgid "このサイトには公開から1か月以上経過した投稿があるため、サブディレクトリ型は選択できません。サブドメイン型を選んでください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:412
+msgid "このサイトのデータの初期化"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2053
+msgid "このサイトのデータを初期化しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1893
+msgid "このサイトのプラグインのデータをすべて初期化します。この操作は取り消せません。実行すると、サイト設定・収集したレビュー・商品台帳などが初期状態に戻ります（WordPress の設定・投稿・メディアは残ります）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1886
+msgid "このサイトのプラグインのデータ（設定・収集したレビュー・商品台帳など）を初期状態に戻します。WordPress の設定（サイト名など）・投稿・メディアには触れません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2992
+msgid "このサイトの入り口となるページです。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2135
+msgid "このサイトをマルチサイト（ネットワーク）に切り替えます。\n有効化中のプラグインの無効化・再有効化、ネットワークテーブルの作成、wp-config.php と .htaccess の編集をまとめて代行します（1 回の実行で完了します）。"
+msgstr ""
+
+#: includes/image/class-simple-image.php:107
+#: includes/image/class-simple-image.php:218
+msgid "このサーバーでは GD が有効でないため、シンプル画像を生成できません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1892
+msgid "このサーバーでは GD が有効でないため生成できません。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:332
+msgid "このサービスでの Amazon レビュー取得は未実装です。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:923
+msgid "このサービスでの SNS 投稿取得は未実装です。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:296
+#: includes/scraping/class-free-amzn-creators-api.php:594
+msgid "このサービスでのレビュー取得は未実装です（現在は ZenRows / Bright Data / ScraperAPI / Apify / WebScrapingAPI / Context.dev に対応）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:225
+msgid "このサービスでの商品取得は未実装です（現在は ZenRows / Bright Data / ScraperAPI / Apify / WebScrapingAPI / Context.dev に対応）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:260
+#: includes/scraping/class-free-amzn-creators-api.php:447
+msgid "このサービスでの商品詳細取得は未実装です（現在は ZenRows / Bright Data / ScraperAPI / Apify / WebScrapingAPI / Context.dev に対応）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:2694
+msgid "このサービスの HTML 取得は未実装です。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2498
+msgid "このサービスは HTML 取得に対応していません。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api.php:308
+#: includes/scraping/class-free-amzn-creators-api.php:460
+#: includes/scraping/class-free-amzn-creators-api.php:607
+#: includes/scraping/class-get-ec-reviews-api.php:462
+#: includes/scraping/class-get-sns-reviews-api.php:488
+msgid "このサービスは利用できません（API キーの保存と通信テストの成功が必要です）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api.php:476
+msgid "このサービスは指定 SNS の投稿取得に対応していません。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:450
+msgid "このサービスは指定サイトのレビュー取得に対応していません。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:913
+#: includes/scraping/class-get-sns-reviews-api-client.php:1731
+msgid "このページの内容を取得できませんでした（RESP001）。別のサービスで取得してください。"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:72
+msgid "このモデルは JSON 出力の指定に対応していない可能性があります。\n開発者に連絡してください。\ninfo@tonkatsutei.com"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1827
+msgid "この事業者は器のみです（設定項目は実装時に追加します）。"
+msgstr ""
+
+#: includes/article/class-review-collector.php:241
+msgid "この取得元は現在のライセンスでは利用できません。FREE は AI 生成のみ利用できます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4442
+msgid "この口調や文体に合わせて記事を生成します。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:953
+msgid "この商品のレビューは直近の記事で使用済みです。同じ商品の記事は %d 日経過すると再び作成できます。"
+msgstr ""
+
+#: includes/affiliate/class-box-renderer.php:179
+msgid "この商品をチェックする"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:272
+#: includes/admin/class-api-affiliate.php:300
+#: includes/admin/class-article-settings.php:214
+#: includes/admin/class-article-settings.php:288
+#: includes/admin/class-article-settings.php:471
+#: includes/admin/class-article-settings.php:1181
+#: includes/admin/class-common-settings.php:506
+#: includes/admin/class-data-setup.php:230
+#: includes/admin/class-eyecatch-metabox.php:117
+#: includes/admin/class-free-upsell-notice.php:147
+#: includes/admin/class-license-settings.php:288
+#: includes/admin/class-maintenance.php:315
+#: includes/admin/class-plan-notice.php:187
+#: includes/admin/class-scraping-settings.php:83
+#: includes/admin/class-screen.php:483
+#: includes/admin/class-site-create.php:534
+#: includes/admin/class-site-create.php:602
+#: includes/admin/class-site-setup.php:542
+#: includes/admin/class-site-setup.php:629
+#: includes/admin/class-site-setup.php:902
+#: includes/admin/class-site-setup.php:954
+msgid "この操作を行う権限がありません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1182
+msgid "この期間に投稿されたレビューを集めます。"
+msgstr ""
+
+#: includes/llm/class-manager.php:226
+msgid "この機能は BASIC 以上のライセンスと LLM ゲートウェイの設定が必要です。"
+msgstr ""
+
+#: includes/admin/class-admin.php:438
+msgid "この画像を使う"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4750
+msgid "この階層に子%sはありません。"
+msgstr ""
+
+#: includes/affiliate/class-box-renderer.php:197
+msgid "ご購入時は販売サイトで最新価格をご確認ください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1858
+msgid "すべてチェック"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1859
+msgid "すべて解除"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:239
+msgid "その他の機能は、すべてのライセンスで制限無くご利用いただけます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4437
+msgid "ですます調"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:850
+msgid "どこからレビューを取得するかを決めます。\nチェックしたサイトだけが取得対象になります。"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:64
+msgid "はじめまして"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4439
+msgid "ふざけ調"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:174
+msgid "まだありません（新しい順に 100 件ずつ表示・30 日で消えます）。"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:71
+msgid "をご覧ください。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:590
+#: includes/admin/class-site-setup.php:3547
+msgid "アイキャッチ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4310
+msgid "アイキャッチの文字入れに使うフォントです。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:721
+msgid "アイキャッチの表示"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:645
+msgid "アイキャッチを自動生成"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:655
+msgid "アイキャッチ画像"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1719
+#: includes/article/class-batch-generator.php:401
+msgid "アイキャッチ画像: %s"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:333
+#: includes/image/class-eyecatch.php:374
+msgid "アイキャッチ画像が既に設定されているため、変更しませんでした。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:100
+#: includes/image/class-eyecatch.php:224
+msgid "アイキャッチ画像が既に設定されているため、生成しませんでした。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:356
+msgid "アイキャッチ画像の生成に失敗しました（再試行します）: %s"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:203
+msgid "アイキャッチ画像を生成し、記事に設定しました。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:662
+msgid "アイキャッチ画像を生成しました（投稿時刻まで待機します）: %s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:610
+msgid "アイキャッチ画像を生成する記事がありません。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:693
+msgid "アイキャッチ画像を生成せずに待機します: %s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:385
+msgid "アイキャッチ画像を生成できなかったため、公開せずに停止しました: %s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:375
+msgid "アイキャッチ画像を生成できませんでした（設定どおり続行します）。手動で生成し直してください: %s"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1695
+#: includes/article/class-batch-generator.php:319
+msgid "アイキャッチ画像を生成中..."
+msgstr ""
+
+#: includes/admin/class-eyecatch-metabox.php:56
+msgid "アイキャッチ画像（gachi-review-ai）"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:539
+#: includes/class-setup-progress.php:491
+msgid "アイキャッチ設定"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1104
+msgid "アカウントID"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2483
+#: includes/admin/class-common-settings.php:949
+msgid "アクセスキー"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1167
+#: includes/admin/class-data-setup.php:1555
+msgid "アクセストークン"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1404
+msgid "アクセス解析・認証"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2390
+msgid "アソシエイトのトラッキング ID（例: example-22）です。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3623
+msgid "アップロード"
+msgstr ""
+
+#: includes/image/class-font-manager.php:322
+msgid "アップロードされたファイルを確認できませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:703
+#: includes/admin/class-site-setup.php:781
+msgid "アフィリエイト"
+msgstr ""
+
+#: includes/article/class-article-generator.php:642
+msgid "アフィリエイト: 商品リンク %1$d 件（メインEC）／検索ボタンのみ %2$d 件。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2489
+#: includes/admin/class-common-settings.php:955
+msgid "アフィリエイトID"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1027
+msgid "アフィリエイトコード"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:253
+msgid "アフィリエイトコードから referral URL を抽出できませんでした。バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:1408
+msgid "アフィリエイトコードを認識し、商品URLがアフィリエイトURLに置き換わることを確認しました。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2454
+msgid "アフィリエイトコード（バリューコマース）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3018
+msgid "アフィリエイト広告・AI生成コンテンツであることを「開示ウィジェット」にまとめて表示します。\n表示ONの項目だけを 1 つのウィジェットに出します（初期値はすべて表示）。\n画像注釈は、トップページ・個別記事のトップ画の下に表示します。"
+msgstr ""
+
+#: includes/widget/class-disclosure-widget.php:40
+msgid "アフィリエイト広告・AI生成コンテンツであることを表示します。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1897
+msgid "アフィリエイト設定"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2610
+msgid "アプリID とアクセスキーが必要です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2477
+#: includes/admin/class-common-settings.php:943
+msgid "アプリケーションID"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:522
+msgid "アプリケーションID と アクセスキー を入力してください。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1160
+#: includes/admin/class-data-setup.php:1547
+msgid "インスタンス"
+msgstr ""
+
+#: includes/mastodon/class-mastodon-client.php:162
+msgid "インスタンスとアクセストークンを入力してから接続テストを実行してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1199
+#: includes/admin/class-maintenance.php:1300
+#: includes/admin/class-maintenance.php:1304
+msgid "インストール"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:877
+msgid "インストールしたプラグインのメインファイルを特定できませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:181
+msgid "インストールして有効化（インストール済みの場合は有効化のみ）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1744
+msgid "インストールするプラグインの指定が不正です。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1659
+msgid "インストール済み（未使用）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:720
+#: includes/admin/class-site-setup.php:788
+msgid "ウィジェットタイトル"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1435
+msgid "エディター"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:291
+msgid "エラーを受け取りました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/image/class-font-manager.php:382
+msgid "カスタムフォント"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:890
+#: includes/admin/class-data-setup.php:1399
+#: includes/article/class-term-assigner.php:187
+msgid "カテゴリー"
+msgstr ""
+
+#: includes/article/class-article-generator.php:658
+msgid "カテゴリー「%1$s」・タグ %2$d 件を割り当てました。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4637
+msgid "カテゴリーの取得に失敗しました。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:1140
+msgid "カテゴリー限定"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3867
+msgid "カテゴリー限定・ニッチのときに入力します。\n`(カテゴリーID)%1$s名` の形式で指定します。\n改行またはカンマで区切ってください。\n［%2$sを選ぶ］で EC の実データ（取得済みの%2$s）から選べます。\n手入力もできます。\n［クリア］は入力欄を空にするだけで、データベースには「保存」を押すまで反映しません。\nカテゴリー名は一部の商品で検索語としても使われます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3821
+msgid "カテゴリー限定（分野を絞る）"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1465
+msgid "カラー設定"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1345
+msgid "カードの枠"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:73
+msgid "ガチレビュー"
+msgstr ""
+
+#: includes/admin/class-admin.php:632
+#: includes/admin/class-admin.php:633
+#: includes/admin/class-admin.php:650
+#: includes/admin/class-admin.php:651
+#: includes/admin/class-screen.php:348
+msgid "ガチレビュー.AI"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:448
+msgid "ガチレビュー.AI で、もっと複数サイトを簡単に運用してみませんか？"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1852
+msgid "ガチレビュー.AI の設定（ライセンスを含む）を JSON でダウンロードします。"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:438
+msgid "ガチレビュー.AI は満足していただけましたか？本格運用は BASIC・PRO で！"
+msgstr ""
+
+#: includes/admin/class-free-upsell-notice.php:216
+msgid "ガチレビュー.AI 無料版をご利用中です。全EC・レビュー取得・自動投稿などは、有料版（BASIC / PRO）でご利用いただけます。"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:460
+msgid "ガチレビュー.AIは期限切れのためBASICとして動作しています。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2469
+msgid "キャッチフレーズ"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1897
+#: includes/admin/class-maintenance.php:2165
+#: includes/admin/class-site-setup.php:2641
+msgid "キャンセル"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4490
+msgid "キュレーター"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3903
+#: includes/ec/class-product-selector.php:1107
+#: includes/scraping/class-get-sns-reviews-api.php:113
+#: includes/scraping/class-get-sns-reviews-api.php:120
+#: includes/scraping/class-get-sns-reviews-api.php:127
+msgid "キーワード"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:165
+msgid "キーワード: %s"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api.php:260
+msgid "キーワードが不正です（1〜100 文字で指定してください）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api.php:265
+msgid "キーワードが不正です（1〜100 文字で指定してください）。%s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1142
+msgid "キーワードを %d 件、入力欄の最終行へ追記しました。\n内容を確認して「保存」を押してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3881
+msgid "クリア"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1718
+#: includes/scraping/class-get-ec-reviews-api-client.php:1436
+msgid "クレジットが不足しています（HTTP 402）。プランと残クレジットをご確認ください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1397
+msgid "クレジットまたはレートの上限に達しました（HTTP %d）。毎月の無料枠をご確認ください。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:631
+#: includes/scraping/class-free-amzn-creators-api-client.php:703
+#: includes/scraping/class-free-amzn-creators-api-client.php:1067
+#: includes/scraping/class-free-amzn-creators-api-client.php:1559
+#: includes/scraping/class-free-amzn-creators-api-client.php:1722
+#: includes/scraping/class-get-ec-reviews-api-client.php:633
+#: includes/scraping/class-get-ec-reviews-api-client.php:899
+#: includes/scraping/class-get-ec-reviews-api-client.php:1277
+#: includes/scraping/class-get-ec-reviews-api-client.php:1440
+#: includes/scraping/class-get-sns-reviews-api-client.php:1717
+msgid "クレジットまたはレートの上限に達しました（HTTP 429）。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:961
+#: includes/admin/class-site-create.php:469
+msgid "サイトURL"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2495
+msgid "サイトURL（Referer / Origin）"
+msgstr ""
+
+#: includes/image/class-favicon.php:115
+#: includes/image/class-favicon.php:175
+msgid "サイトのアイコン"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3721
+msgid "サイトのアイコン（favicon）です。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:154
+#: includes/admin/class-site-create.php:471
+msgid "サイトのコンセプト"
+msgstr ""
+
+#: includes/admin/class-site-create.php:153
+msgid "サイトのコンセプトを決めて「AIサイト生成」を押すと、子サイトの作成から設定・固定ページ・サイト画像・最初の記事の公開までを自動で行います。\nコンセプトは AI に 5 案を提案させて選ぶことも、自由に入力することもできます。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:165
+#: includes/admin/class-site-create.php:473
+#: includes/admin/class-site-setup.php:3813
+msgid "サイトのタイプ"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:912
+msgid "サイトのタイプが「ジャンル指定」ですが、ジャンルが設定されていません。③サイト設定の「扱うジャンル」を設定してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:1019
+msgid "サイトのタイプが「ニッチ」ですが、③サイト設定の「扱うジャンル」または「キーワード」が設定されていません。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:1003
+msgid "サイトのタイプの指定が不正です。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:349
+msgid "サイトのトップ画像をアイキャッチに設定できませんでした。"
+msgstr ""
+
+#: includes/image/class-favicon.php:107
+#: includes/image/class-favicon.php:167
+msgid "サイトのファビコン"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2989
+msgid "サイトの固定ページ（トップページ・プライバシーポリシー）を用意します。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1332
+msgid "サイトの言語 : 日本語"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:335
+msgid "サイトの設定を保存しました。"
+msgstr ""
+
+#: includes/admin/class-admin.php:425
+msgid "サイトを生成中..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2883
+msgid "サイトオーナーのペルソナ（架空人格）を決めます。\nAIはこのペルソナになりきって記事を書きます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3334
+msgid "サイト一般設定"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4240
+msgid "サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風が自動で決まります。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4263
+msgid "サイト全体の画風"
+msgstr ""
+
+#: includes/admin/class-site-create.php:468
+#: includes/admin/class-site-setup.php:2464
+#: includes/admin/class-site-setup.php:3987
+msgid "サイト名"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:600
+msgid "サイト名の生成に失敗しました。コンセプトを変えて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3416
+#: includes/class-setup-progress.php:416
+msgid "サイト画像"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:388
+msgid "サイト画像を生成しました（ファビコン／プロフィール／トップ画）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:381
+msgid "サイト画像を生成中..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3418
+msgid "サイト画像（画風・ファビコン・プロフィール画像・トップページ用アイキャッチ）の設定です。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2225
+#: includes/admin/class-site-setup.php:2959
+#: includes/class-setup-progress.php:415
+msgid "サイト要素"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2291
+msgid "サイト要素の候補と文体サンプルを生成しました。\n各要素で案を選ぶか直接入力し「サイト要素を WordPress の設定に反映して保存」で確定してください。\n文体サンプルは保存済みです。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2300
+msgid "サイト要素の候補は生成しましたが、文体サンプルの生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2377
+msgid "サイト要素の候補を生成しました（%d 案）。\n各要素で案を選ぶか直接入力し「サイト要素を保存」で確定してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2350
+msgid "サイト要素の自動生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2969
+msgid "サイト要素を WordPress の設定に反映して保存"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2518
+msgid "サイト要素を保存し、WordPress の設定に反映しました（%s）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:589
+#: includes/admin/class-site-setup.php:1262
+#: includes/admin/class-site-setup.php:2839
+#: includes/admin/class-tabs.php:103
+msgid "サイト設定"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3992
+msgid "サイト説明文"
+msgstr ""
+
+#: includes/widget/class-sister-sites.php:162
+msgid "サイドバーが無いテーマで、姉妹サイトを記事の下部へ表示します。"
+msgstr ""
+
+#: includes/widget/class-disclosure.php:208
+msgid "サイドバーが無いテーマで、開示を記事タイトルの下へ表示します。"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:459
+msgid "サブスクの有効期限が切れています"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:462
+msgid "サブスク再開"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2158
+msgid "サブディレクトリ型"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2157
+msgid "サブドメイン型"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2168
+msgid "サブドメイン型は DNS／SSL が別途必要です（サーバー側の設定はこのプラグインでは行いません）。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:917
+#: includes/admin/class-data-setup.php:1440
+msgid "サブレディット"
+msgstr ""
+
+#: includes/affiliate/class-box-sample.php:218
+msgid "サンプル商品 ワイヤレスノイズキャンセリングイヤホン XYZ-1000"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1110
+msgid "サーバーcron"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:316
+msgid "シンプルなアイキャッチ画像を生成し、記事に設定しました。"
+msgstr ""
+
+#: includes/image/class-top-eyecatch.php:316
+msgid "シンプルなトップページ用アイキャッチを生成しました。"
+msgstr ""
+
+#: includes/image/class-top-eyecatch.php:323
+msgid "シンプルなトップページ用アイキャッチを生成しました。［保存］でトップページに反映されます。"
+msgstr ""
+
+#: includes/image/class-favicon.php:187
+msgid "シンプルなファビコンを生成しました。"
+msgstr ""
+
+#: includes/image/class-favicon.php:197
+msgid "シンプルなファビコンを生成しました。［保存］でサイトアイコンに反映されます。"
+msgstr ""
+
+#: includes/image/class-profile.php:193
+msgid "シンプルなプロフィール画像を生成しました。"
+msgstr ""
+
+#: includes/image/class-profile.php:203
+msgid "シンプルなプロフィール画像を生成しました。［保存］でプロフィール画像に反映されます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1889
+msgid "シンプルな画像を生成します（［保存］で反映）"
+msgstr ""
+
+#: includes/image/class-simple-image.php:115
+#: includes/image/class-simple-image.php:225
+msgid "シンプル画像のキャンバスを作成できませんでした。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:130
+msgid "シンプル（非AI）のみ"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:993
+msgid "ジャンル"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:148
+#: includes/admin/class-scraping-settings.php:179
+msgid "スクレイピング"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:287
+msgid "スクレイピングサービスの API キーです。"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:88
+#: includes/admin/class-tabs.php:109
+msgid "スクレイピング設定"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1708
+msgid "スタイル"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1709
+msgid "スタイルを選ぶ（10 種）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4496
+msgid "スタンス"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2189
+msgid "ステップ数（Cloudflare）"
+msgstr ""
+
+#: includes/admin/class-free-upsell-notice.php:154
+#: includes/admin/class-plan-notice.php:194
+#: includes/admin/class-screen.php:490
+#: includes/admin/class-site-create.php:541
+msgid "セキュリティチェックに失敗しました。画面を再読み込みしてから、もう一度お試しください。"
+msgstr ""
+
+#: includes/widget/class-disclosure-widget.php:99
+#: includes/widget/class-sister-sites-widget.php:102
+msgid "タイトル:"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4356
+msgid "タイトルなしで表示（画像のみ）"
+msgstr ""
+
+#: includes/affiliate/class-card-settings.php:187
+msgid "タイトル下（本文の先頭）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4355
+msgid "タイトル入りで表示（アイキャッチ画像）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1333
+msgid "タイムゾーン : 東京"
+msgstr ""
+
+#: includes/article/class-term-assigner.php:188
+msgid "タグ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2911
+#: includes/admin/class-site-setup.php:2931
+#: includes/class-setup-progress.php:414
+msgid "ターゲットペルソナ"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:95
+#: includes/admin/class-dashboard.php:116
+#: includes/admin/class-tabs.php:114
+msgid "ダッシュボード"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1252
+msgid "チェックした SNS を商品名で検索し、投稿をレビューとして集めます。\n[SNS]が付いているサービスを最低一つ有効にすることでチェックできるようになります。\nFREEライセンスではご利用いただけません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4778
+msgid "チェックした%sを追加する"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1242
+msgid "チェックすると、ASP設定で選んだメインEC の商品レビューを集めます。\n[EC]が付いているサービスを最低一つ有効にすることでチェックできるようになります。\nFREEライセンスではご利用いただけません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1523
+msgid "テーマのインストール・有効化に失敗しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1548
+msgid "テーマの設定はサイトごとに異なるため、共通設定からは実行できません。各サイトのメンテナンスタブで実行してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1510
+msgid "テーマをインストール・有効化する権限がありません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1348
+msgid "ディスカッション"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2297
+#: includes/scraping/class-get-ec-reviews-api-client.php:1982
+msgid "データセットが見つかりません（HTTP 404）。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1319
+msgid "データ保持"
+msgstr ""
+
+#: includes/class-rate-limit-exception.php:37
+msgid "データ取得のレート制限に達しました（%d 秒後に再試行）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4717
+msgid "トップ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:817
+#: includes/admin/class-site-setup.php:1545
+#: includes/admin/class-site-setup.php:2991
+msgid "トップページ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4337
+msgid "トップページと記事ページの OGP タグを出力する"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3614
+msgid "トップページと記事ページの両方のアイキャッチ画像で使うフォントです。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4352
+msgid "トップページのトップ画"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:710
+msgid "トップページのトップ画の下に表示する"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4403
+msgid "トップページの先頭に表示し、アイキャッチ画像として登録します。\nOGPの有効化が ON のときは SNS 共有時の og:image にも使われます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4360
+msgid "トップページの先頭に表示する画像を選びます。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:360
+msgid "トップページの生成に失敗しました。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1540
+msgid "トップページの生成に失敗しました。\n時間をおいて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4003
+msgid "トップページやウィジェットの自己紹介で表示します。\n一人称で書いてください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2995
+msgid "トップページを生成"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1549
+msgid "トップページを生成し、ホームページの表示に設定しました。\n以前のトップページは下書きに変更しています。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:659
+msgid "トップページ用の画像で揃える"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:355
+msgid "トップページ用の画像をアイキャッチとして使用します。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4401
+#: includes/image/class-top-eyecatch.php:128
+#: includes/image/class-top-eyecatch.php:248
+#: includes/siteprofile/class-site-builder.php:789
+msgid "トップページ用アイキャッチ"
+msgstr ""
+
+#: includes/image/class-top-eyecatch.php:195
+msgid "トップページ用アイキャッチを生成しました。"
+msgstr ""
+
+#: includes/image/class-top-eyecatch.php:205
+msgid "トップページ用アイキャッチを生成しました。［保存］でトップページに反映されます。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:768
+msgid "トークン取得に失敗しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2478
+msgid "ニックネーム・表示名"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:1141
+msgid "ニッチ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3907
+msgid "ニッチのときに入力します。\n改行またはカンマで区切ってください。\n2語以上の複合キーワードは \"ワイヤレス イヤホン\" のようにダブルクォーテーションで囲ってください。\n［AI 提案］は最終行へ追記します。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3822
+msgid "ニッチ（単一・数品種）"
+msgstr ""
+
+#: includes/class-network-setup.php:137
+msgid "ネットワークテーブルがまだ作成されていません。「ツール → ネットワーク設定」を先に完了してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1851
+#: includes/admin/class-maintenance.php:1866
+msgid "バックアップ"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1869
+msgid "バックアップ JSON を選んで［読み込み］を押すと、下にリストア先ごとの対応表が表示されます。\nバックアップに無い項目は規定値になります。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2380
+msgid "バックアップ: %1$s（app %2$s・%3$d 件）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2897
+msgid "バックアップのリストア"
+msgstr ""
+
+#: includes/class-network-setup.php:741
+msgid "バックアップを作成できませんでした: %s"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:288
+msgid "バックアップを作成できませんでした。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1998
+msgid "バックアップを読み込みました。\nリストア先ごとにリストア元を選び、［リストア］を押してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2025
+msgid "バックアップファイルを読み込めませんでした。\n当プラグインのバックアップ JSON を選んでください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2463
+msgid "バリューコマースの「自由テキストリンク」の HTML をそのまま貼り付けます（任意・sid 単体では動きません）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1031
+msgid "バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください（URL を自動で取り出します）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1005
+msgid "パートナータグ"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2387
+msgid "パートナータグ（アソシエイトタグ）"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:680
+msgid "パートナータグ（アソシエイトタグ）を入力してください。\nCreators API の検索には必須です。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:637
+msgid "パートナータグ（アソシエイトタグ）を入力してください。\nFree Amzn Creators API でも商品ボックスの作成に必要です。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1363
+msgid "パーマリンク"
+msgstr ""
+
+#: includes/class-network-setup.php:681
+msgid "ファイルに書き込めません: %s"
+msgstr ""
+
+#: includes/class-network-setup.php:718
+msgid "ファイルの書き込みに失敗しました。元に戻しました。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3720
+#: includes/siteprofile/class-site-builder.php:787
+msgid "ファビコン"
+msgstr ""
+
+#: includes/image/class-favicon.php:128
+msgid "ファビコンを生成しました。"
+msgstr ""
+
+#: includes/image/class-favicon.php:141
+msgid "ファビコンを生成しました。［保存］でサイトアイコンに反映されます。"
+msgstr ""
+
+#: includes/admin/class-admin.php:422
+msgid "ファビコンを生成中..."
+msgstr ""
+
+#: includes/admin/class-common-settings.php:255
+msgid "ファビコン・プロフィール画像・アイキャッチなどの生成に使う画像生成AIの API キーを設定します。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1563
+msgid "ファビコン・プロフィール画像・アイキャッチなどの生成に使う画像生成AIの設定です。\n画像生成は PRO, BASIC ライセンスのみです（BASIC は一部制限あり）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3612
+#: includes/admin/class-site-setup.php:4306
+msgid "フォント"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:981
+#: includes/admin/class-site-setup.php:1421
+msgid "フォント「%s」を追加しました。\n「保存」を押すと確定します。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:344
+msgid "フォントの保存先を作成できませんでした。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:336
+msgid "フォントは .ttf または .otf のみアップロードできます。"
+msgstr ""
+
+#: includes/image/class-font-preview.php:53
+msgid "フォントを取得できませんでした。時間をおいて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3621
+msgid "フォントを追加"
+msgstr ""
+
+#: includes/image/class-font-manager.php:340
+msgid "フォントファイルとして読み込めませんでした（ファイルが壊れている可能性があります）。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:328
+msgid "フォントファイルのサイズが上限（20MB）を超えています。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:316
+msgid "フォントファイルをアップロードできませんでした。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:369
+msgid "フォントファイルを保存できませんでした。"
+msgstr ""
+
+#: includes/image/class-font-manager.php:312
+msgid "フォントファイルを選択してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1574
+#: includes/admin/class-site-setup.php:2993
+#: includes/top/class-top-page-renderer.php:72
+msgid "プライバシーポリシー"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:366
+msgid "プライバシーポリシーの生成に失敗しました。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1569
+msgid "プライバシーポリシーの生成に失敗しました。\n時間をおいて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2997
+msgid "プライバシーポリシーを生成"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1578
+msgid "プライバシーポリシーを生成しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1723
+#: includes/admin/class-maintenance.php:1736
+msgid "プラグイン"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:106
+msgid "プラグインがネットワークで有効化されていません。ネットワーク管理で「ネットワークで有効化」してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1763
+msgid "プラグインのインストール・有効化に失敗しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1750
+msgid "プラグインをインストールする権限がありません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:864
+msgid "プラグインをインストールできませんでした。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:962
+msgid "プラグインを更新できませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:176
+msgid "プラグイン追加"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:440
+#: includes/admin/class-plan-notice.php:450
+msgid "プランを見る"
+msgstr ""
+
+#: includes/image/class-font-preview.php:47
+msgid "プレビューを生成できません（GD の FreeType が無効です）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3551
+msgid "プレビューを生成中..."
+msgstr ""
+
+#: includes/image/class-font-preview.php:66
+msgid "プレビュー用の画像を用意できませんでした。"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:67
+msgid "プロバイダー側が混雑しています。\n少し待ってから再試行してください。\nモデルを変えると通る場合があります。"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:65
+msgid "プロバイダー側で一時的な障害が起きています。\n少し待ってから再試行してください。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:192
+msgid "プロフィールを生成中..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2483
+msgid "プロフィール情報"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4375
+#: includes/image/class-profile.php:110
+#: includes/image/class-profile.php:173
+#: includes/siteprofile/class-site-builder.php:788
+msgid "プロフィール画像"
+msgstr ""
+
+#: includes/image/class-profile.php:131
+msgid "プロフィール画像を生成しました。"
+msgstr ""
+
+#: includes/image/class-profile.php:144
+msgid "プロフィール画像を生成しました。［保存］でプロフィール画像に反映されます。"
+msgstr ""
+
+#: includes/admin/class-admin.php:423
+msgid "プロフィール画像を生成中..."
+msgstr ""
+
+#: includes/admin/class-admin.php:437
+msgid "プロフィール画像を選択"
+msgstr ""
+
+#: includes/llm/class-gateway-client.php:106
+msgid "プロンプトのキーが未指定です。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:709
+msgid "プロンプトの英語化"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1400
+msgid "ホームイメージ : トップページのアイキャッチ画像"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1351
+msgid "ボタン"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4484
+msgid "ポジション"
+msgstr ""
+
+#: includes/admin/class-site-create.php:475
+#: includes/admin/class-site-setup.php:2882
+#: includes/admin/class-site-setup.php:2897
+#: includes/class-setup-progress.php:413
+msgid "マイペルソナ"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3346
+msgid "マイペルソナの「名前」を表示しています（編集はマイペルソナ側で行います）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3351
+msgid "マイペルソナの「投稿者スラッグ」を表示しています（編集はマイペルソナ側で行います）。\n記事の投稿者 URL（/author/〇〇/）に使われます。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:135
+msgid "マルチサイト"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:101
+msgid "マルチサイトでのみ利用できます。"
+msgstr ""
+
+#: includes/widget/class-sister-sites-widget.php:39
+msgid "マルチサイトの姉妹サイトをカードで一覧表示します。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2134
+msgid "マルチサイト化"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2290
+msgid "マルチサイト化に失敗しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2137
+msgid "マルチサイト化は PRO ライセンスでのみ利用できます。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2277
+msgid "マルチサイト化は PRO ライセンスでのみ実行できます。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2176
+#: includes/admin/class-maintenance.php:2188
+msgid "マルチサイト化を実行"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2265
+msgid "マルチサイト化を実行しました。再ログインするとマルチサイトとして動作します。\n無効化したプラグインはサイトネットワークで自動的に再有効化します。サブドメイン型の場合は、DNS／SSL の設定も別途確認してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1535
+#: includes/admin/class-api-affiliate.php:2315
+#: includes/admin/class-license-settings.php:87
+#: includes/admin/class-site-create.php:162
+#: includes/admin/class-site-create.php:472
+#: includes/class-setup-progress.php:311
+msgid "メインEC"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3836
+msgid "メインEC で Amazonを選択し、使用APIが Free AMZN Creators API のときは、「ニッチ」しか選べません。Creators API に切り替えると全タイプを選べます。"
+msgstr ""
+
+#: includes/ec/class-ec-review-collector.php:180
+msgid "メインEC のレビューが 0 件でした（該当レビューが無いか、取得元が一時的に応答していない可能性があります。少し時間をおいてもう一度お試しください）。"
+msgstr ""
+
+#: includes/ec/class-ec-review-collector.php:230
+msgid "メインEC の取得元が本文の無い（空の）結果を返しました。レビューが無いか、取得元が一時的に応答していない可能性があります。少し時間をおいてもう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1678
+msgid "メインEC をまだ選べません: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:984
+msgid "メインEC「%s」は接続テストに合格していないため使えません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1304
+msgid "メインECで選択しているサイト（%s）"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:119
+msgid "メインECに使える EC がありません（ASP設定タブで接続テストに合格してください）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2602
+msgid "メインEC（%1$s）に存在しないカテゴリーが混じっています: %2$s"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2525
+#: includes/admin/class-maintenance.php:2544
+msgid "メインサイト"
+msgstr ""
+
+#: includes/article/class-dialogue-shortcode.php:88
+msgid "メンター"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1004
+msgid "メンターはプロフィール画像をそのまま使い、メンティーはターゲットペルソナを元に生成します。"
+msgstr ""
+
+#: includes/article/class-dialogue-shortcode.php:92
+msgid "メンティー"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:188
+msgid "メンティーのキャラ設定を生成しました（画像の生成に失敗しました）。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:99
+msgid "メンティーのキャラ設定を生成しました（画像は未生成）。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:135
+msgid "メンティーの画像"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:153
+msgid "メンティーを生成しました。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:170
+#: includes/siteprofile/class-site-builder.php:531
+msgid "メンティー画像の生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:92
+#: includes/admin/class-maintenance.php:1847
+#: includes/admin/class-tabs.php:111
+msgid "メンテナンス"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2043
+#: includes/admin/class-api-affiliate.php:2099
+#: includes/admin/class-api-affiliate.php:2180
+#: includes/admin/class-common-settings.php:1060
+#: includes/admin/class-common-settings.php:1082
+#: includes/admin/class-common-settings.php:1116
+msgid "モデル"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:59
+msgid "モデルが見つかりません。\nモデル名が誤っているか、このアカウントでは利用できません。"
+msgstr ""
+
+#: includes/image/class-validator.php:160
+msgid "モデル名またはパラメータを確認してください。"
+msgstr ""
+
+#: includes/image/class-validator.php:152
+msgid "モデル名を確認してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3341
+msgid "ユーザープロフィール"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2500
+msgid "ユーザー情報の反映に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:196
+msgid "ライセンスID"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1860
+msgid "ライセンスIDと、チェックしたサイトの設定を含みます。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:221
+msgid "ライセンスの種別ごとにご利用いただける機能に制限が設けてあります。"
+msgstr ""
+
+#: includes/license/class-client.php:207
+#: includes/license/class-status.php:173
+msgid "ライセンスキーが未設定です。"
+msgstr ""
+
+#: includes/ec/class-amazon-category-gateway.php:175
+msgid "ライセンスキーが未設定のため、Amazon のカテゴリーを取得できません。"
+msgstr ""
+
+#: includes/llm/class-gateway-client.php:100
+msgid "ライセンスキーが未設定のため、プロンプトを取得できません。"
+msgstr ""
+
+#: includes/image/class-gateway-client.php:108
+msgid "ライセンスキーが未設定のため、画像を生成できません。"
+msgstr ""
+
+#: includes/license/class-client.php:245
+msgid "ライセンスサーバーがエラーを返しました（HTTP %d）。"
+msgstr ""
+
+#: includes/license/class-client.php:256
+msgid "ライセンスサーバーの応答を解釈できませんでした。"
+msgstr ""
+
+#: includes/license/class-client.php:230
+msgid "ライセンスサーバーへ接続できませんでした（%s）。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:220
+msgid "ライセンス別の機能制限"
+msgstr ""
+
+#: includes/admin/class-admin.php:743
+#: includes/admin/class-license-settings.php:182
+msgid "ライセンス認証"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1413
+msgid "リクエストが不正です（HTTP 400 %s）。対象 URL をご確認ください。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2138
+#: includes/scraping/class-free-amzn-creators-api-client.php:2298
+#: includes/scraping/class-get-ec-reviews-api-client.php:1768
+#: includes/scraping/class-get-ec-reviews-api-client.php:1983
+#: includes/scraping/class-get-sns-reviews-api-client.php:823
+msgid "リクエストが多すぎます（HTTP 429）。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1552
+#: includes/scraping/class-free-amzn-creators-api-client.php:1711
+#: includes/scraping/class-get-ec-reviews-api-client.php:1270
+#: includes/scraping/class-get-ec-reviews-api-client.php:1429
+msgid "リクエストが拒否されました（HTTP %1$d %2$s）。API キーが無効か、このプラン・対象では許可されていない可能性があります。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1300
+msgid "リクエストまたはレートの上限に達しました（HTTP 429）。時間をおいて再度お試しください。"
+msgstr ""
+
+#: includes/ec/class-ec-review-use.php:82
+msgid "リスクを承知でそのまま転載する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1894
+#: includes/admin/class-maintenance.php:2162
+msgid "リスクを理解しました"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1868
+#: includes/admin/class-maintenance.php:2386
+msgid "リストア"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2323
+#: includes/admin/class-maintenance.php:2350
+msgid "リストアしない"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2014
+msgid "リストアしました（%1$d 件／スキップ %2$d 件）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2031
+msgid "リストアの対象がありません。\nバックアップファイルを選び直してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2375
+msgid "リストア元"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2374
+msgid "リストア先"
+msgstr ""
+
+#: includes/admin/class-admin.php:507
+#: includes/admin/class-ai-generate-metabox.php:189
+#: includes/admin/class-site-create.php:196
+msgid "リトライ中"
+msgstr ""
+
+#: includes/article/class-generate-progress.php:223
+msgid "リトライ中..."
+msgstr ""
+
+#: includes/llm/class-manager.php:431
+msgid "リトライ中（%1$d/%2$d）..."
+msgstr ""
+
+#: includes/llm/class-manager.php:413
+msgid "リトライ待機中（%1$d/%2$d）..."
+msgstr ""
+
+#: includes/admin/class-data-setup.php:871
+#: includes/class-setup-progress.php:571
+msgid "リライト"
+msgstr ""
+
+#: includes/article/class-review-cleaner.php:133
+msgid "レビューの不要部分を除去できませんでした（元の本文のまま使います）: %s"
+msgstr ""
+
+#: includes/llm/class-jev-judger.php:494
+msgid "レビューの判定を行いました（対象 %1$d 件 / 採用 %2$d・保留 %3$d・要クリーニング %4$d・除外 %5$d / 未判定 %6$d）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:246
+msgid "レビューを判定する判定AI（Jev）の API キーを設定します。判定AI（Jev）を使うと、収集したレビューを「採用・保留・要クリーニング・除外」に自動判定でき、記事に使う素材の品質を保てます（商品レビューが一部でも含まれる投稿は不要な部分だけを除去して活用します）。判定AI（Jev）は安価な有料サービスです（Jev（typesafe.ai）のアカウントと API キーが必要です）。必須ではありません（任意設定）。未設定でもレビューの収集・記事生成は行われ、判定だけがスキップされます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1559
+msgid "レビューを判定する判定AI（Jev）の設定です。判定AI（Jev）を使うと、収集したレビューを「採用・保留・要クリーニング・除外」に自動判定でき、記事に使う素材の品質を保てます（商品に無関係な投稿・別の商品・配送のみの投稿・宣伝目的の投稿などを除外するほか、商品レビューが一部でも含まれる投稿は不要な部分だけを除去して活用します。判定専用AIのため高速・低コスト）。判定AI（Jev）は安価な有料サービスです（利用には Jev（typesafe.ai）のアカウントと API キーが必要です）。必須ではありません（任意設定）。未設定でもレビューの収集・記事生成は行われ、判定だけがスキップされます。ただし、EC・SNS 以外の取得元（Reddit・5ちゃんねる・YouTube・Hacker News・Mastodon）は、判定AI（Jev）を設定しないと他商品や配送など関係ないレビューが混ざるリスクが高まります。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:385
+msgid "レビューを加工中..."
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:508
+msgid "レビューを取得しました（%1$s）: スレッド %2$d 件 / コメント %3$d 件"
+msgstr ""
+
+#: includes/article/class-article-generator.php:588
+msgid "レビューを取得しました（投稿 %1$d / コメント %2$d）。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:491
+msgid "レビューを取得できませんでした（%1$s）: %2$s"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api.php:566
+msgid "レビューを取得できるサービスが利用できません（API キーの保存と通信テストの成功が必要です）。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:901
+msgid "レビューを取得中..."
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1415
+msgid "レビューを集める 5ch の板名（日本語）をカンマ区切りで指定します。\n収集時に実データ（板一覧）で照合し、見つからない板は使いません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:887
+msgid "レビューを集める 5ちゃんねるのカテゴリー・板を決めます。「AI 提案」は実際の板一覧（実データ）から選びます。収集に使うのは「板」（日本語の板名）です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:914
+msgid "レビューを集める Reddit のサブレディットを決めます。「AI 提案」は同梱の一覧（実在するサブレ）から選びます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1446
+msgid "レビューを集める Reddit のサブレディット名をカンマ区切りで指定します。\n「AI 提案」が同梱の一覧（実在するサブレ）から選びます。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2453
+msgid "レビューページの URL を組み立てられませんでした。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:798
+msgid "レビュー件数の多い順"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2089
+msgid "レビュー判定は PRO, BASIC ライセンスのみです。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1767
+msgid "レビュー判定は PRO, BASIC ライセンスのみ利用できます。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:93
+msgid "レビュー取得"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:849
+#: includes/class-setup-progress.php:561
+msgid "レビュー取得元"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:90
+#: includes/admin/class-data-setup.php:529
+#: includes/admin/class-data-setup.php:620
+#: includes/admin/class-tabs.php:107
+msgid "レビュー設定"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:778
+#: includes/ec/class-product-selector.php:799
+msgid "レビュー評価の高い順"
+msgstr ""
+
+#: includes/llm/class-provider-error.php:61
+msgid "レート制限（回数・トークン）に達しました。\n少し待ってから再試行してください。\n無料枠は 1 分あたりの上限が低いことがあります。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1608
+msgid "ログインIDの流出を防ぐセキュリティプラグイン。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1254
+msgid "一括設定"
+msgstr ""
+
+#: includes/class-network-setup.php:692
+msgid "一時ファイルを作成できませんでした。"
+msgstr ""
+
+#: includes/image/class-validator.php:164
+msgid "一時的な障害の可能性があります。時間をおいて再試行してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1330
+msgid "一般"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:397
+msgid "一部のサイト画像を生成できませんでした（設定どおり続行しました）: %s"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:231
+msgid "一部制限あり"
+msgstr ""
+
+#: includes/admin/class-plan-notice.php:437
+msgid "上位プランで機能をフル活用"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1876
+msgid "上書きしない"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1875
+msgid "上書きする"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3956
+msgid "上級者"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4731
+msgid "下層を展開"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:112
+#: includes/admin/class-license-settings.php:113
+msgid "不可"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1154
+#: includes/admin/class-maintenance.php:2247
+msgid "不明"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:854
+msgid "不明なエラーが発生しました。"
+msgstr ""
+
+#: includes/image/class-font-catalog.php:146
+msgid "中太"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:190
+#: includes/admin/class-site-create.php:195
+msgid "中断"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3955
+msgid "中級者"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:151
+msgid "主に扱うカテゴリー: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3700
+msgid "以下の候補に変更することも、記入欄で直接変更することも可能です。"
+msgstr ""
+
+#: includes/affiliate/class-connection-status.php:259
+msgid "以前は接続できていましたが、現在は API に接続できません。キーの失効・期限切れ・利用制限の可能性があります。設定を見直して、接続テスト（保存）をやり直してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2209
+#: includes/admin/class-common-settings.php:1127
+msgid "以降の処理を中断"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2210
+#: includes/admin/class-common-settings.php:1128
+msgid "以降の処理を続行（手動で画像生成をやり直す）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4487
+msgid "体験者"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1066
+#: includes/article/class-article-generator.php:2482
+#: includes/siteprofile/class-site-builder.php:1154
+msgid "体験談型"
+msgstr ""
+
+#: includes/admin/class-site-create.php:157
+msgid "何を扱うサイトにするかを書きます。\n空のままなら完全おまかせになります。\n例: 空気清浄機の比較レビューサイト"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2378
+#: includes/admin/class-api-affiliate.php:2397
+msgid "使用する"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2019
+#: includes/admin/class-api-affiliate.php:2083
+#: includes/admin/class-api-affiliate.php:2133
+#: includes/admin/class-common-settings.php:1048
+#: includes/admin/class-common-settings.php:1098
+msgid "使用するAI"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1656
+msgid "使用するAIの API キーが未設定です。"
+msgstr ""
+
+#: includes/class-setup-progress.php:257
+msgid "使用するAIの API キーを保存し、接続テストに成功していること。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:443
+msgid "使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。レビュー取得設定の検索先や商品名の表記を見直すか、「AI生成」で不足分を補充する設定に変更してください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1386
+msgid "使用できるレビューが最低掲載数に満たない時の挙動を選びます。"
+msgstr ""
+
+#: includes/article/class-ai-review.php:123
+msgid "使用できるレビューが最低掲載数に満たない時は<strong class=\"gachireai-bold-red\">AI生成で補充する</strong>"
+msgstr ""
+
+#: includes/article/class-ai-review.php:122
+msgid "使用できるレビューが最低掲載数に満たない時は<strong class=\"gachireai-bold-red\">記事を生成しない</strong>"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3864
+msgid "例: (ID:211742)TV・オーディオ・カメラ"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1445
+msgid "例: headphones, buildapc, Cooking"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2498
+msgid "例: https://example.com（空欄なら自サイトのURL）"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1551
+msgid "例: mastodon.social"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1517
+msgid "例: レビュー"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1565
+msgid "例: レビュー, 使ってみた"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1485
+msgid "例: レビュー, 開封"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1414
+msgid "例: 家電製品, パソコン, 家具"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1405
+msgid "例: 家電製品, 生活"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1336
+msgid "価格"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:776
+#: includes/ec/class-product-selector.php:788
+#: includes/ec/class-product-selector.php:796
+msgid "価格の安い順"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:777
+#: includes/ec/class-product-selector.php:789
+#: includes/ec/class-product-selector.php:797
+msgid "価格の高い順"
+msgstr ""
+
+#: includes/affiliate/class-box-renderer.php:141
+msgid "価格は %s現在です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1750
+#: includes/admin/class-article-settings.php:605
+#: includes/admin/class-article-settings.php:1658
+#: includes/admin/class-article-settings.php:1685
+#: includes/admin/class-article-settings.php:1725
+#: includes/admin/class-common-settings.php:369
+#: includes/admin/class-data-setup.php:1062
+#: includes/admin/class-scraping-settings.php:273
+#: includes/admin/class-site-setup.php:3271
+#: includes/admin/class-site-setup.php:3428
+msgid "保存"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:462
+msgid "保存し、接続テストに成功しました。"
+msgstr ""
+
+#: includes/admin/class-admin.php:505
+msgid "保存していない内容があるため、AI生成を中断します。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:946
+#: includes/admin/class-article-settings.php:262
+#: includes/admin/class-article-settings.php:336
+#: includes/admin/class-article-settings.php:495
+#: includes/admin/class-article-settings.php:1205
+#: includes/admin/class-common-settings.php:474
+#: includes/admin/class-data-setup.php:306
+#: includes/admin/class-site-setup.php:1071
+#: includes/admin/class-site-setup.php:1281
+#: includes/admin/class-site-setup.php:1284
+#: includes/admin/class-site-setup.php:1387
+#: includes/admin/class-site-setup.php:2807
+#: includes/admin/class-site-setup.php:3021
+msgid "保存しました。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:466
+msgid "保存しました。接続テストで警告が出ました。"
+msgstr ""
+
+#: includes/image/class-media.php:38
+msgid "保存する画像がありません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:307
+msgid "保存できませんでした。画面を再読み込みしてから、もう一度お試しください。"
+msgstr ""
+
+#: includes/article/class-retention-cleaner.php:112
+msgid "保持期限を過ぎた生データを %1$d 件削除しました（保持期間 %2$d 日）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2994
+msgid "個人情報の取扱い方法、免責事項、特記事項などをまとめて書いたページです。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:825
+msgid "個別記事"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:714
+msgid "個別記事のトップ画の下に表示する"
+msgstr ""
+
+#: includes/admin/class-site-create.php:160
+msgid "候補（選ぶとコンセプト欄に入ります）"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:133
+msgid "備考"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:356
+msgid "入力から URL が見つかりませんでした。バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1187
+msgid "入力が不正です（HTTP %1$d %2$s）。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:373
+msgid "入力に URL と sid / pid はありましたが、referral URL として解釈できませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:366
+msgid "入力の URL に %s が見つかりませんでした（広告作成画面で「自由テキストリンク」を選んで生成したコードか確認してください）。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:360
+msgid "入力の URL は計測用の画像タグ（gifbanner）のようです。広告作成画面で「自由テキストリンク」を選んで生成したコード（a タグ）をそのまま貼り付けてください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2923
+msgid "入力中の内容を保存してから、サイトの情報と「書く人」を文脈に、読者（ターゲットペルソナ）を生成します（読者のメモはそのまま残ります）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4034
+msgid "入力中の内容を保存してから、サイトの情報・書く人・読者を文脈に、サイト名・説明文・プロフィールの候補と、マイペルソナの声の文体サンプルをまとめて生成します"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3294
+msgid "入力中の内容を保存してから、性別・口調・特記事項を文脈にペルソナを生成します（性別・口調・特記事項はそのまま残ります）"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2295
+#: includes/scraping/class-get-ec-reviews-api-client.php:1980
+msgid "入力内容が不正です（HTTP 400）。"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:205
+msgid "全 %1$s 件・%2$s / %3$s ページ"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:107
+#: includes/admin/class-license-settings.php:108
+msgid "全 10 スタイル"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:89
+#: includes/admin/class-license-settings.php:90
+msgid "全 EC"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:95
+#: includes/admin/class-license-settings.php:96
+msgid "全ソース"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:102
+msgid "全タイプ（対話形式を含む）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1391
+msgid "全体"
+msgstr ""
+
+#: includes/article/class-source-settings.php:154
+msgid "全期間"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1301
+msgid "公式サイトからダウンロードしてインストールおよび有効化まで自動で一括処理します。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:455
+msgid "公開する記事 ID がありません。準備をやり直します。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:627
+msgid "公開する記事が見つかりません。"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:126
+msgid "公開は行わず、下書きのまま保存しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1861
+#: includes/admin/class-maintenance.php:2337
+#: includes/admin/class-maintenance.php:2445
+msgid "共通設定"
+msgstr ""
+
+#: includes/admin/class-screen.php:118
+#: includes/admin/class-screen.php:173
+msgid "共通設定の値をコピーする"
+msgstr ""
+
+#: includes/admin/class-screen.php:103
+#: includes/admin/class-screen.php:159
+msgid "共通設定の値を使用する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:409
+msgid "共通設定の初期化"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2052
+msgid "共通設定を初期化しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1892
+msgid "共通設定を初期化します。この操作は取り消せません。実行すると、全サイト共通の ASP / AI / スクレイピング / レビュー設定が初期状態に戻ります。"
+msgstr ""
+
+#: includes/admin/class-screen.php:123
+#: includes/admin/class-screen.php:177
+msgid "共通設定（ガチレビュー.AI）の値を以下にセットしますので、必要個所を編集した後に保存してください。<br>このサイト個別の値として保存され、共通設定とは連動はしません。"
+msgstr ""
+
+#: includes/admin/class-screen.php:88
+msgid "共通設定（ガチレビュー.AI）の値を使用します。このサイト個別の値は設定できません。"
+msgstr ""
+
+#: includes/admin/class-screen.php:149
+msgid "共通設定（ガチレビュー.AI）の値を使用します。このサービス個別の値は設定できません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1885
+msgid "共通設定（全サイト共通の ID・APIキー等）を初期状態に戻します。サイトの設定・投稿・メディアには触れません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1216
+msgid "凡例 : ☑ ON , ☐ OFF"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1334
+msgid "出典表示"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3954
+msgid "初心者"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1883
+msgid "初期化"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1890
+msgid "初期化の前に確認してください"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1889
+#: includes/admin/class-maintenance.php:1896
+msgid "初期化を実行"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1531
+#: includes/admin/class-common-settings.php:245
+#: includes/admin/class-license-settings.php:117
+#: includes/class-setup-progress.php:263
+msgid "判定AI"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1079
+msgid "判定AI（Jev）は安価な有料サービスです（任意設定。Jev（typesafe.ai）で API キーを取得）。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2096
+msgid "判定AI（Jev）は安価な有料サービスです（任意設定）。API キーは Jev（typesafe.ai）で取得してください。未設定でもレビューの収集・記事生成は行われますが、EC・SNS 以外の取得元は他商品や配送など関係ないレビューが混ざるリスクが高まります。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:144
+msgid "判定する本文が空です。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:148
+msgid "判定の質問がありません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2631
+msgid "別のECのカテゴリーが混じっています"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:118
+#: includes/admin/class-license-settings.php:124
+#: includes/admin/class-license-settings.php:235
+msgid "利用不可"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:119
+#: includes/admin/class-license-settings.php:120
+#: includes/admin/class-license-settings.php:125
+#: includes/admin/class-license-settings.php:126
+#: includes/admin/class-license-settings.php:227
+msgid "利用可"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api.php:267
+#: includes/scraping/class-get-ec-reviews-api.php:402
+#: includes/scraping/class-get-sns-reviews-api.php:437
+msgid "利用可能なサービスがありません（API キーの保存と通信テストの成功が必要です）。"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:73
+msgid "制限無（すぐ再投稿可）"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:676
+#: includes/admin/class-site-setup.php:4379
+#: includes/admin/class-site-setup.php:4405
+msgid "削除"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2640
+msgid "削除して保存"
+msgstr ""
+
+#: includes/image/class-processor.php:102
+msgid "加工した画像を保存できませんでした: %s"
+msgstr ""
+
+#: includes/image/class-processor.php:117
+msgid "加工した画像を読み出せませんでした。"
+msgstr ""
+
+#: includes/image/class-processor.php:42
+msgid "加工する画像がありません。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2186
+msgid "原文"
+msgstr ""
+
+#: includes/class-api-error.php:77
+msgid "原文: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2510
+msgid "反映する項目がありません。\nサイト名・サイト説明文・プロフィールなどを入力してから、もう一度お試しください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:945
+msgid "収集したレビューは「再投稿しない（永久）」の設定によりすべて使用済みのため、記事を作成できません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:831
+msgid "収集したレビュー（生データ）を保持する期間と、記事へ出典を表示する条件を決めます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1323
+msgid "収集した生データ（元の投稿とコメント）をデータベースに保存しておく期間です。\n期間を過ぎても生成した記事内容は削除されず残ります。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1552
+msgid "収集する Mastodon のインスタンス（ドメイン）です。\n全文検索が有効なインスタンスを指定してください。"
+msgstr ""
+
+#: includes/ec/class-ec-review-collector.php:234
+msgid "取得したレビュー %d 件はすべて保存済みでした（新規に保存したものはありません）。"
+msgstr ""
+
+#: includes/sns/class-sns-review-collector.php:185
+msgid "取得した投稿 %d 件はすべて保存済みでした（新規に保存したものはありません）。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1584
+msgid "取得しない"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1585
+msgid "取得する"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1418
+#: includes/admin/class-data-setup.php:1449
+#: includes/admin/class-data-setup.php:1489
+#: includes/admin/class-data-setup.php:1521
+#: includes/admin/class-data-setup.php:1569
+msgid "取得の上限"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1178
+msgid "取得期間"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2861
+#: includes/class-setup-progress.php:412
+msgid "取扱商品"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4438
+msgid "口語調"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4433
+msgid "口調"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:114
+msgid "可能（日時指定で自動公開）"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:700
+msgid "右"
+msgstr ""
+
+#: includes/affiliate/class-card-settings.php:189
+msgid "各見出し（h2）の直後"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2171
+msgid "同じプロバイダーの API キーを AI設定から流用する"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1120
+msgid "同じ商品や、同じ商品ジャンルの連続投稿を防止するための設定です。\n<strong>判定の単位</strong>\nサイトのタイプで変わります。\n「総合」＝同じジャンル\n「ジャンル指定」「ニッチ」＝同じ商品\n<strong>設定値</strong>\n一度投稿した商品や商品ジャンルを、次の投稿を許可するまでの間隔を指定してください。\n「制限無」＝制限間隔を設けずすぐに再投稿できます。\n「永久」＝一度記事にしたものは再投稿しません。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1105
+msgid "同梱のサブレディット一覧（実在するサブレ）から、サイトに合うものを選びます（提案は入力欄へ入るだけで、保存は「保存」を押したときに行われます）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3344
+#: includes/admin/class-site-setup.php:4452
+msgid "名前"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2124
+msgid "名前は空欄"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2327
+msgid "商品の選び方"
+msgstr ""
+
+#: includes/article/class-article-generator.php:260
+#: includes/article/class-batch-generator.php:499
+msgid "商品の選定に失敗しました: %s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:296
+msgid "商品を %d 件まで試しましたが、記事を生成できませんでした。設定（レビュー取得元・再投稿間隔）を見直してください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1534
+msgid "商品を照合中..."
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2324
+msgid "商品を選ぶ元にする EC です。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:408
+msgid "商品を選定しました: %1$s（レビュー取得元 %2$d 件）"
+msgstr ""
+
+#: includes/article/class-article-generator.php:304
+#: includes/article/class-batch-generator.php:530
+msgid "商品を選定しました: %s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:345
+msgid "商品を選定できませんでした。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:484
+msgid "商品を選定中..."
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:808
+msgid "商品コードが不正です。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:813
+msgid "商品コードが不正です。%s"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:281
+#: includes/affiliate/class-yahoo-client.php:663
+msgid "商品コードが空のため、価格を取得できませんでした。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:105
+msgid "商品ボックス"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2056
+msgid "商品ボックスを描画できませんでした: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1259
+#: includes/admin/class-article-settings.php:1700
+#: includes/class-setup-progress.php:492
+msgid "商品ボックス設定"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:790
+msgid "商品レビュー数の多い順"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1335
+#: includes/admin/class-article-settings.php:1339
+#: includes/scraping/class-get-sns-reviews-api.php:114
+#: includes/scraping/class-get-sns-reviews-api.php:121
+#: includes/scraping/class-get-sns-reviews-api.php:128
+msgid "商品名"
+msgstr ""
+
+#: includes/article/class-ai-review-generator.php:108
+msgid "商品名が無いため AI によるレビュー生成を行えません。"
+msgstr ""
+
+#: includes/sns/class-sns-review-collector.php:128
+msgid "商品名が空のため、SNS の投稿を取得できません。先に「即時商品選定」を実行してください。"
+msgstr ""
+
+#: includes/article/class-review-collector.php:158
+msgid "商品名が空のためレビューを取得できません。先に「即時商品選定」を実行してください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:956
+msgid "商品名で Hacker News を検索し、投稿（story）とコメント（実ユーザーの発言）を集めます。\nAPI キーは不要です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:971
+msgid "商品名で Mastodon を全文検索し、投稿（実ユーザーの発言）を集めます。\n全文検索には「インスタンス」と「アクセストークン（read:search）」が必要です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:935
+msgid "商品名で YouTube を検索し、レビュー・開封動画のコメント（実ユーザーの声）を集めます。\nAPI キーは Google Cloud で「YouTube Data API v3」を有効にして発行します。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api.php:419
+msgid "商品詳細を取得できるサービスが利用できません（API キーの保存と通信テストの成功が必要です）。"
+msgstr ""
+
+#: includes/image/class-validator.php:156
+msgid "回数制限に達しました。時間をおいて再試行してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1411
+#: includes/admin/class-site-setup.php:2986
+#: includes/class-setup-progress.php:417
+msgid "固定ページ"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:372
+msgid "固定ページを生成しました（トップ／プライバシーポリシー）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:356
+msgid "固定ページを生成中..."
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2200
+msgid "増やすと品質が上がりますが、生成時間と料金も増えます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3626
+#: includes/admin/class-site-setup.php:4321
+msgid "太さ"
+msgstr ""
+
+#: includes/image/class-font-catalog.php:147
+msgid "太字"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4427
+msgid "女性"
+msgstr ""
+
+#: includes/widget/class-sister-sites-widget.php:74
+#: includes/widget/class-sister-sites-widget.php:93
+#: includes/widget/class-sister-sites.php:520
+msgid "姉妹サイト"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:141
+msgid "姉妹サイトウィジェット"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:910
+msgid "子サイトの URL の空きが見つかりませんでした。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:865
+msgid "子サイトの作成に失敗しました: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:874
+msgid "子サイトの作成に失敗しました（ブログ ID を取得できませんでした）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:197
+msgid "子サイトを作成中..."
+msgstr ""
+
+#: includes/admin/class-site-create.php:445
+msgid "子サイトを生成しました。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:217
+msgid "完了しました。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:216
+msgid "定義位置を特定できませんでした"
+msgstr ""
+
+#: includes/article/class-ai-review.php:124
+msgid "実レビューは取得せず<strong class=\"gachireai-bold-red\">全てAIで生成する</strong>"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1310
+msgid "実行"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2189
+#: includes/admin/class-site-create.php:188
+msgid "実行する"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2160
+msgid "実行の前に確認してください"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:172
+msgid "実行ログ"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1106
+msgid "実行方式"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1102
+msgid "実際の 5ch の板一覧（実データ）から、サイトに合うカテゴリー・板を選びます（提案は入力欄へ入るだけで、保存は「保存」を押したときに行われます）"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:138
+#: includes/admin/class-license-settings.php:144
+#: includes/admin/class-license-settings.php:150
+msgid "対応"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:519
+msgid "対話のメンティーを生成しました: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1068
+#: includes/article/class-article-generator.php:2483
+#: includes/siteprofile/class-site-builder.php:1155
+msgid "対話型"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1005
+msgid "対話型は PRO ライセンスのみ利用できます。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:158
+msgid "対話形式のメンティーを生成しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1855
+msgid "対象サイト"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1423
+msgid "対象サイトが取得結果ではない応答を返しました（HTTP %d）。時間をおくか、別のサービスでお試しください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2246
+msgid "対象ファイル: %1$s（%2$s）／ %3$s（%4$s）"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1405
+msgid "対象ページを取得できませんでした（HTTP %d）。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:707
+#: includes/scraping/class-free-amzn-creators-api-client.php:1071
+#: includes/scraping/class-free-amzn-creators-api-client.php:1563
+#: includes/scraping/class-free-amzn-creators-api-client.php:1726
+#: includes/scraping/class-get-ec-reviews-api-client.php:637
+#: includes/scraping/class-get-ec-reviews-api-client.php:903
+#: includes/scraping/class-get-ec-reviews-api-client.php:1281
+#: includes/scraping/class-get-ec-reviews-api-client.php:1444
+#: includes/scraping/class-get-sns-reviews-api-client.php:1304
+#: includes/scraping/class-get-sns-reviews-api-client.php:1721
+msgid "対象ページを取得できませんでした（HTTP 404）。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:917
+msgid "対象商品のレビューが見つかりませんでした。商品名の表記を変えるか、時間をおいてもう一度お試しください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:927
+msgid "対象商品の投稿 %d 件は、Jev の判定で除外されました（商品のレビューでない・別の商品・配送のみ・広告 等）。記事に使えるレビューがありません。"
+msgstr ""
+
+#: includes/affiliate/class-card-settings.php:188
+msgid "導入文の直後"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3934
+#: includes/admin/class-site-setup.php:4463
+msgid "属性"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2185
+msgid "属性は空欄"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:699
+msgid "左"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1337
+msgid "広告開示"
+msgstr ""
+
+#: includes/article/class-source-settings.php:182
+msgid "引用ブロックのみ表示"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1065
+#: includes/article/class-article-generator.php:2481
+#: includes/siteprofile/class-site-builder.php:1153
+msgid "引用型"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:100
+msgid "引用型のみ"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:69
+msgid "当サイトはアフィリエイト広告（楽天市場・Yahoo!ショッピング・Amazon 等）を利用しています。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1262
+msgid "当プラグインで直接レビューを取得するサービス（サイト）です。\nチェックしたサイトを商品名で検索し、投稿をレビューとして集めます。\nFREEライセンスではご利用いただけません。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1194
+msgid "当プラグインと組み合わせて使うことを推奨するプラグインです。［インストール］を押すと、インストール・有効化・自動更新の有効化・更新チェック（更新があれば更新）をまとめて行います（マルチサイトではサイトネットワークで有効化します）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1251
+msgid "当プラグイン向けのWordPress設定をワンボタンで一括設定します。\n推奨設定の内容をここで個別に変更することはできませんので、必要に応じて後で個別に変更するか、この機能を使わずに独自に設定してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1307
+msgid "当プラグイン向けの推奨設定に一括変更します。\n最低限の設定であり、全項目を設定する訳ではありませんので、必要に応じて個別に設定してください。\n尚、Cocoonのバックアップ&リストア機能を使えば、お気に入りの設定を他サイトで再現できお勧めです。"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:131
+msgid "必須"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:129
+msgid "必須項目がすべて設定完了になると、AIによる記事生成が可能になります。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:1674
+#: includes/scraping/class-get-ec-reviews-api-client.php:1392
+msgid "応答を JSON として解釈できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1587
+msgid "応答を解析できませんでした。"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:354
+#: includes/scraping/class-free-amzn-creators-api-client.php:412
+#: includes/scraping/class-free-amzn-creators-api-client.php:471
+#: includes/scraping/class-free-amzn-creators-api-client.php:596
+#: includes/scraping/class-get-ec-reviews-api-client.php:398
+#: includes/scraping/class-get-sns-reviews-api-client.php:1057
+#: includes/scraping/class-get-sns-reviews-api-client.php:1493
+msgid "応答を解析できませんでした（JSON 形式ではありません）。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:1195
+#: includes/affiliate/class-yahoo-client.php:1516
+msgid "応答本文が空でした。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4423
+msgid "性別"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4449
+msgid "性格・職業・居住地などを自由記述形式で設定できます。\n任意項目なので空欄でも大丈夫です。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3939
+msgid "悩み・課題"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2568
+#: includes/scraping/class-get-ec-reviews-api-client.php:2382
+#: includes/scraping/class-get-sns-reviews-api-client.php:628
+msgid "想定外の応答です（HTTP %1$d %2$s）。"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:445
+msgid "想定外の応答です（HTTP %d）。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:494
+msgid "手順の指定が不正です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1588
+msgid "投稿に付いた返信もコメントとして取得します（通信が増えます）。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1072
+msgid "投稿を取得できませんでした（応答に投稿が含まれていません）。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1087
+msgid "投稿時刻"
+msgstr ""
+
+#: includes/article/class-cron-schedule.php:386
+msgid "投稿時刻は最低 1 時間以上空けてください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2488
+#: includes/admin/class-site-setup.php:3349
+#: includes/admin/class-site-setup.php:4457
+msgid "投稿者スラッグ"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1116
+msgid "投稿許可間隔"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1101
+msgid "指定時刻に自動生成された記事を投稿（公開）します。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1577
+msgid "採用する投稿（status）数の上限です。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1529
+msgid "採用する投稿（story）数の上限です（コメントは現状 50 件まで）。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:373
+msgid "採用レビューを選定中..."
+msgstr ""
+
+#: includes/admin/class-data-setup.php:938
+#: includes/admin/class-data-setup.php:974
+msgid "接続"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:299
+msgid "接続OK"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2636
+#: includes/scraping/class-get-ec-reviews-api-client.php:2669
+msgid "接続に成功しました。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:253
+msgid "接続は成功しましたが、判定の応答形式が想定と違いました（モデル: %s）。モデル名が正しいか確認してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1152
+msgid "接続は成功しましたが、応答本文が空でした（モデル: %1$s / finish_reason: %2$s）。推論モデルは推論にもトークンを使うため、モデルを変えるか max_tokens を増やしてください。"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:301
+msgid "接続エラー"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1131
+msgid "接続テストです。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:1379
+msgid "接続テストには成功しましたが、アフィリエイトの確認で通信に失敗しました: %s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:1395
+msgid "接続テストには成功しましたが、アフィリエイトの確認に失敗しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:1371
+msgid "接続テストには成功しましたが、商品URLがアフィリエイトURLに置き換わりませんでした。バリューコマースで「Yahoo!ショッピング」との提携が承認されているか、アフィリエイトコードが最新かを確認してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:952
+#: includes/admin/class-common-settings.php:470
+msgid "接続テストに失敗したため、保存しませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1169
+#: includes/affiliate/class-rakuten-client.php:535
+#: includes/affiliate/class-yahoo-client.php:214
+#: includes/llm/class-jev-client.php:238
+#: includes/mastodon/class-mastodon-client.php:178
+#: includes/youtube/class-youtube-client.php:308
+msgid "接続テストに失敗しました: %s"
+msgstr ""
+
+#: includes/youtube/class-youtube-client.php:294
+msgid "接続テストに失敗しました: YouTube のクォータを使い切りました。時間をおいてから再試行してください。"
+msgstr ""
+
+#: includes/youtube/class-youtube-client.php:300
+msgid "接続テストに失敗しました: YouTube のレート制限に達しました。時間をおいてから再試行してください。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:555
+#: includes/affiliate/class-yahoo-client.php:231
+msgid "接続テストに失敗しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1162
+#: includes/mastodon/class-mastodon-client.php:187
+#: includes/youtube/class-youtube-client.php:317
+msgid "接続テストに成功しました。"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:239
+msgid "接続テストに成功しました（Yahoo!ショッピング 商品検索API への接続を確認しました）。"
+msgstr ""
+
+#: includes/llm/class-jev-client.php:264
+msgid "接続テストに成功しました（モデル: %s）。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:565
+msgid "接続テストに成功しました（楽天ウェブサービスへの接続を確認しました）。"
+msgstr ""
+
+#: includes/admin/class-admin.php:433
+msgid "接続テスト中..."
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1164
+msgid "接続先のインスタンス（例: mastodon.social）です。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1298
+msgid "推奨テーマ（Cocoon）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:634
+msgid "推奨テーマ（Cocoon）のインストール"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:633
+msgid "推奨テーマ（Cocoon）のインストール・更新"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:669
+msgid "推奨テーマ（Cocoon）の推奨設定"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1193
+msgid "推奨プラグイン"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:348
+msgid "推奨プラグイン・テーマ・WordPress設定を適用中..."
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1250
+#: includes/admin/class-maintenance.php:1306
+#: includes/admin/class-site-create.php:184
+msgid "推奨設定"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:812
+#: includes/class-setup-progress.php:543
+msgid "掲載数とAIによるレビュー生成"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1362
+msgid "掲載最大数"
+msgstr ""
+
+#: includes/article/class-ai-review.php:272
+msgid "掲載最大数は掲載最低数以上にしてください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3357
+#: includes/admin/class-site-setup.php:4006
+msgid "文体サンプル"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2410
+msgid "文体サンプルの生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2311
+msgid "文体サンプルは生成しましたが、サイト要素の候補生成に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2431
+msgid "文体サンプルを生成して保存しました。\n下の内容を確認し、必要なら編集して保存し直してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4479
+msgid "文体・口調"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:696
+msgid "文字を置く側"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:687
+msgid "文字入れ"
+msgstr ""
+
+#: includes/image/class-text-overlay.php:84
+msgid "文字入れをスキップしました（GD の FreeType が無効です）。"
+msgstr ""
+
+#: includes/image/class-text-overlay.php:112
+msgid "文字入れをスキップしました（タイトルが空です）。"
+msgstr ""
+
+#: includes/image/class-text-overlay.php:88
+msgid "文字入れをスキップしました（日本語フォントが見つかりません）。"
+msgstr ""
+
+#: includes/image/class-text-overlay.php:94
+msgid "文字入れをスキップしました（画像を読み込めませんでした）。"
+msgstr ""
+
+#: includes/image/class-text-overlay.php:199
+msgid "文字入れ後の画像を生成できませんでした。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1529
+#: includes/admin/class-common-settings.php:236
+#: includes/class-setup-progress.php:254
+msgid "文章生成AI"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:114
+msgid "文章生成AIの API キーが未設定か、接続テストに合格していません（AI設定タブ）。"
+msgstr ""
+
+#: includes/llm/class-style-proposer.php:51
+msgid "文章生成AI（LLM）の API キーが未設定のため使えません。「AI設定」タブで LLM を先に設定してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1130
+msgid "新しく追加できるキーワードを提案できませんでした。\n既存のキーワードを見直してから、もう一度お試しください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:779
+msgid "新着順"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2167
+msgid "既にマルチサイト化が完了しています。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:711
+msgid "既存の LLM で画像プロンプトを英語化する"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2699
+msgid "既存のカテゴリー"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2700
+msgid "既存のタグ"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1144
+msgid "既定モデル"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1334
+msgid "日付形式 : Y年n月j日"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1392
+msgid "星 %s"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1335
+msgid "時刻形式 : g:i A"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:800
+msgid "更新が新しい順"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2241
+#: includes/admin/class-maintenance.php:2242
+msgid "書き込み不可"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2241
+#: includes/admin/class-maintenance.php:2242
+msgid "書き込み可"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1354
+msgid "最低掲載数"
+msgstr ""
+
+#: includes/admin/class-site-create.php:479
+msgid "最初の記事"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:743
+msgid "最初の記事のアイキャッチ画像を生成できなかったため、公開せずに下書きのまま残しました: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:730
+msgid "最初の記事の保存に失敗しました。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:421
+msgid "最初の記事を下書きとして保存しました（アイキャッチ画像を生成できませんでした）: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:420
+msgid "最初の記事を公開しました: %s"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:411
+msgid "最初の記事を生成・公開中..."
+msgstr ""
+
+#: includes/article/class-article-generator.php:2021
+msgid "有効な ASP（接続テストに合格し、アフィリエイトID/コードを設定した EC）が無いため、商品ボックスを挿入していません。「ASP設定」タブで設定してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2208
+msgid "有効化中のプラグインを無効化し、wp-config.php への定数の追記・ネットワークテーブルの作成・.htaccess の反映をまとめて行います（完了後にプラグインをサイトネットワークで再度有効化します）。\n反映後は再ログインが必要です。書き込み前に wp-config.php と .htaccess を手動でバックアップすることを推奨します。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1657
+msgid "有効化済み"
+msgstr ""
+
+#: includes/admin/class-free-upsell-notice.php:218
+msgid "有料版を見る"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:419
+msgid "期限切れです。お支払い状況をご確認ください。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:425
+msgid "期限切れのため BASICライセンスとして動作中です。"
+msgstr ""
+
+#: includes/article/class-retention-cleaner.php:94
+msgid "期限切れの生データの削除に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1662
+msgid "未インストール"
+msgstr ""
+
+#: includes/admin/class-scraping-settings.php:303
+msgid "未テスト"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:289
+msgid "未完了の必須設定: %s"
+msgstr ""
+
+#: includes/image/class-validator.php:53
+msgid "未対応の画像形式です（%s）。"
+msgstr ""
+
+#: includes/image/class-manager.php:96
+msgid "未対応の画像生成AIが選択されています。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2597
+msgid "未知の EC 公式API です。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api.php:392
+#: includes/scraping/class-get-sns-reviews-api.php:466
+msgid "未知の SNS です（x / instagram / facebook のいずれかを指定してください）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:328
+#: includes/scraping/class-get-ec-reviews-api.php:430
+msgid "未知のサイトです（rakuten / amazon / yahoo のいずれかを指定してください）。"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:77
+#: includes/scraping/class-free-amzn-creators-api-client.php:191
+#: includes/scraping/class-free-amzn-creators-api.php:295
+#: includes/scraping/class-get-ec-reviews-api-client.php:290
+#: includes/scraping/class-get-sns-reviews-api-client.php:266
+msgid "未知のサービスです。"
+msgstr ""
+
+#: includes/class-setup-progress.php:266
+msgid "未設定ではレビューが判定されません。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1718
+msgid "未設定なら現行（テーマの既定色）のままです。\n複数の設定方法に対応しています。\n・▼をクリックして WordPressやテーマのCSS変数を選択。\n・カラーピッカーから色を選択。\n・入力欄にカラーコード（例: #000000）やCSS変数を直接入力。\nボタンの文字色はボタンの色に応じて白黒を自動で選びます。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:376
+msgid "未認証（FREE）"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1556
+msgid "本文を組み立て中..."
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:1181
+msgid "本日の利用上限に達しました（EnsembleData）。無料枠は毎日 00:00 UTC にリセットされます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:896
+#: includes/admin/class-data-setup.php:1409
+msgid "板"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:902
+#: includes/admin/class-data-setup.php:923
+#: includes/admin/class-data-setup.php:944
+#: includes/admin/class-data-setup.php:959
+#: includes/admin/class-data-setup.php:980
+msgid "検索"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3844
+msgid "検索ECサイト"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:2582
+msgid "検索エンジンで Facebook のページが見つかりませんでした。キーワードを変えてお試しください。"
+msgstr ""
+
+#: includes/scraping/class-get-sns-reviews-api-client.php:2388
+msgid "検索エンジンで投稿ページが見つかりませんでした（%s）。キーワードを変えてお試しください。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:502
+#: includes/affiliate/class-amazon-client.php:861
+msgid "検索キーワードが空のため検索できませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-amazon-client.php:449
+#: includes/affiliate/class-rakuten-client.php:222
+#: includes/affiliate/class-yahoo-client.php:588
+msgid "検索キーワード（商品名）が空のため照合できませんでした。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1438
+msgid "検索ボタン"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3962
+msgid "検索動線"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1518
+#: includes/admin/class-data-setup.php:1566
+msgid "検索時に商品名へ付加する語（カンマ区切り）。\n空なら「商品名のみ」で検索します。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1486
+msgid "検索時に商品名へ付加する語（カンマ区切り）。\n空なら「商品名のみ」で検索します。\n既定は「レビュー」「開封」"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1482
+#: includes/admin/class-data-setup.php:1514
+#: includes/admin/class-data-setup.php:1562
+msgid "検索時付加語"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:622
+#: includes/affiliate/class-yahoo-client.php:497
+msgid "検索条件（ジャンル・キーワード）が空のため商品を選定できませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:691
+msgid "検索語「%s」は楽天の検索条件を満たさないため、この語を飛ばしました。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1497
+msgid "検索語ごとに採用する動画数の上限です（各動画のコメントは現状 50 件まで）。"
+msgstr ""
+
+#: includes/image/class-font-catalog.php:148
+msgid "極太"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:511
+msgid "楽天"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:964
+msgid "楽天API に送るリクエスト元のサイト URL です。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:324
+#: includes/affiliate/class-rakuten-client.php:428
+#: includes/affiliate/class-rakuten-client.php:711
+msgid "楽天APIがエラーを返しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:292
+#: includes/affiliate/class-rakuten-client.php:392
+#: includes/affiliate/class-rakuten-client.php:633
+#: includes/affiliate/class-rakuten-client.php:655
+#: includes/affiliate/class-rakuten-client.php:780
+#: includes/affiliate/class-rakuten-client.php:801
+msgid "楽天APIへの通信に失敗しました: %s"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:842
+msgid "楽天API（ジャンル検索）がエラーを返しました（HTTP %1$d）: %2$s"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2743
+msgid "楽天で商品コードを解決できませんでした（商品が見つかりません）。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:88
+msgid "楽天のみ"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:213
+msgid "楽天のアフィリエイトIDが未設定です。「ASP設定」タブで保存してください。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:748
+msgid "楽天のアフィリエイトIDが未設定です。記事の商品ボックスを作れないため、メインEC に選べません。「ASP設定」タブで保存してください。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2688
+msgid "楽天のアプリID/アクセスキーが設定されていません（設定画面で保存してください）。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:206
+#: includes/affiliate/class-rakuten-client.php:274
+#: includes/affiliate/class-rakuten-client.php:610
+#: includes/affiliate/class-rakuten-client.php:763
+#: includes/ec/class-product-selector.php:735
+msgid "楽天のアプリケーションID または アクセスキーが未設定です。「ASP設定」タブで保存してください。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2492
+msgid "楽天アフィリエイトID です。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:958
+msgid "楽天アフィリエイトの ID です（アフィリエイトURLの生成に使います）。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2499
+msgid "楽天アプリの「許可されたWebサイト」に登録したドメインまたはURLです。\n空欄なら、このサイトのURLをセットします。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:946
+msgid "楽天ウェブサービスの「アプリケーションID」です。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2486
+#: includes/admin/class-common-settings.php:952
+msgid "楽天ウェブサービスのアクセスキーです。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2480
+msgid "楽天ウェブサービスのアプリケーションIDです。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1537
+#: includes/admin/class-api-affiliate.php:2246
+#: includes/admin/class-common-settings.php:179
+#: includes/affiliate/class-box-sample.php:179
+#: includes/affiliate/class-providers.php:76
+#: includes/ec/class-product-selector.php:494
+#: includes/scraping/class-get-ec-reviews-api.php:78
+#: includes/siteprofile/class-site-builder.php:1126
+msgid "楽天市場"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:820
+msgid "楽天市場でジャンルが見つかりませんでした（HTTP %d / not_found）。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:229
+#: includes/affiliate/class-rakuten-client.php:306
+#: includes/affiliate/class-rakuten-client.php:336
+#: includes/affiliate/class-rakuten-client.php:407
+#: includes/affiliate/class-rakuten-client.php:415
+#: includes/affiliate/class-rakuten-client.php:440
+msgid "楽天市場で該当する商品が見つかりませんでした。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:675
+msgid "楽天市場で該当する商品が見つかりませんでした（HTTP %d / not_found）。"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:726
+msgid "楽天市場で該当する商品が見つかりませんでした（HTTP 200 / 0 件。応答: %s）。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api.php:81
+msgid "楽天市場の商品コード（例: 1234567:1234567890。「shopCode:itemId」の形式。型番などのキーワードでも検索します）。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:180
+msgid "楽天市場の商品検索とアフィリエイトリンクに使う ID を設定します。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:484
+msgid "楽天市場の商品検索の並び（優先順）を選びます。"
+msgstr ""
+
+#: includes/scraping/class-get-ec-reviews-api-client.php:2428
+msgid "楽天市場の店舗 ID を解決できませんでした。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1283
+msgid "楽天市場・Amazon・Yahoo!ショッピングのレビューは、各社のアフィリエイト規約で公式サイトのレビューの転載が禁止されています。\n取得したレビューを記事の素材としてどう使うかを選びます。"
+msgstr ""
+
+#: includes/class-network-setup.php:697
+msgid "構文の検証に失敗したため、書き込みを中止しました（元のファイルは変更していません）。"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:795
+#: includes/image/class-font-catalog.php:145
+msgid "標準"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1382
+msgid "欠点の指摘あり"
+msgstr ""
+
+#: includes/article/class-reuse-interval.php:82
+msgid "永久（再投稿しない）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3945
+msgid "求める情報"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:780
+msgid "注目順"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:755
+msgid "注釈文"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1299
+msgid "無料でありながら、有料テーマに匹敵するほどの高い機能性とコストパフォーマンスを誇る、国内で圧倒的な人気を持つテーマです。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3931
+msgid "特に指定したい内容が有る時は自由記述形式で設定できます。\n任意項目なので空欄でも大丈夫です。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3927
+#: includes/admin/class-site-setup.php:4445
+msgid "特記事項（任意）"
+msgstr ""
+
+#: includes/admin/class-eyecatch-metabox.php:101
+msgid "現在のアイキャッチを置き換えます。記事タイトル・商品名を画像に重ねます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2635
+msgid "現在のメインEC（%s）に存在しないカテゴリーが含まれています。これらを削除して保存しますか？"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2223
+msgid "現在の状態: WP_ALLOW_MULTISITE まで追記済み（［実行］でネットワーク作成まで完了します）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2225
+msgid "現在の状態: ネットワークテーブル作成済み（［実行］で定数と .htaccess を反映します）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2227
+msgid "現在の状態: マルチサイト化が完了しています"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:2230
+msgid "現在の状態: 未着手"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1887
+msgid "生成"
+msgstr ""
+
+#: includes/image/class-validator.php:42
+msgid "生成されたデータを画像として認識できませんでした。"
+msgstr ""
+
+#: includes/image/class-validator.php:36
+msgid "生成された画像が大きすぎます（10MB 以下にしてください）。"
+msgstr ""
+
+#: includes/image/class-validator.php:59
+msgid "生成された画像が小さすぎます。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1082
+msgid "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1654
+msgid "生成する記事のタイプと、同じ商品や商品ジャンルを再投稿できる間隔を決めます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2206
+#: includes/admin/class-common-settings.php:1124
+msgid "生成に失敗した時"
+msgstr ""
+
+#: includes/article/class-article-generator.php:799
+msgid "生成をスキップしました: %1$s（%2$s）"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:548
+msgid "生成を中断しました。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:706
+msgid "生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:471
+msgid "用意した下書きが見つからないため、準備をやり直します。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4426
+msgid "男性"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1417
+msgid "画像"
+msgstr ""
+
+#: includes/image/class-processor.php:66
+msgid "画像の一時ファイルを作成できませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:818
+#: includes/admin/class-site-setup.php:826
+msgid "画像の下に表示する"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1113
+msgid "画像の生成に使う API キーです。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2157
+msgid "画像の生成に使う API キー（トークン）です。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:413
+msgid "画像の生成に失敗しました: %s"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:188
+#: includes/image/class-eyecatch.php:301
+msgid "画像は保存できましたが、アイキャッチに設定されませんでした（添付 ID: %d）。メディアの画像を確認してください。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:179
+#: includes/image/class-eyecatch.php:294
+msgid "画像は保存できましたが、アイキャッチに設定できませんでした（テーマがアイキャッチに対応しているか確認してください）。"
+msgstr ""
+
+#: includes/image/class-media.php:60
+msgid "画像をアップロードできませんでした: %s"
+msgstr ""
+
+#: includes/image/class-media.php:84
+msgid "画像をメディアへ登録できませんでした: %s"
+msgstr ""
+
+#: includes/image/class-processor.php:88
+msgid "画像を加工できませんでした: %s"
+msgstr ""
+
+#: includes/image/class-processor.php:75
+msgid "画像を読み込めませんでした: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:675
+#: includes/admin/class-form.php:351
+#: includes/admin/class-site-setup.php:4378
+#: includes/admin/class-site-setup.php:4404
+msgid "画像を選択"
+msgstr ""
+
+#: includes/image/class-gateway-client.php:172
+msgid "画像ゲートウェイがエラーを返しました（HTTP %d）。"
+msgstr ""
+
+#: includes/image/class-gateway-client.php:190
+msgid "画像ゲートウェイの応答を解釈できませんでした。"
+msgstr ""
+
+#: includes/image/class-gateway-client.php:150
+msgid "画像ゲートウェイへ接続できませんでした（%s）。"
+msgstr ""
+
+#: includes/image/class-processor.php:59
+msgid "画像加工に必要な WordPress の機能がありません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:841
+msgid "画像注釈"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1533
+#: includes/admin/class-common-settings.php:254
+#: includes/admin/class-license-settings.php:123
+#: includes/class-setup-progress.php:272
+msgid "画像生成AI"
+msgstr ""
+
+#: includes/image/class-validator.php:32
+msgid "画像生成AIから画像が返りませんでした。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:124
+msgid "画像生成AIが使える状態ではありません（AI設定タブの画像生成AI）。"
+msgstr ""
+
+#: includes/admin/class-eyecatch-metabox.php:102
+msgid "画像生成AIが未設定です。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:95
+msgid "画像生成AIが未設定のため、アイキャッチ画像を生成していません。「AI設定」タブで設定してください。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:651
+msgid "画像生成AIが未設定のときは生成せず、記事生成の結果に警告を出します。\nOFF にすると、以下のアイキャッチの項目はすべて無効になります。"
+msgstr ""
+
+#: includes/article/class-dialogue-character.php:91
+msgid "画像生成AIの API キーが未設定です。"
+msgstr ""
+
+#: includes/image/class-favicon.php:77
+#: includes/image/class-manager.php:157
+#: includes/image/class-profile.php:78
+#: includes/image/class-top-eyecatch.php:85
+msgid "画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。"
+msgstr ""
+
+#: includes/image/class-manager.php:161
+msgid "画像生成AIのモデル名を解決できませんでした。モデル名を確認してください。"
+msgstr ""
+
+#: includes/image/class-validator.php:80
+msgid "画像生成AIの応答に画像データがありませんでした。"
+msgstr ""
+
+#: includes/image/class-validator.php:90
+msgid "画像生成AIの応答（Base64）をデコードできませんでした。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1893
+msgid "画像生成AIの設定を保存すると使えます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1771
+msgid "画像生成AIは PRO, BASIC ライセンスのみです（FREE は「シンプル（非AI）」の画像生成が使えます）。"
+msgstr ""
+
+#: includes/image/providers/class-cloudflare-provider.php:126
+msgid "画像生成AI（Cloudflare）の安全フィルターでプロンプトが拒否されたため、安全な汎用シーンで再試行しました。テーマに沿わない画像になる場合があります。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2177
+msgid "画像生成APIキーが空のとき、文章生成AIキーを使います。"
+msgstr ""
+
+#: includes/image/class-gateway-client.php:114
+msgid "画像生成のプロンプトが空です。"
+msgstr ""
+
+#: includes/admin/class-screen.php:512
+msgid "画面の再描画に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:129
+msgid "画風"
+msgstr ""
+
+#: includes/image/class-prompt-builder.php:459
+msgid "画風が「自由設定」になっていますが、自由記述が空です。「サイト設定 > サイト画像 > サイト全体の画風」で画風を入力するか、系統を選んで保存してから生成してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4219
+msgid "画風の候補を入力欄へ入れました。内容を確認して「保存」を押してください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4284
+msgid "画風の自由記述"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4145
+#: includes/admin/class-site-setup.php:4193
+msgid "画風の自由設定は PRO ライセンスでご利用いただけます。"
+msgstr ""
+
+#: includes/llm/class-style-proposer.php:131
+msgid "画風の英語化に失敗しました: "
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4149
+msgid "画風（タッチ・技法・画材）の指定文を、毎回異なる系統から提案します。\n入力欄へ入るだけで、保存するまでデータベースに反映されません。"
+msgstr ""
+
+#: includes/article/class-source-settings.php:153
+msgid "直近 1 年"
+msgstr ""
+
+#: includes/article/class-source-settings.php:151
+msgid "直近 3 ヶ月"
+msgstr ""
+
+#: includes/article/class-source-settings.php:150
+msgid "直近 30 日"
+msgstr ""
+
+#: includes/article/class-source-settings.php:152
+msgid "直近 6 ヶ月"
+msgstr ""
+
+#: includes/article/class-article-generator.php:934
+msgid "直近の記事で使用済みの %d 件は含みません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3951
+#: includes/admin/class-site-setup.php:4474
+msgid "知識レベル"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4489
+msgid "研究者"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1166
+msgid "社外製のプラグイン"
+msgstr ""
+
+#: includes/widget/class-disclosure-widget.php:101
+msgid "空欄で保存するとタイトルを出しません。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1063
+#: includes/admin/class-common-settings.php:1119
+msgid "空欄ならプロバイダーの既定モデルを使います。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2186
+msgid "空欄なら既定モデルを使います。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2054
+#: includes/admin/class-api-affiliate.php:2107
+msgid "空欄なら既定モデル（%s）を使います。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:1085
+msgid "空欄なら既定モデル（jev-latest）を使います。"
+msgstr ""
+
+#: includes/admin/class-site-create.php:470
+msgid "管理画面"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1425
+msgid "管理者画面"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:1139
+msgid "総合"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:905
+msgid "総合タイプで検索に使えるジャンル（第二階層）がありません。ジャンル台帳を取得しています。時間をおいて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3820
+msgid "総合（何でも扱う）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3818
+msgid "総合＝何でも扱う、百貨店や総合スーパータイプ\nカテゴリー限定＝特定分野だけを扱う、専門店タイプ\nニッチ＝単一・数品種だけ深く扱う、マニア向けショップタイプ"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1064
+#: includes/article/class-article-generator.php:2480
+#: includes/siteprofile/class-site-builder.php:1152
+msgid "総評型"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:101
+msgid "総評型・引用型・体験談型"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1601
+msgid "編集"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4468
+msgid "背景"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2213
+#: includes/admin/class-common-settings.php:1131
+msgid "自動サイト生成・自動記事生成など、複数の処理を一連で実行している途中で画像生成に失敗したときの以降の動作です。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:621
+msgid "自動公開が許可されていません。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1094
+#: includes/admin/class-license-settings.php:111
+msgid "自動投稿"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:725
+msgid "自動投稿に失敗しました（%1$d 回試行）: %2$s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:579
+msgid "自動投稿の下書きを用意しました（続いてアイキャッチ画像を生成します）: %s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:200
+msgid "自動投稿の準備が長時間停止していたため、状態を破棄して次の準備からやり直します。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:316
+msgid "自動投稿の準備で想定外のエラーが発生しました: %s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:869
+msgid "自動投稿の準備に失敗しました（%1$d/%2$d）。次の実行で再試行します: %3$s"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:538
+msgid "自動投稿の準備をスキップしました（設定が未完了、または公開が許可されていません）。"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:893
+msgid "自動投稿の準備を中止しました（%1$d 回試行）。次の投稿時刻に再挑戦します: %2$s"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:705
+msgid "自動投稿の生成に失敗しました（%1$d/%2$d）。再試行します: %3$s"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:667
+msgid "自動投稿をスキップしました（設定が未完了、または公開が許可されていません）。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1113
+msgid "自動投稿を実行する仕組みを選択してください。\n<strong>WP-Cron</strong>\nWordPressの標準タイマー機能です。\n疑似タイマー機能であり、サイトへの訪問をきっかけに実行されます。\n<strong>＜メリット＞</strong>\n特に設定しなくても動作します。\n<strong>＜デメリット＞</strong>\n訪問が無いと動きません（投稿されません）。\n訪問時に動作するので表示が重くなります。\n<strong>サーバーcron（推奨）</strong>\nサーバーの crontab（タイマー機能）を利用します。\n<strong>＜メリット＞</strong>\n訪問が無くても動作します（投稿されます）。\n定期的に処理を済ませていくので、訪問した際の表示が軽いです。\n<strong>＜デメリット＞</strong>\nサーバー側の設定が必要です。\nただし、設定ファイルは自動生成しますので、サーバーのコントロールパネルでマニュアルに従って簡単な設定をするだけです。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1097
+msgid "自動投稿を有効にする"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:683
+msgid "自動投稿を開始しました（%s）。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1681
+msgid "自動投稿機能はPROライセンスのみご利用いただけます。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:810
+#: includes/admin/class-article-settings.php:1674
+#: includes/class-setup-progress.php:490
+msgid "自動投稿設定"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1584
+msgid "自動生成される解像度違いの大量の画像で、サーバー容量を圧迫しないように制限するプラグイン。\nただし表示速度の適正化とはトレードになります。"
+msgstr ""
+
+#: includes/article/class-cron-schedule.php:116
+msgid "自動記事生成時刻は「分」と「時」の両方を入力してください（例: 分=30、時=12）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3999
+msgid "自己紹介・プロフィール"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4377
+msgid "自己紹介（トップページ, ウィジェットなど）に使う画像です。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4238
+msgid "自由設定（自由記述）"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1301
+#: includes/admin/class-site-setup.php:1608
+msgid "表示"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4357
+#: includes/article/class-source-settings.php:183
+msgid "表示しない"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:723
+#: includes/admin/class-site-setup.php:735
+#: includes/admin/class-site-setup.php:806
+#: includes/article/class-source-settings.php:181
+msgid "表示する"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1312
+msgid "表示する位置"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:830
+#: includes/class-setup-progress.php:544
+msgid "表示と保持"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1452
+msgid "表示切り替え"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1341
+msgid "表示設定"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1357
+msgid "装飾"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1443
+msgid "要素"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:159
+#: includes/image/class-eyecatch.php:275
+msgid "記事「%s」のアイキャッチ画像"
+msgstr ""
+
+#: includes/admin/class-eyecatch-metabox.php:130
+msgid "記事が見つかりません。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1567
+msgid "記事にする商品を選ぶ元の EC（ショッピングサイト）と、商品の選び方（優先順）を決めます。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:658
+msgid "記事に合わせて生成"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:669
+msgid "記事に合わせて生成＝記事ごとに画像を生成します（画風がシンプルなら GD、AI の画風なら AI 生成）。\nトップページ用の画像で揃える＝サイト設定の「トップページ用アイキャッチ」を全記事で使います。\n選択した画像で揃える＝下で選んだ画像を全記事で使います。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1703
+msgid "記事に挿入する商品ボックス（アフィリエイトカード）を設定します。\n表示位置は複数選べ、この設定は生成済みの記事にも反映されます。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1359
+msgid "記事に掲載するレビューの最低数です。\n使用できるレビュー（素材として使えるレビュー）がこの数に満たない場合の挙動を、下の「AI生成」で選びます。\n「掲載最大数」はこの数以上にしてください。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:813
+msgid "記事に掲載するレビューの最低数・最大数と、AIによるレビュー生成を設定します。"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1367
+msgid "記事に掲載するレビューの最大数です。\n使用できるレビューが多い場合でも、この数までを使用します。\n「最低掲載数」以上にしてください（それより小さい値は保存できません）。"
+msgstr ""
+
+#: includes/article/class-term-assigner.php:76
+msgid "記事の ID が不正なため、カテゴリーとタグを設定できませんでした。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:591
+msgid "記事のアイキャッチ画像の決め方と、文字入れ・表示を設定します。\n「アイキャッチを自動生成」を OFF にすると、以下の項目はすべて無効になります。\nサイト全体の画風は「サイト設定 > サイト画像」で設定します。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:465
+msgid "記事の下書きを生成しました: %s"
+msgstr ""
+
+#: includes/affiliate/class-card-settings.php:190
+msgid "記事の中央"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1617
+msgid "記事の保存に失敗しました: %s"
+msgstr ""
+
+#: includes/article/class-auto-post-pipeline.php:558
+msgid "記事の保存結果に投稿 ID がありません。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:439
+msgid "記事の公開に失敗しました（再試行します）: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1710
+msgid "記事の商品ボックスに使うテンプレートを 1 つ選びます。\nFREEライセンスでは「01」しか選択できません。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1315
+msgid "記事の商品ボックスを表示する位置です。\n複数選べます。\nどこも選ばないと表示しません。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4460
+msgid "記事の投稿者 URL に使う識別子です。\n英数字とハイフンが使えます。\nマイペルソナの自動生成で作られ、反映時に自動でスラッグ化されます。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2035
+#: includes/admin/class-common-settings.php:1057
+msgid "記事の生成に使う AI の API キーです。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2024
+msgid "記事の生成に使うAIを選びます。"
+msgstr ""
+
+#: includes/admin/class-common-settings.php:237
+msgid "記事の生成に使う文章生成AIの API キーを設定します。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:1555
+msgid "記事の生成に使う文章生成AIの設定です。"
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:492
+#: includes/article/class-auto-post-scheduler.php:748
+msgid "記事の自動公開に失敗しました（下書きのまま残します）: %s"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1338
+msgid "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。\n※ただし、AIが生成したレビューを含む場合は、設定に関わらず出典を表示しません。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:285
+msgid "記事を下書きとして生成しました。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:489
+msgid "記事を保存しました（下書き）: %s"
+msgstr ""
+
+#: includes/article/class-article-generator.php:1588
+msgid "記事を保存中..."
+msgstr ""
+
+#: includes/article/class-batch-generator.php:452
+msgid "記事を公開しました。"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:459
+msgid "記事を公開できなかったため、下書きのまま停止しました: %s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:423
+msgid "記事を公開中..."
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4430
+msgid "記事を書く人の性別"
+msgstr ""
+
+#: includes/ec/class-product-selector.php:1487
+msgid "記事を生成した商品のみとなったため選択できません（「再投稿しない（永久）」に設定されています）。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:455
+msgid "記事を生成中..."
+msgstr ""
+
+#: includes/article/class-article-generator.php:243
+msgid "記事を生成開始..."
+msgstr ""
+
+#: includes/article/class-auto-post-scheduler.php:510
+#: includes/article/class-auto-post-scheduler.php:767
+msgid "記事を自動公開しました: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:689
+msgid "記事タイトル・商品名・サイト名を画像に重ねる"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1061
+#: includes/admin/class-license-settings.php:99
+#: includes/admin/class-site-create.php:168
+#: includes/admin/class-site-create.php:474
+msgid "記事タイプ"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:1065
+msgid "記事タイプの指定が不正です。"
+msgstr ""
+
+#: includes/affiliate/class-card-settings.php:191
+msgid "記事下（本文の末尾）"
+msgstr ""
+
+#: includes/article/class-generate-progress.php:177
+msgid "記事即時生成中..."
+msgstr ""
+
+#: includes/admin/class-article-settings.php:727
+msgid "記事本文の先頭にアイキャッチ画像を表示します。\nテーマによってはアイキャッチ画像を表示する機能がある場合があります。\nその場合は、重複しないようどちらか一方だけをONにしてください。\n例: Cocoon"
+msgstr ""
+
+#: includes/article/class-article-generator.php:520
+msgid "記事生成に失敗しました: %s"
+msgstr ""
+
+#: includes/article/class-batch-generator.php:246
+msgid "記事生成に失敗しました（再試行します）: %s"
+msgstr ""
+
+#: includes/article/class-article-generator.php:326
+msgid "記事生成を開始しました: %s"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:766
+#: includes/admin/class-article-settings.php:1651
+#: includes/class-setup-progress.php:489
+msgid "記事生成投稿設定"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:647
+msgid "記事生成時にアイキャッチ画像を生成して設定する"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1636
+#: includes/admin/class-tabs.php:105
+msgid "記事設定"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:132
+msgid "設定"
+msgstr ""
+
+#: includes/admin/class-ai-generate-metabox.php:115
+#: includes/admin/class-ai-generate-metabox.php:183
+msgid "設定が完了していないため、AI生成を実行できません。「設定の進捗」をすべて「完了」にしてください。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1089
+msgid "設定した時間に記事を生成します。\n最低間隔は1時間です。\n<strong>分</strong>\n0〜59 の整数を 1 つ入力します。\n範囲・間隔・カンマ区切りは使えません。\n<strong>時</strong>\ncrontab 形式で指定できます。\n0〜23 で、数値（例: 9,12,18）・範囲（例: 9-18）・間隔（例: */2）・カンマ区切りが使えます。\n<strong>日・月・曜日</strong>\n「*」固定（毎日実行）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:176
+msgid "設定に不備があるため中止しました（サイトは作成していません）。"
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:282
+msgid "設定を保存中..."
+msgstr ""
+
+#: includes/siteprofile/class-site-builder.php:183
+msgid "設定を確認しました。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1256
+#: includes/admin/class-maintenance.php:1312
+msgid "設定内容"
+msgstr ""
+
+#: includes/class-setup-progress.php:314
+msgid "設定済みのECを選んでいること。"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:128
+msgid "設定状況"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4488
+msgid "評論家"
+msgstr ""
+
+#: includes/top/class-top-page-renderer.php:70
+msgid "詳しくは"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:200
+msgid "認証"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:353
+msgid "認証に失敗しました。\nライセンスIDを確認してください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1873
+msgid "読み込み"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:2912
+msgid "読者（誰に向けて書くか）を決めます。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3996
+msgid "誰に向けて何を提供するサイトかを説明します（サイト上部や検索結果に使う想定）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4436
+msgid "論文調"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2419
+msgid "資格情報の作成時に割り当てられた version です（Amazon.co.jp は 3.3 固定）。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3967
+msgid "購買行動"
+msgstr ""
+
+#: includes/admin/class-data-setup.php:1581
+msgid "返信の取得"
+msgstr ""
+
+#: includes/scraping/class-connection-tester.php:369
+#: includes/scraping/class-free-amzn-creators-api-client.php:2481
+#: includes/scraping/class-get-ec-reviews-api-client.php:2295
+#: includes/scraping/class-get-sns-reviews-api-client.php:541
+msgid "通信に失敗しました: %s"
+msgstr ""
+
+#: includes/admin/class-admin.php:432
+#: includes/admin/class-admin.php:502
+#: includes/admin/class-free-upsell-notice.php:128
+#: includes/admin/class-plan-notice.php:165
+msgid "通信に失敗しました。時間をおいて、もう一度お試しください。"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1336
+msgid "週の始まり : 月曜日"
+msgstr ""
+
+#: includes/admin/class-admin.php:435
+msgid "選ぶカテゴリーを 1 つ選んでください。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4666
+msgid "選んだカテゴリーが台帳に見つかりませんでした。\nモーダルを開き直してから、もう一度お試しください。"
+msgstr ""
+
+#: includes/ec/class-ec-review-collector.php:148
+msgid "選定した商品に EC の商品コードが無いため、メインEC のレビューを取得できません。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:910
+msgid "選定した商品のレビューを収集できませんでした。レビュー取得設定の検索先（5ちゃんねるの板・Reddit のサブレディット）と YouTube の API キーを確認して、もう一度お試しください。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:862
+msgid "選定した商品の記事を直近 %d 日に作成しています。同じ商品の記事は %d 日経過すると再び作成できます。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:857
+msgid "選定した商品は「再投稿しない（永久）」に設定されているため、記事を作成できません。"
+msgstr ""
+
+#: includes/article/class-article-generator.php:759
+msgid "選定した商品は「投稿対象外」に設定されているため、記事を作成できません。"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:2139
+msgid "選択したAIを使って画像を生成します。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:673
+msgid "選択した画像"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:660
+msgid "選択した画像で揃える"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:393
+msgid "選択した画像をアイキャッチとして使用します。"
+msgstr ""
+
+#: includes/image/class-eyecatch.php:387
+msgid "選択した画像をアイキャッチに設定できませんでした。"
+msgstr ""
+
+#: includes/admin/class-article-settings.php:1616
+msgid "選択中: %s"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:1154
+msgid "重複を除いたところ %1$d 件だけ追記できました（%2$d 件には届きませんでした）。\nもう一度押すと追加で提案します。"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:4782
+msgid "閉じる"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:660
+#: includes/admin/class-site-setup.php:3017
+msgid "開示"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3023
+msgid "開示を保存"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:836
+msgid "開示ウィジェット"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:739
+msgid "開示文"
+msgstr ""
+
+#: includes/scraping/class-free-amzn-creators-api-client.php:2210
+#: includes/scraping/class-get-ec-reviews-api-client.php:1895
+#: includes/scraping/class-get-sns-reviews-api-client.php:1521
+msgid "非同期ジョブの snapshot_id を取得できませんでした。"
+msgstr ""
+
+#: includes/admin/class-license-settings.php:136
+#: includes/admin/class-license-settings.php:137
+#: includes/admin/class-license-settings.php:142
+#: includes/admin/class-license-settings.php:143
+#: includes/admin/class-license-settings.php:148
+#: includes/admin/class-license-settings.php:149
+msgid "非対応"
+msgstr ""
+
+#: includes/admin/class-dashboard.php:130
+msgid "項目"
+msgstr ""
+
+#: includes/llm/class-jev-judger.php:504
+msgid "（1 回の上限に達したため打ち切りました。残りは判定なし＝採用側になります）"
+msgstr ""
+
+#: includes/article/class-article-generator.php:2703
+msgid "（まだありません）"
+msgstr ""
+
+#: includes/admin/class-maintenance.php:1368
+msgid "（シングルサイト）%1$s　（マルチサイト）%2$s"
+msgstr ""
+
+#: includes/affiliate/class-rakuten-client.php:317
+#: includes/affiliate/class-rakuten-client.php:704
+#: includes/affiliate/class-rakuten-client.php:835
+msgid "（リクエストが集中しています。少し待ってから、もう一度お試しください）"
+msgstr ""
+
+#: includes/admin/class-common-tabs.php:107
+msgid "（共通）%s"
+msgstr ""
+
+#: includes/affiliate/class-yahoo-client.php:526
+#: includes/affiliate/class-yahoo-client.php:613
+#: includes/affiliate/class-yahoo-client.php:698
+#: includes/affiliate/class-yahoo-client.php:932
+msgid "（利用が一時的に制限されています。少し待ってから、もう一度お試しください）"
+msgstr ""
+
+#: includes/admin/class-site-create.php:471
+msgid "（完全おまかせ）"
+msgstr ""
+
+#: includes/admin/class-site-setup.php:3764
+msgid "（未設定）"
+msgstr ""
+
+#: includes/admin/class-form.php:465
+msgid "（未選択）"
+msgstr ""
+
+#: includes/admin/class-api-affiliate.php:537
+msgid "🔗カテゴリー編集画面"
+msgstr ""

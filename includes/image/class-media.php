@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Media {
 	public static function store( array $image, string $filename, string $title, string $alt = '', array $meta = array(), int $parent = 0 ): int {
 		$data = (string) ( $image['data'] ?? '' );
@@ -38,7 +42,7 @@ final class Media {
 			true
 		);
 		if ( is_wp_error( $attachment_id ) || 0 >= (int) $attachment_id ) {
-			@unlink( $file ); 
+			@unlink( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			throw new \RuntimeException( sprintf(
 				__( '画像をメディアへ登録できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : ''

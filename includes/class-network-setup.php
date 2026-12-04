@@ -289,6 +289,7 @@ final class Network_Setup {
 		);
 	}
 	private function rewrite_base(): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- パス計算のみ。
 		$doc_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? (string) wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) : '';
 		if ( '' === $doc_root ) {
 			return '';
@@ -394,7 +395,7 @@ final class Network_Setup {
 		}
 		$output = array();
 		$code   = 0;
-		@exec( escapeshellarg( $binary ) . ' -l ' . escapeshellarg( $file ) . ' 2>&1', $output, $code ); 
+		@exec( escapeshellarg( $binary ) . ' -l ' . escapeshellarg( $file ) . ' 2>&1', $output, $code ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec
 		$text = implode( "\n", $output );
 		if ( false !== stripos( $text, 'No syntax errors' ) ) {
 			return true;

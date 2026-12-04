@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Image;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Text_Overlay {
 	private const FONT_FILE = 'assets/fonts/NotoSansJP-Bold.otf';
 	private const TEXT_AREA_RATIO = 0.50;
@@ -58,8 +62,10 @@ final class Text_Overlay {
 		$title_size  = $layout['title']['size'];
 		$title_lines = $layout['title']['lines'];
 		$line_height = $layout['title']['line_height'];
-		$coverage = max( 0.62, ( $margin + $title_width ) / $width );
-		self::scrim( $image, $width, $height, $side, $coverage );
+		if ( ! self::is_uniform( $image ) ) {
+			$coverage = max( 0.62, ( $margin + $title_width ) / $width );
+			self::scrim( $image, $width, $height, $side, $coverage );
+		}
 		$block_h = $layout['fixed_h'] + ( count( $title_lines ) * $line_height );
 		$top     = max( $vertical_pad, (int) round( ( $height - $block_h ) / 2 ) );
 		$x       = 'left' === $side ? $margin : $width - $margin - $title_width;
@@ -111,6 +117,33 @@ final class Text_Overlay {
 			'height'  => $height,
 			'warning' => '',
 		);
+	}
+	private static function is_uniform( $image ): bool {
+		$width  = imagesx( $image );
+		$height = imagesy( $image );
+		if ( $width < 1 || $height < 1 ) {
+			return false;
+		}
+		$base = imagecolorat( $image, 0, 0 );
+		$r0   = ( $base >> 16 ) & 0xFF;
+		$g0   = ( $base >> 8 ) & 0xFF;
+		$b0   = $base & 0xFF;
+		$steps = 16;
+		for ( $i = 0; $i <= $steps; $i++ ) {
+			for ( $j = 0; $j <= $steps; $j++ ) {
+				$x = min( $width - 1, (int) round( $width * $i / $steps ) );
+				$y = min( $height - 1, (int) round( $height * $j / $steps ) );
+				$c = imagecolorat( $image, $x, $y );
+				if (
+					abs( ( ( $c >> 16 ) & 0xFF ) - $r0 ) > 12
+					|| abs( ( ( $c >> 8 ) & 0xFF ) - $g0 ) > 12
+					|| abs( ( $c & 0xFF ) - $b0 ) > 12
+				) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 	private static function scrim( $image, int $width, int $height, string $side, float $coverage = 0.62 ): void {
 		$coverage = min( 1.0, max( 0.05, $coverage ) );

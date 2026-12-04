@@ -1,13 +1,17 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 abstract class Screen {
-	private ?Div_Renderer $renderer = null;
+	private ?Php_Renderer $renderer = null;
 	protected bool $common_mode = false;
 	protected const COPY_FIELD = 'gachireai_copy_common';
 	private const PENDING_COPY_PREFIX = 'gachireai_pending_copy_';
@@ -94,6 +98,7 @@ abstract class Screen {
 			return false;
 		}
 		$key = 'scraping_' . $service_id;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（各画面の保存処理）で検証済み。
 		$common = isset( $_POST['common'] ) && is_array( $_POST['common'] ) ? (array) wp_unslash( $_POST['common'] ) : array();
 		$settings = new Settings();
 		$settings->set_scraping_override( $service_id, empty( $common[ $key ] ) );
@@ -128,6 +133,7 @@ abstract class Screen {
 		if ( ! is_multisite() || ! in_array( $key, Settings::COMMON_GROUPS, true ) ) {
 			return false;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（各画面の保存処理）で検証済み。
 		$common = isset( $_POST['common'] ) && is_array( $_POST['common'] ) ? (array) wp_unslash( $_POST['common'] ) : array();
 		$settings = new Settings();
 		$settings->set_common_override( $key, empty( $common[ $key ] ) );
@@ -180,11 +186,11 @@ abstract class Screen {
 				array( 'response' => 500 )
 			);
 		}
-		echo $html; 
+		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	final protected function render_template_string( string $template, array $model ): string {
 		if ( null === $this->renderer ) {
-			$this->renderer = new Div_Renderer();
+			$this->renderer = new Php_Renderer();
 		}
 		return $this->renderer->render( $template, $model );
 	}

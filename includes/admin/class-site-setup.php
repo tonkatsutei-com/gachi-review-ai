@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
@@ -90,6 +94,7 @@ final class Site_Setup extends Screen {
 	private const SITE_IMAGES_SAVED_ARG = 'gachireai_site_images_saved';
 	private const SITE_IMAGES_GENERATED_ARG = 'gachireai_site_images_generated';
 	private const SITE_IMAGES_NOTICE_TRANSIENT_PREFIX = 'gachireai_site_images_notice_';
+	private const STYLE_EN_PREVIEW_TRANSIENT_PREFIX = 'gachireai_style_en_preview_';
 	private const NONCE_ACTION_ELEMENTS = 'gachireai_save_site_elements';
 	private const ELEMENTS_KEY = 'site_elements';
 	private const SITE_IMAGES_KEY = 'site_images';
@@ -110,6 +115,7 @@ final class Site_Setup extends Screen {
 		$profile   = new Site_Profile();
 		$mixed     = array();
 		$overrides = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		if ( isset( $_GET[ self::SCOPE_MIXED_ARG ] ) ) {
 			$state = get_transient( self::SCOPE_MIXED_TRANSIENT_PREFIX . get_current_user_id() );
 			if ( is_array( $state ) && isset( $state['mixed'] ) && is_array( $state['mixed'] ) ) {
@@ -448,6 +454,7 @@ final class Site_Setup extends Screen {
 		if ( isset( $_POST[ self::UPLOAD_FONT_FIELD ] ) ) {
 			$this->save_posted_site_images();
 			try {
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- 拡張子・シグネチャの検証は Font_Manager が行う。
 				$file = isset( $_FILES[ self::FONT_UPLOAD_FIELD ] ) && is_array( $_FILES[ self::FONT_UPLOAD_FIELD ] )
 					? (array) $_FILES[ self::FONT_UPLOAD_FIELD ]
 					: array();
@@ -478,15 +485,17 @@ final class Site_Setup extends Screen {
 			exit;
 		}
 		if ( isset( $_POST[ self::GENERATE_FAVICON_FIELD ] ) ) {
-			$this->save_posted_site_images();
-			$result = $this->generate_favicon_result();
+			$settings = new Settings();
+			$settings->preview_image( $this->preview_settings_with_temp( 'favicon', $this->preview_image_settings() ) );
+			$result = $this->generate_favicon_result( $settings );
 			set_transient(
 				self::SITE_IMAGES_NOTICE_TRANSIENT_PREFIX . get_current_user_id(),
 				array(
-					'type'          => $result['type'],
-					'message'       => $result['message'],
-					'kind'          => (string) ( $result['kind'] ?? '' ),
-					'attachment_id' => (int) ( $result['attachment_id'] ?? 0 ),
+					'type'            => $result['type'],
+					'message'         => $result['message'],
+					'kind'            => (string) ( $result['kind'] ?? '' ),
+					'attachment_id'   => (int) ( $result['attachment_id'] ?? 0 ),
+					'image_overrides' => $this->posted_site_image_overrides(),
 				),
 				60
 			);
@@ -494,15 +503,17 @@ final class Site_Setup extends Screen {
 			exit;
 		}
 		if ( isset( $_POST[ self::GENERATE_PROFILE_PHOTO_FIELD ] ) ) {
-			$this->save_posted_site_images();
-			$result = $this->generate_profile_result();
+			$settings = new Settings();
+			$settings->preview_image( $this->preview_settings_with_temp( 'profile', $this->preview_image_settings() ) );
+			$result = $this->generate_profile_result( $settings );
 			set_transient(
 				self::SITE_IMAGES_NOTICE_TRANSIENT_PREFIX . get_current_user_id(),
 				array(
-					'type'          => $result['type'],
-					'message'       => $result['message'],
-					'kind'          => (string) ( $result['kind'] ?? '' ),
-					'attachment_id' => (int) ( $result['attachment_id'] ?? 0 ),
+					'type'            => $result['type'],
+					'message'         => $result['message'],
+					'kind'            => (string) ( $result['kind'] ?? '' ),
+					'attachment_id'   => (int) ( $result['attachment_id'] ?? 0 ),
+					'image_overrides' => $this->posted_site_image_overrides(),
 				),
 				60
 			);
@@ -510,15 +521,17 @@ final class Site_Setup extends Screen {
 			exit;
 		}
 		if ( isset( $_POST[ self::GENERATE_TOP_EYECATCH_FIELD ] ) ) {
-			$this->save_posted_site_images();
-			$result = $this->generate_top_eyecatch_result();
+			$settings = new Settings();
+			$settings->preview_image( $this->preview_settings_with_temp( 'top_eyecatch', $this->preview_image_settings() ) );
+			$result = $this->generate_top_eyecatch_result( null, null, $settings );
 			set_transient(
 				self::SITE_IMAGES_NOTICE_TRANSIENT_PREFIX . get_current_user_id(),
 				array(
-					'type'          => $result['type'],
-					'message'       => $result['message'],
-					'kind'          => (string) ( $result['kind'] ?? '' ),
-					'attachment_id' => (int) ( $result['attachment_id'] ?? 0 ),
+					'type'            => $result['type'],
+					'message'         => $result['message'],
+					'kind'            => (string) ( $result['kind'] ?? '' ),
+					'attachment_id'   => (int) ( $result['attachment_id'] ?? 0 ),
+					'image_overrides' => $this->posted_site_image_overrides(),
 				),
 				60
 			);
@@ -668,41 +681,46 @@ final class Site_Setup extends Screen {
 	}
 	public function ajax_generate_favicon(): void {
 		$this->guard_ajax( self::NONCE_ACTION_SITE_IMAGES );
-		$this->save_posted_site_images();
-		$result  = $this->generate_favicon_result();
+		$settings = new Settings();
+		$settings->preview_image( $this->preview_settings_with_temp( 'favicon', $this->preview_image_settings() ) );
+		$result  = $this->generate_favicon_result( $settings );
 		$message = $this->message( (string) $result['type'], esc_html( (string) $result['message'] ) );
 		$this->send_form_html(
 			fn(): string => $this->render_site_images_form(
 				array(),
-				array( 'favicon' => (int) ( $result['attachment_id'] ?? 0 ) ),
+				$this->posted_site_image_overrides( array( 'favicon' => (int) ( $result['attachment_id'] ?? 0 ) ) ),
 				array( 'favicon' => array( $message ) )
 			)
 		);
 	}
 	public function ajax_generate_profile_photo(): void {
 		$this->guard_ajax( self::NONCE_ACTION_SITE_IMAGES );
-		$this->save_posted_site_images();
-		$result  = $this->generate_profile_result();
+		$settings = new Settings();
+		$settings->preview_image( $this->preview_settings_with_temp( 'profile', $this->preview_image_settings() ) );
+		$result  = $this->generate_profile_result( $settings );
 		$message = $this->message( (string) $result['type'], esc_html( (string) $result['message'] ) );
 		$this->send_form_html(
 			fn(): string => $this->render_site_images_form(
 				array(),
-				array( 'profile' => (int) ( $result['attachment_id'] ?? 0 ) ),
+				$this->posted_site_image_overrides( array( 'profile' => (int) ( $result['attachment_id'] ?? 0 ) ) ),
 				array( 'profile' => array( $message ) )
 			)
 		);
 	}
 	public function ajax_generate_top_eyecatch(): void {
 		$this->guard_ajax( self::NONCE_ACTION_SITE_IMAGES );
-		$this->save_posted_site_images();
+		$settings = new Settings();
+		$settings->preview_image( $this->preview_settings_with_temp( 'top_eyecatch', $this->preview_image_settings() ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$site_name = isset( $_POST['site_name'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['site_name'] ) ) : null;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$site_description = isset( $_POST['site_description'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['site_description'] ) ) : null;
-		$result  = $this->generate_top_eyecatch_result( $site_name, $site_description );
+		$result  = $this->generate_top_eyecatch_result( $site_name, $site_description, $settings );
 		$message = $this->message( (string) $result['type'], esc_html( (string) $result['message'] ) );
 		$this->send_form_html(
 			fn(): string => $this->render_site_images_form(
 				array(),
-				array( 'top_eyecatch' => (int) ( $result['attachment_id'] ?? 0 ) ),
+				$this->posted_site_image_overrides( array( 'top_eyecatch' => (int) ( $result['attachment_id'] ?? 0 ) ) ),
 				array( 'top_eyecatch' => array( $message ) )
 			)
 		);
@@ -721,6 +739,7 @@ final class Site_Setup extends Screen {
 		$this->save_posted_site_images();
 		$messages  = array();
 		$overrides = array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- 拡張子・シグネチャの検証は Font_Manager が行う。
 		$file = isset( $_FILES[ self::FONT_UPLOAD_FIELD ] ) && is_array( $_FILES[ self::FONT_UPLOAD_FIELD ] )
 			? (array) $_FILES[ self::FONT_UPLOAD_FIELD ]
 			: array();
@@ -746,10 +765,15 @@ final class Site_Setup extends Screen {
 	}
 	public function ajax_font_preview(): void {
 		$this->guard_ajax( self::NONCE_ACTION_SITE_IMAGES );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$font = isset( $_POST['font'] ) ? sanitize_key( wp_unslash( (string) $_POST['font'] ) ) : Font_Catalog::DEFAULT_FONT;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$weight = isset( $_POST['font_weight'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['font_weight'] ) ) : Font_Catalog::DEFAULT_WEIGHT;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$top_eyecatch_id = isset( $_POST['top_eyecatch'] ) ? absint( wp_unslash( (string) $_POST['top_eyecatch'] ) ) : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$site_name = isset( $_POST['site_name'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['site_name'] ) ) : null;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$site_description = isset( $_POST['site_description'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['site_description'] ) ) : null;
 		$font   = Font_Manager::normalize_font( $font );
 		$weight = Font_Manager::normalize_weight( $font, $weight );
@@ -892,16 +916,17 @@ final class Site_Setup extends Screen {
 		$profile->update_field( self::SITE_IMAGES_KEY, $site_images );
 		Top_Page::apply_thumbnail( $id );
 	}
-	private function save_posted_image_settings(): void {
+	private function build_posted_image_settings(): ?array {
 		$raw = $this->posted_array( self::IMAGE_KEY );
 		if ( null === $raw ) {
-			return;
+			return null;
 		}
 		$settings = new Settings();
 		$current  = $settings->image();
 		$form     = new Form(
 			array(
 				'style_family' => $this->site_image_style_family_definition(),
+				'style'        => $this->site_image_style_sub_definition(),
 				'style_text'   => $this->site_image_style_text_definition(),
 				'top_hero'     => $this->site_image_top_hero_definition(),
 				'ogp'          => $this->site_image_ogp_definition(),
@@ -912,7 +937,7 @@ final class Site_Setup extends Screen {
 		$clean    = $form->sanitize( $raw, $current );
 		$current['top_hero'] = (string) ( $clean['top_hero'] ?? Settings::TOP_HERO_IMAGE_ONLY );
 		$current['ogp']      = (string) ( $clean['ogp'] ?? '' );
-		if ( array_key_exists( 'style_family', $raw ) || array_key_exists( 'style_text', $raw ) ) {
+		if ( array_key_exists( 'style_family', $raw ) || array_key_exists( 'style', $raw ) || array_key_exists( 'style_text', $raw ) ) {
 			$current = $this->resolve_posted_image_style( $current, $clean );
 		}
 		$font                   = Font_Manager::normalize_font( (string) ( $clean['font'] ?? Font_Catalog::DEFAULT_FONT ) );
@@ -921,12 +946,120 @@ final class Site_Setup extends Screen {
 			$font,
 			(string) ( $clean['font_weight'] ?? Font_Catalog::DEFAULT_WEIGHT )
 		);
+		return $current;
+	}
+	private function save_posted_image_settings(): void {
+		$current = $this->build_posted_image_settings();
+		if ( null === $current ) {
+			return;
+		}
+		$tmp = $this->get_temp_levels();
+		if ( '' !== $tmp['button'] ) {
+			$current['style']          = $tmp['style'];
+			$current['pattern']        = $tmp['pattern'];
+			$current['pattern_params'] = $tmp['params'];
+		} elseif ( Image_Catalog::is_simple_style( (string) ( $current['style'] ?? '' ) ) ) {
+			$current['pattern'] = Image_Catalog::pattern_for_category(
+				(string) ( $current['pattern'] ?? '' ),
+				(string) ( $current['style'] ?? '' )
+			);
+		}
+		$settings = new Settings();
 		$current = Connection_Status::preserve_record_keys( self::IMAGE_KEY, $current, $settings );
 		$settings->set( self::IMAGE_KEY, $current );
 	}
-	private function generate_favicon_result(): array {
+	private const TEMP_LEVELS_OPTION = 'gachireai_image_levels';
+	private function get_temp_levels(): array {
+		$tmp = get_option( self::TEMP_LEVELS_OPTION, array() );
+		if ( ! is_array( $tmp ) ) {
+			$tmp = array();
+		}
+		$recent = isset( $tmp['recent'] ) && is_array( $tmp['recent'] ) ? $tmp['recent'] : array();
+		$recent = array_slice( array_values( array_filter( array_map( 'strval', $recent ), 'strlen' ) ), 0, 3 );
+		return array(
+			'button'  => (string) ( $tmp['button'] ?? '' ),
+			'family'  => (string) ( $tmp['family'] ?? '' ),
+			'style'   => (string) ( $tmp['style'] ?? '' ),
+			'pattern' => (string) ( $tmp['pattern'] ?? '' ),
+			'params'  => (string) ( $tmp['params'] ?? '' ),
+			'recent'  => $recent,
+		);
+	}
+	private function save_temp_levels( array $tmp ): void {
+		update_option( self::TEMP_LEVELS_OPTION, $tmp, false );
+	}
+	private function random_param_seed(): string {
+		return (string) wp_rand( 1, 4294967295 );
+	}
+	private function resolve_temp_levels( string $button, string $style ): array {
+		$category = Image_Catalog::simple_category_of( $style );
+		$style    = '' !== $category ? $category : Image_Catalog::default_style( Image_Catalog::FAMILY_SIMPLE );
+		$tmp   = $this->get_temp_levels();
+		$first = '' === $tmp['button'];
+		$same_selection = ! $first && $tmp['style'] === $style;
+		$same_button    = $tmp['button'] === $button;
+		if ( $first || ! $same_selection || $same_button ) {
+			$tmp['family']  = Image_Catalog::family_of( $style );
+			$tmp['style']   = $style;
+			$tmp['pattern'] = Image_Catalog::random_pattern( $style, $tmp['recent'] );
+			$tmp['params']  = $this->random_param_seed();
+			$tmp['recent'] = array_slice( array_merge( array( $tmp['pattern'] ), $tmp['recent'] ), 0, 3 );
+		}
+		$tmp['button'] = $button;
+		$this->save_temp_levels( $tmp );
+		return $tmp;
+	}
+	private function preview_settings_with_temp( string $button, array $preview ): array {
+		$tmp = $this->resolve_temp_levels( $button, (string) ( $preview['style'] ?? '' ) );
+		$preview['style']          = $tmp['style'];
+		$preview['pattern']        = $tmp['pattern'];
+		$preview['pattern_params'] = $tmp['params'];
+		return $preview;
+	}
+	private function preview_image_settings(): array {
+		$built = $this->build_posted_image_settings();
+		return null !== $built ? $built : ( new Settings() )->image();
+	}
+	private function posted_site_image_ids(): array {
+		$site_images = $this->posted_array( self::SITE_IMAGES_KEY );
+		$persona     = $this->posted_array( self::PROFILE_KEY );
+		$favicon = is_array( $site_images ) && isset( $site_images['favicon'] )
+			? absint( (string) $site_images['favicon'] )
+			: 0;
+		$top     = is_array( $site_images ) && isset( $site_images[ self::TOP_EYECATCH_KEY ] )
+			? absint( (string) $site_images[ self::TOP_EYECATCH_KEY ] )
+			: 0;
+		$profile = is_array( $persona ) && isset( $persona[ self::PHOTO_KEY ] )
+			? absint( (string) $persona[ self::PHOTO_KEY ] )
+			: 0;
+		return array(
+			'favicon'      => $favicon,
+			'profile'      => $profile,
+			'top_eyecatch' => $top,
+		);
+	}
+	private function posted_site_image_overrides( array $extra = array() ): array {
+		$image = $this->preview_image_settings();
+		$ids   = $this->posted_site_image_ids();
+		return array_merge(
+			array(
+				'style_family' => Image_Catalog::family_of( (string) ( $image['style'] ?? '' ) ),
+				'style'        => (string) ( $image['style'] ?? '' ),
+				'style_text'   => (string) ( $image['style_text'] ?? '' ),
+				'font'         => (string) ( $image['font'] ?? '' ),
+				'font_weight'  => (string) ( $image['font_weight'] ?? '' ),
+				'top_hero'     => (string) ( $image['top_hero'] ?? '' ),
+				'ogp'          => (string) ( $image['ogp'] ?? '' ),
+				'favicon'      => $ids['favicon'],
+				'profile'      => $ids['profile'],
+				'top_eyecatch' => $ids['top_eyecatch'],
+			),
+			$extra
+		);
+	}
+	private function generate_favicon_result( ?Settings $settings = null ): array {
 		try {
-			$result = ( new Favicon() )->generate();
+			$result = ( new Favicon( $settings ) )->generate();
 			return array(
 				'type'          => 'success',
 				'message'       => (string) $result['message'],
@@ -940,9 +1073,9 @@ final class Site_Setup extends Screen {
 			);
 		}
 	}
-	private function generate_profile_result(): array {
+	private function generate_profile_result( ?Settings $settings = null ): array {
 		try {
-			$result = ( new Profile() )->generate();
+			$result = ( new Profile( $settings ) )->generate();
 			return array(
 				'type'          => 'success',
 				'message'       => (string) $result['message'],
@@ -956,9 +1089,9 @@ final class Site_Setup extends Screen {
 			);
 		}
 	}
-	private function generate_top_eyecatch_result( ?string $site_name = null, ?string $description = null ): array {
+	private function generate_top_eyecatch_result( ?string $site_name = null, ?string $description = null, ?Settings $settings = null ): array {
 		try {
-			$result = ( new Top_Eyecatch() )->generate( $site_name, $description );
+			$result = ( new Top_Eyecatch( $settings ) )->generate( $site_name, $description );
 			return array(
 				'type'          => 'success',
 				'message'       => (string) $result['message'],
@@ -997,12 +1130,15 @@ final class Site_Setup extends Screen {
 		);
 	}
 	private function posted_array( string $key ): ?array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側で検証済み。
 		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
 			return null;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側で検証済み。
 		return (array) wp_unslash( $_POST[ $key ] );
 	}
 	private function save_section(): ?string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側（guard_ajax / check_admin_referer）で検証済み。
 		$section = isset( $_POST[ self::SAVE_SECTION_FIELD ] )
 			? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_SECTION_FIELD ] ) )
 			: '';
@@ -1383,6 +1519,7 @@ final class Site_Setup extends Screen {
 		return array_intersect_key( $all, array_flip( $this->scope_keys( $all ) ) );
 	}
 	private function scope_confirm_requested(): bool {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側（guard_ajax / check_admin_referer）で検証済み。
 		$value = $_POST[ self::SCOPE_CONFIRM_FIELD ] ?? '';
 		return is_scalar( $value ) && '1' === sanitize_text_field( wp_unslash( (string) $value ) );
 	}
@@ -1497,9 +1634,11 @@ final class Site_Setup extends Screen {
 		$candidates = get_transient( self::ELEMENTS_TRANSIENT_PREFIX . get_current_user_id() );
 		$candidates = is_array( $candidates ) ? $candidates : array();
 		$site_images_notices = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		if ( isset( $_GET[ self::SITE_IMAGES_SAVED_ARG ] ) ) {
 			$site_images_notices[] = $this->notice( 'success', esc_html__( '保存しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみのフラグ（state を変えない）。
 		if ( isset( $_GET[ self::SITE_IMAGES_GENERATED_ARG ] ) ) {
 			$result = get_transient( self::SITE_IMAGES_NOTICE_TRANSIENT_PREFIX . get_current_user_id() );
 			delete_transient( self::SITE_IMAGES_NOTICE_TRANSIENT_PREFIX . get_current_user_id() );
@@ -1509,6 +1648,9 @@ final class Site_Setup extends Screen {
 				$id   = (int) ( $result['attachment_id'] ?? 0 );
 				if ( '' !== $kind && 0 < $id ) {
 					$site_image_overrides[ $kind ] = $id;
+				}
+				if ( isset( $result['image_overrides'] ) && is_array( $result['image_overrides'] ) ) {
+					$site_image_overrides = array_merge( $site_image_overrides, $result['image_overrides'] );
 				}
 				if ( isset( $result['font'] ) && is_scalar( $result['font'] ) ) {
 					$font                                = Font_Manager::normalize_font( (string) $result['font'] );
@@ -1874,13 +2016,13 @@ final class Site_Setup extends Screen {
 			),
 			'site_images_title'         => esc_html__( 'サイト画像', GACHIREAI_TEXT_DOMAIN ),
 			'site_images_anchor'        => esc_attr( 'site_images' ),
-			'site_images_intro'         => esc_html__( 'サイト画像（画風・ファビコン・プロフィール画像・トップページ用アイキャッチ）の設定です。', GACHIREAI_TEXT_DOMAIN ),
+			'site_images_intro'         => esc_html__( "サイト画像（画風・ファビコン・プロフィール画像・トップページ用アイキャッチ）の設定です。\n保存の有無に関わらず、生成する度にメディアに登録されていきますので、不要な画像はメディア側で削除してください。", GACHIREAI_TEXT_DOMAIN ),
 			'site_images_items'         => array(
 				...$this->site_image_style_models( $site_image_overrides ),
+				$this->eyecatch_group_model( $site_images, $site_image_overrides, $top_eyecatch_url ),
 				$this->element_favicon_model( $favicon_override ),
 				$this->profile_image_model( $my_persona ),
-				$this->eyecatch_group_model( $site_images, $site_image_overrides, $top_eyecatch_url ),
-				$this->site_image_ogp_model(),
+				$this->site_image_ogp_model( $site_image_overrides ),
 			),
 			'site_images_submit_label'  => esc_html__( '保存', GACHIREAI_TEXT_DOMAIN ),
 			'site_images_submit_action' => esc_attr( self::AJAX_ACTION_SAVE_SITE_IMAGES ),
@@ -1899,34 +2041,133 @@ final class Site_Setup extends Screen {
 	private function site_image_style_models( array $overrides = array() ): array {
 		$settings = new Settings();
 		$image    = $settings->image();
-		$family = isset( $overrides['style_family'] ) && is_scalar( $overrides['style_family'] )
-			? (string) $overrides['style_family']
-			: Image_Catalog::family_of( Status::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) );
-		$text   = isset( $overrides['style_text'] ) && is_scalar( $overrides['style_text'] )
+		$text     = isset( $overrides['style_text'] ) && is_scalar( $overrides['style_text'] )
 			? (string) $overrides['style_text']
 			: (string) ( $image['style_text'] ?? '' );
-		$form = new Form(
-			array(
-				'style_family' => $this->site_image_style_family_definition(),
-				'style_text'   => $this->site_image_style_text_definition(),
-			)
-		);
-		$fields = $form->build_list(
-			array(
-				'style_family' => $family,
-				'style_text'   => $text,
-			),
-			array( 'style_family', 'style_text' ),
+		$form        = new Form( array( 'style_text' => $this->site_image_style_text_definition() ) );
+		$text_fields = $form->build_list(
+			array( 'style_text' => $text ),
+			array( 'style_text' ),
 			self::IMAGE_KEY,
-			array(
-				'style_text' => array( 'field_header_buttons' => array( $this->propose_style_button() ) ),
-			)
+			array( 'style_text' => array( 'field_header_buttons' => array( $this->propose_style_button() ) ) )
 		);
-		foreach ( $fields as &$field ) {
+		foreach ( $text_fields as $field ) {
 			$field['el_is_field'] = true;
 		}
-		unset( $field );
-		return $fields;
+		return array_merge( array( $this->site_image_style_picker_model( $overrides ) ), $text_fields );
+	}
+	private function site_image_style_picker_model( array $overrides = array() ): array {
+		$capabilities = Status::capabilities();
+		$is_pro       = $capabilities->is_pro();
+		$settings     = new Settings();
+		$image        = $settings->image();
+		$effective = $capabilities->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$family    = isset( $overrides['style_family'] ) && is_scalar( $overrides['style_family'] )
+			? (string) $overrides['style_family']
+			: Image_Catalog::family_of( $effective );
+		$style_sub = isset( $overrides['style'] ) && is_scalar( $overrides['style'] )
+			? (string) $overrides['style']
+			: $effective;
+		if ( Image_Catalog::STYLE_CUSTOM !== $family && Image_Catalog::family_of( $style_sub ) !== $family ) {
+			$style_sub = Image_Catalog::default_style( $family );
+		}
+		if ( Image_Catalog::FAMILY_SIMPLE === $family ) {
+			$cat = Image_Catalog::simple_category_of( $style_sub );
+			if ( '' !== $cat ) {
+				$style_sub = $cat;
+			}
+		}
+		$free_build   = gachireai_is_free_build();
+		$free_license = ! $free_build && $capabilities->is_free();
+		$restriction  = '';
+		if ( $free_build ) {
+			$restriction = __( '無料版では選択不可', GACHIREAI_TEXT_DOMAIN );
+		} elseif ( $free_license ) {
+			$restriction = __( 'FREEでは選択不可', GACHIREAI_TEXT_DOMAIN );
+		}
+		$family_options = array();
+		foreach ( Image_Catalog::families() as $slug => $label ) {
+			$slug         = (string) $slug;
+			$disabled     = ! $capabilities->can_use_image_family( $slug );
+			$option_label = (string) $label;
+			if ( $disabled && '' !== $restriction ) {
+				$option_label .= '（' . $restriction . '）';
+			}
+			$family_options[] = array(
+				'value'    => esc_attr( $slug ),
+				'label'    => esc_html( $option_label ),
+				'selected' => $slug === $family,
+				'disabled' => $disabled,
+			);
+		}
+		$custom_disabled = ! $is_pro;
+		$custom_label    = $custom_disabled
+			? __( '自由設定（PROライセンスのみ）', GACHIREAI_TEXT_DOMAIN )
+			: __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
+		$family_options[] = array(
+			'value'    => esc_attr( Image_Catalog::STYLE_CUSTOM ),
+			'label'    => esc_html( $custom_label ),
+			'selected' => Image_Catalog::STYLE_CUSTOM === $family,
+			'disabled' => $custom_disabled,
+		);
+		$cat_of       = array();
+		$cat_label_of = array();
+		foreach ( Image_Catalog::simple_categories() as $cat => $cat_def ) {
+			foreach ( $cat_def['styles'] as $cat_slug ) {
+				$cat_of[ (string) $cat_slug ]       = (string) $cat;
+				$cat_label_of[ (string) $cat_slug ] = (string) $cat_def['label'];
+			}
+		}
+		$current_family_styles = Image_Catalog::styles_in_family( $family );
+		$style_options         = array();
+		foreach ( $current_family_styles as $slug => $label ) {
+			$slug            = (string) $slug;
+			$style_options[] = array(
+				'value'          => esc_attr( $slug ),
+				'label'          => esc_html( (string) $label ),
+				'family'         => esc_attr( $family ),
+				'selected'       => $slug === $style_sub,
+				'category'       => esc_attr( $cat_of[ $slug ] ?? '' ),
+				'category_label' => esc_html( $cat_label_of[ $slug ] ?? '' ),
+			);
+		}
+		$style_template = array();
+		foreach ( Image_Catalog::families() as $fam => $fam_label ) {
+			foreach ( Image_Catalog::styles_in_family( (string) $fam ) as $slug => $label ) {
+				$slug             = (string) $slug;
+				$style_template[] = array(
+					'value'          => esc_attr( $slug ),
+					'label'          => esc_html( (string) $label ),
+					'family'         => esc_attr( (string) $fam ),
+					'category'       => esc_attr( $cat_of[ $slug ] ?? '' ),
+					'category_label' => esc_html( $cat_label_of[ $slug ] ?? '' ),
+				);
+			}
+		}
+		return array(
+			'el_is_style_picker' => true,
+			'el_is_field'        => false,
+			'el_is_image'        => false,
+			'el_is_favicon'      => false,
+			'el_is_font'         => false,
+			'label'              => esc_html__( '生成する画風', GACHIREAI_TEXT_DOMAIN ),
+			'description'        => esc_html( $this->site_image_style_description( $is_pro ) ),
+			'family_name'        => esc_attr( self::IMAGE_KEY . '[style_family]' ),
+			'style_name'         => esc_attr( self::IMAGE_KEY . '[style]' ),
+			'family_options'     => $family_options,
+			'style_options'      => $style_options,
+			'style_template'     => $style_template,
+		);
+	}
+	private function site_image_style_description( bool $is_pro ): string {
+		$base = __( 'サイト全体でトーン＆マナーを統一します。左の系統を選ぶと、右の画風の選択肢が切り替わります。', GACHIREAI_TEXT_DOMAIN );
+		if ( gachireai_is_free_build() ) {
+			return __( '無料版では「シンプル」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN ) . ' ' . $base;
+		}
+		if ( ! $is_pro ) {
+			$base .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
+		}
+		return $base;
 	}
 	private function top_eyecatch_model( array $site_images ): array {
 		$value = isset( $site_images[ self::TOP_EYECATCH_KEY ] ) && is_scalar( $site_images[ self::TOP_EYECATCH_KEY ] )
@@ -1957,7 +2198,7 @@ final class Site_Setup extends Screen {
 			'group_items'            => array(
 				$this->top_eyecatch_model( $site_images ),
 				$this->font_model( $site_image_overrides ),
-				$this->site_image_top_hero_model(),
+				$this->site_image_top_hero_model( $site_image_overrides ),
 			),
 		);
 	}
@@ -2012,18 +2253,26 @@ final class Site_Setup extends Screen {
 			'font_messages'       => array(),
 		);
 	}
-	private function site_image_ogp_model(): array {
+	private function site_image_ogp_model( array $overrides = array() ): array {
 		$settings = new Settings();
+		$image    = $settings->image();
+		if ( isset( $overrides['ogp'] ) && is_scalar( $overrides['ogp'] ) ) {
+			$image['ogp'] = (string) $overrides['ogp'];
+		}
 		$form     = new Form( array( 'ogp' => $this->site_image_ogp_definition() ) );
-		$fields   = $form->build_list( $settings->image(), array( 'ogp' ), self::IMAGE_KEY );
+		$fields   = $form->build_list( $image, array( 'ogp' ), self::IMAGE_KEY );
 		$field    = $fields[0] ?? array();
 		$field['el_is_field'] = true;
 		return $field;
 	}
-	private function site_image_top_hero_model(): array {
+	private function site_image_top_hero_model( array $overrides = array() ): array {
 		$settings = new Settings();
+		$image    = $settings->image();
+		if ( isset( $overrides['top_hero'] ) && is_scalar( $overrides['top_hero'] ) ) {
+			$image['top_hero'] = (string) $overrides['top_hero'];
+		}
 		$form     = new Form( array( 'top_hero' => $this->site_image_top_hero_definition() ) );
-		$fields   = $form->build_list( $settings->image(), array( 'top_hero' ), self::IMAGE_KEY );
+		$fields   = $form->build_list( $image, array( 'top_hero' ), self::IMAGE_KEY );
 		$field    = $fields[0] ?? array();
 		$field['el_is_field'] = true;
 		return $field;
@@ -2283,6 +2532,7 @@ final class Site_Setup extends Screen {
 	}
 	private function resolve_posted_image_style( array $current, array $clean ): array {
 		$family = (string) ( $clean['style_family'] ?? '' );
+		$style  = (string) ( $clean['style'] ?? '' );
 		$text   = (string) ( $clean['style_text'] ?? '' );
 		if ( Image_Catalog::STYLE_CUSTOM === $family && Status::capabilities()->is_pro() ) {
 			$previous_en  = (string) ( $current['style_text_en'] ?? '' );
@@ -2301,10 +2551,10 @@ final class Site_Setup extends Screen {
 		}
 		$families = Image_Catalog::families();
 		if ( '' !== $family && isset( $families[ $family ] ) ) {
-			$current_style = (string) ( $current['style'] ?? '' );
-			if ( Image_Catalog::STYLE_CUSTOM === $current_style || Image_Catalog::family_of( $current_style ) !== $family ) {
-				$current['style'] = Image_Catalog::random_style( $family );
-			}
+			$allowed = Image_Catalog::styles_in_family( $family );
+			$current['style'] = ( '' !== $style && isset( $allowed[ $style ] ) )
+				? $style
+				: Image_Catalog::default_style( $family );
 		}
 		$current['style_text'] = $text;
 		return $current;
@@ -2320,11 +2570,20 @@ final class Site_Setup extends Screen {
 		if ( 1 !== preg_match( '/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]/u', $text ) ) {
 			return $text;
 		}
+		$cache_key = self::STYLE_EN_PREVIEW_TRANSIENT_PREFIX . get_current_user_id() . '_' . get_current_blog_id();
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) && (string) ( $cached['src'] ?? '' ) === $text && '' !== trim( (string) ( $cached['en'] ?? '' ) ) ) {
+			return (string) $cached['en'];
+		}
 		try {
-			return ( new Style_Proposer() )->to_english( $text );
+			$en = ( new Style_Proposer() )->to_english( $text );
 		} catch ( \Throwable $e ) {
 			return $text;
 		}
+		if ( '' !== $en && $en !== $text ) {
+			set_transient( $cache_key, array( 'src' => $text, 'en' => $en ), HOUR_IN_SECONDS );
+		}
+		return $en;
 	}
 	private function propose_style_button(): array {
 		$available = ( new Style_Proposer() )->is_available();
@@ -2395,8 +2654,10 @@ final class Site_Setup extends Screen {
 		$is_pro       = $capabilities->is_pro();
 		$options = Image_Catalog::families();
 		$options[ Image_Catalog::STYLE_CUSTOM ] = __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
-		$description = __( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風が自動で決まります。', GACHIREAI_TEXT_DOMAIN );
-		if ( ! $is_pro ) {
+		$description = __( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風を次の行で選べます。', GACHIREAI_TEXT_DOMAIN );
+		if ( gachireai_is_free_build() ) {
+			$description .= ' ' . __( '無料版では「シンプル」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
+		} elseif ( ! $is_pro ) {
 			$description .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
 		}
 		$disabled = array();
@@ -2417,6 +2678,25 @@ final class Site_Setup extends Screen {
 			'disabled'    => $disabled,
 			'driver'      => 'style_family',
 			'description' => $description,
+		);
+	}
+	private function site_image_style_sub_definition(): array {
+		$options   = Image_Catalog::styles();
+		$option_ec = array();
+		foreach ( array_keys( $options ) as $slug ) {
+			$option_ec[ (string) $slug ] = Image_Catalog::family_of( (string) $slug );
+		}
+		return array(
+			'label'          => __( '画風', GACHIREAI_TEXT_DOMAIN ),
+			'type'           => 'radio',
+			'options'        => $options,
+			'option_depends' => 'style_family',
+			'option_ec'      => $option_ec,
+			'row_depends'    => array(
+				'on'     => 'style_family',
+				'values' => array_keys( Image_Catalog::families() ),
+			),
+			'description'    => __( '選んだ系統の中で使う画風です。系統を変えると、その系統の先頭の画風が選ばれます。', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
 	private function site_image_style_text_definition(): array {
@@ -2759,10 +3039,12 @@ final class Site_Setup extends Screen {
 		);
 	}
 	private function posted_category_parent(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$value = isset( $_POST[ self::CATEGORY_PARENT_FIELD ] ) ? wp_unslash( (string) $_POST[ self::CATEGORY_PARENT_FIELD ] ) : '';
 		return mb_substr( (string) preg_replace( '/[^0-9]/', '', $value ), 0, 32 );
 	}
 	private function posted_category_id(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$value = isset( $_POST[ self::CATEGORY_ID_FIELD ] ) ? wp_unslash( (string) $_POST[ self::CATEGORY_ID_FIELD ] ) : '';
 		return mb_substr( (string) preg_replace( '/[^0-9]/', '', $value ), 0, 32 );
 	}

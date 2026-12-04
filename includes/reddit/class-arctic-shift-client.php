@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Reddit;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 final class Arctic_Shift_Client {
 	private const BASE_URL = 'https://arctic-shift.photon-reddit.com';
 	private const USER_AGENT = 'gachi-review-ai/' . GACHIREAI_APP_VERSION . ' (WordPress plugin)'; 

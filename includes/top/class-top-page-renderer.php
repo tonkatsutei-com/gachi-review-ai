@@ -1,14 +1,18 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Top;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Template\Div_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Top_Page_Renderer {
 	private const POLICY_PAGE_SLUG = 'privacy-policy';
 	public function content( Site_Profile $profile ): string {
-		return ( new Div_Renderer() )->render( 'top/top-page', $this->model( $profile ) );
+		return ( new Php_Renderer() )->render( 'top/top-page', $this->model( $profile ) );
 	}
 	private function model( Site_Profile $profile ): array {
 		$elements = $profile->get_site_elements();

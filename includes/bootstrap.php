@@ -1,29 +1,39 @@
 <?php
 declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 if (!defined('ABSPATH')) {
 	exit;
 }
-if ( ! function_exists( 'gachireai_load_div' ) ) {
-	function gachireai_load_div(): bool {
-		static $loaded = false;
-		if ( $loaded ) {
-			return true;
-		}
-		$functions = GACHIREAI_PLUGIN_DIR . 'lib/div-functions.php';
-		$engine    = GACHIREAI_PLUGIN_DIR . 'lib/div.php';
-		if ( ! is_readable( $engine ) ) {
-			return false;
-		}
-		if ( is_readable( $functions ) && ! function_exists( 'divengine\\cop' ) ) {
-			require_once $functions;
-		}
-		if ( ! class_exists( 'divengine\\div' ) ) {
-			require_once $engine;
-		}
-		$loaded = class_exists( 'divengine\\div' );
-		return $loaded;
+if ( ! function_exists( 'gachireai_is_free_build' ) ) {
+	function gachireai_is_free_build(): bool {
+		return defined( 'GACHIREAI_FREE_BUILD' );
 	}
 }
+if ( ! function_exists( 'gachireai_render' ) ) {
+	function gachireai_render( string $template, array $model = array() ): string {
+		static $renderer = null;
+		if ( null === $renderer ) {
+			$renderer = new \Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer();
+		}
+		if ( ! $renderer->exists( $template ) ) {
+			return '';
+		}
+		return $renderer->render( $template, $model );
+	}
+}
+if ( ! function_exists( 'gachireai_load_textdomain' ) ) {
+	function gachireai_load_textdomain(): void {
+		load_plugin_textdomain(
+			GACHIREAI_TEXT_DOMAIN,
+			false,
+			dirname( plugin_basename( GACHIREAI_PLUGIN_FILE ) ) . '/languages'
+		);
+	}
+}
+add_action( 'init', 'gachireai_load_textdomain' );
 spl_autoload_register(
 	static function ( string $class ): void {
 		$prefix = 'Tonkatsutei\\Gachi_Review_AI\\';

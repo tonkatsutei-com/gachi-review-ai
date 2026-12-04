@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 use Tonkatsutei\Gachi_Review_AI\Activator;
 final class Box_Sample {
 	public const SAMPLE_META = 'gachireai_card_sample';
@@ -33,6 +37,7 @@ final class Box_Sample {
 	}
 	private function product_from_db(): array {
 		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- 見本の実データ取得（読み取りのみ）。
 		$row = $wpdb->get_row(
 			'SELECT provider, product_name, item_name, item_price, affiliate_url, image_url FROM ' . Activator::table( 'candidates' )
 			. " WHERE item_name <> '' ORDER BY updated_at DESC LIMIT 1",

@@ -202,6 +202,7 @@ final class Site_Create extends Screen {
 		return ! empty( $result['inputs'][ $key ] );
 	}
 	private function maintenance_inputs(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- 呼び出し元で nonce を検証済み。
 		$plugins = isset( $_POST[ self::PLUGINS_FIELD ] ) && is_array( $_POST[ self::PLUGINS_FIELD ] )
 			? array_map( 'sanitize_key', array_map( 'strval', wp_unslash( (array) $_POST[ self::PLUGINS_FIELD ] ) ) )
 			: array();
@@ -211,6 +212,7 @@ final class Site_Create extends Screen {
 			'theme_settings' => ! empty( $_POST[ self::THEME_SETTINGS_FIELD ] ),
 			'wp_settings'    => ! empty( $_POST[ self::WP_SETTINGS_FIELD ] ),
 		);
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		return $inputs;
 	}
 	private function result_model( $result ): array {
@@ -299,10 +301,12 @@ final class Site_Create extends Screen {
 			);
 		}
 		$user_id = get_current_user_id();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce は check_ajax_referer で検証済み。
 		$theme   = isset( $_POST[ self::THEME_FIELD ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::THEME_FIELD ] ) ) : '';
 		$ec      = isset( $_POST[ self::EC_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::EC_FIELD ] ) ) : '';
 		$type    = isset( $_POST[ self::TYPE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::TYPE_FIELD ] ) ) : Site_Builder::TYPE_DEFAULT;
 		$article = isset( $_POST[ self::ARTICLE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::ARTICLE_FIELD ] ) ) : Site_Builder::ARTICLE_DEFAULT;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$maintenance = $this->maintenance_inputs();
 		$progress = new Site_Create_Progress( $user_id );
 		try {
@@ -339,6 +343,7 @@ final class Site_Create extends Screen {
 			);
 		}
 		check_admin_referer( self::NONCE );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は check_admin_referer で検証済み。
 		if ( ! empty( $_POST[ self::PROPOSE_FIELD ] ) ) {
 			$this->handle_propose();
 			return;
@@ -364,10 +369,12 @@ final class Site_Create extends Screen {
 	}
 	private function handle_generate(): void {
 		$user_id = get_current_user_id();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce は check_admin_referer で検証済み。
 		$theme   = isset( $_POST[ self::THEME_FIELD ] ) ? sanitize_text_field( wp_unslash( (string) $_POST[ self::THEME_FIELD ] ) ) : '';
 		$ec      = isset( $_POST[ self::EC_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::EC_FIELD ] ) ) : '';
 		$type    = isset( $_POST[ self::TYPE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::TYPE_FIELD ] ) ) : Site_Builder::TYPE_DEFAULT;
 		$article = isset( $_POST[ self::ARTICLE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::ARTICLE_FIELD ] ) ) : Site_Builder::ARTICLE_DEFAULT;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 		$maintenance = $this->maintenance_inputs();
 		$inputs = array(
 			'ec'             => $ec,
