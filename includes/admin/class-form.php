@@ -359,7 +359,7 @@ final class Form {
 		return $choices;
 	}
 	private static function choices_value( $value, array $options ): string {
-		$submitted = is_array( $value ) ? array_map( 'strval', $value ) : array();
+		$submitted = is_array( $value ) ? array_map( 'strval', array_filter( $value, 'is_scalar' ) ) : array();
 		$selected  = array();
 		foreach ( array_keys( $options ) as $allowed ) {
 			if ( in_array( (string) $allowed, $submitted, true ) ) {

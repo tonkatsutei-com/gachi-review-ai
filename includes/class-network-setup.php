@@ -37,6 +37,7 @@ final class Network_Setup {
 		} else {
 			if ( ! $this->is_writable( $path ) ) {
 				$errors[] = sprintf(
+					/* translators: %s: ファイルパス */
 					__( 'wp-config.php に書き込めません（読み取り専用の可能性があります）。%s', GACHIREAI_TEXT_DOMAIN ),
 					$path
 				);
@@ -53,6 +54,7 @@ final class Network_Setup {
 			$htaccess = $this->htaccess_path();
 			if ( ! $this->is_writable( $htaccess ) ) {
 				$errors[] = sprintf(
+					/* translators: %s: ファイルパス */
 					__( '.htaccess に書き込めません（読み取り専用の可能性があります）。%s', GACHIREAI_TEXT_DOMAIN ),
 					$htaccess
 				);
@@ -120,13 +122,13 @@ final class Network_Setup {
 		}
 		$content = $this->read( $path );
 		if ( null === $content ) {
-			throw new \RuntimeException( __( 'wp-config.php を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'wp-config.php を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$block = "/* Multisite（gachi-review-ai により追加） */\n"
 			. "define( 'WP_ALLOW_MULTISITE', true );\n";
 		$new = $this->insert_before_marker( $content, $block );
 		if ( null === $new ) {
-			throw new \RuntimeException( __( 'wp-config.php に挿入位置が見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'wp-config.php に挿入位置が見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$this->write_safely( $path, $new, true );
 	}
@@ -138,12 +140,12 @@ final class Network_Setup {
 		$path    = (string) $this->wp_config_path();
 		$content = $this->read( $path );
 		if ( null === $content ) {
-			throw new \RuntimeException( __( 'wp-config.php を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'wp-config.php を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( ! $this->contains_definition( $path, 'MULTISITE' ) ) {
 			$new = $this->insert_before_marker( $content, $this->constants_block() );
 			if ( null === $new ) {
-				throw new \RuntimeException( __( 'wp-config.php に挿入位置が見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+				throw new \RuntimeException( esc_html__( 'wp-config.php に挿入位置が見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 			}
 			$this->write_safely( $path, $new, true );
 		}
@@ -245,7 +247,7 @@ final class Network_Setup {
 		$original = $this->read( $path );
 		$lines    = $this->htaccess_rules();
 		if ( null === $original ) {
-			throw new \RuntimeException( __( '.htaccess を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '.htaccess を読み込めませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$begin = '# BEGIN WordPress';
 		$end   = '# END WordPress';
@@ -343,7 +345,8 @@ final class Network_Setup {
 		if ( ! $this->is_writable( $path ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( 'ファイルに書き込めません: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: ファイルパス */
+					esc_html__( 'ファイルに書き込めません: %s', GACHIREAI_TEXT_DOMAIN ),
 					$path
 				)
 			);
@@ -352,11 +355,11 @@ final class Network_Setup {
 		$original = $exists ? (string) @file_get_contents( $path ) : '';
 		$tmp      = $path . '.gachireai-tmp-' . wp_generate_password( 12, false );
 		if ( false === @file_put_contents( $tmp, $new_content, LOCK_EX ) ) {
-			throw new \RuntimeException( __( '一時ファイルを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '一時ファイルを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( $validate_php && ! $this->validate_php( $tmp ) ) {
-			@unlink( $tmp );
-			throw new \RuntimeException( __( '構文の検証に失敗したため、書き込みを中止しました（元のファイルは変更していません）。', GACHIREAI_TEXT_DOMAIN ) );
+			@unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+			throw new \RuntimeException( esc_html__( '構文の検証に失敗したため、書き込みを中止しました（元のファイルは変更していません）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$backup = $exists ? $this->backup( $path, $original ) : '';
 		$ok     = @copy( $tmp, $path );
@@ -364,15 +367,15 @@ final class Network_Setup {
 			if ( '' !== $backup ) {
 				@copy( $backup, $path );
 			} else {
-				@unlink( $path );
+				@unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			}
 		}
-		@unlink( $tmp );
+		@unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		if ( '' !== $backup ) {
-			@unlink( $backup );
+			@unlink( $backup ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 		if ( ! $ok ) {
-			throw new \RuntimeException( __( 'ファイルの書き込みに失敗しました。元に戻しました。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ファイルの書き込みに失敗しました。元に戻しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 	}
 	private function backup( string $path, string $content ): string {
@@ -381,7 +384,8 @@ final class Network_Setup {
 		if ( false === @file_put_contents( $backup, $content, LOCK_EX ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( 'バックアップを作成できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: バックアップのパス */
+					esc_html__( 'バックアップを作成できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 					$backup
 				)
 			);
@@ -427,9 +431,9 @@ final class Network_Setup {
 	}
 	private function is_writable( string $path ): bool {
 		if ( file_exists( $path ) ) {
-			return is_writable( $path );
+			return is_writable( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
 		}
-		return is_writable( dirname( $path ) );
+		return is_writable( dirname( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
 	}
 	private function read( string $path ): ?string {
 		if ( ! file_exists( $path ) ) {

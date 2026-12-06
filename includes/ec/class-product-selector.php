@@ -238,6 +238,7 @@ final class Product_Selector {
 				return __( 'この EC をメインECにした商品選定には対応していません。「ASP設定」タブの設定を見直してください。', GACHIREAI_TEXT_DOMAIN );
 			case self::AVAILABILITY_UNVERIFIED:
 				return sprintf(
+					/* translators: %s: 基点 EC の表示名 */
 					__( '%s の接続テストに合格していません。「ASP設定」タブで「保存」（＝接続テスト）を実行してください。', GACHIREAI_TEXT_DOMAIN ),
 					self::ec_label( $this->ec() )
 				);
@@ -663,6 +664,7 @@ final class Product_Selector {
 			return __( '記事を生成した商品のみとなったため選択できません（「再投稿しない（永久）」に設定されています）。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return sprintf(
+			/* translators: %d: 同じ商品の記事を再び作成できるまでの日数 */
 			__( '%d日以内に記事を生成した商品のみとなったため選択できません。', GACHIREAI_TEXT_DOMAIN ),
 			Reuse_Interval::days()
 		);
@@ -670,6 +672,7 @@ final class Product_Selector {
 	private function no_product_message( string $ec, array $tried, string $last, string $unit ): string {
 		if ( Reuse_Interval::is_permanent() ) {
 			return sprintf(
+				/* translators: 1: 基点 EC の表示名 2: 単位 3: 試したもの（「 / 」区切り） 4: EC API の最後の応答 */
 				__( '%1$s で記事にできる商品が見つかりませんでした（試した%2$s: %3$s／最後の応答: %4$s）。未投稿の商品が無く、同じ商品の再投稿も「再投稿しない（永久）」に設定されているためできません（新しい商品が出るまで待つか、③サイト設定の内容を見直してください）。', GACHIREAI_TEXT_DOMAIN ),
 				self::ec_label( $ec ),
 				$unit,
@@ -678,6 +681,7 @@ final class Product_Selector {
 			);
 		}
 		return sprintf(
+			/* translators: 1: 基点 EC の表示名 2: 単位 3: 試したもの（「 / 」区切り） 4: EC API の最後の応答 5: 再投稿を許す日数 */
 			__( '%1$s で記事にできる商品が見つかりませんでした（試した%2$s: %3$s／最後の応答: %4$s）。未投稿の商品が無く、%5$d 日以上前に投稿した商品も無いためです（新しい商品が出るまで待つか、③サイト設定の内容を見直してください）。', GACHIREAI_TEXT_DOMAIN ),
 			self::ec_label( $ec ),
 			$unit,

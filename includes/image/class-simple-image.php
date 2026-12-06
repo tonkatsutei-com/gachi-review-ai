@@ -273,7 +273,7 @@ final class Simple_Image {
 	}
 	public static function eyecatch( string $pattern, string $param_seed = '' ): array {
 		if ( ! self::is_available() ) {
-			throw new \RuntimeException( __( 'このサーバーでは GD が有効でないため、シンプル画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'このサーバーでは GD が有効でないため、シンプル画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$param_seed = self::ensure_seed( $param_seed );
 		$width  = self::EYECATCH_WIDTH;
@@ -423,7 +423,7 @@ final class Simple_Image {
 	}
 	private static function icon( string $slug, string $pattern, string $param_seed, float $scale = 1.0, int $top_margin = 0 ): array {
 		if ( ! self::is_available() ) {
-			throw new \RuntimeException( __( 'このサーバーでは GD が有効でないため、シンプル画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'このサーバーでは GD が有効でないため、シンプル画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$param_seed = self::ensure_seed( $param_seed );
 		$size = self::ICON_SIZE;
@@ -453,7 +453,7 @@ final class Simple_Image {
 		$draw_h = 0 === $angle ? $rh : $side;
 		$canvas = imagecreatetruecolor( $draw_w, $draw_h );
 		if ( false === $canvas ) {
-			throw new \RuntimeException( __( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( function_exists( 'imageantialias' ) ) {
 			imageantialias( $canvas, true );
@@ -472,7 +472,7 @@ final class Simple_Image {
 			$result = imagecreatetruecolor( $rw, $rh );
 			if ( false === $result ) {
 				imagedestroy( $rotated );
-				throw new \RuntimeException( __( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+				throw new \RuntimeException( esc_html__( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 			}
 			if ( function_exists( 'imageantialias' ) ) {
 				imageantialias( $result, true );
@@ -488,7 +488,7 @@ final class Simple_Image {
 		$out = imagecreatetruecolor( $width, $height );
 		if ( false === $out ) {
 			imagedestroy( $result );
-			throw new \RuntimeException( __( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'シンプル画像のキャンバスを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( function_exists( 'imageantialias' ) ) {
 			imageantialias( $out, true );

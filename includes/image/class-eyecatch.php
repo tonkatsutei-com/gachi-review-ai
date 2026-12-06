@@ -90,6 +90,7 @@ final class Eyecatch {
 		}
 		$filename = 'gachireai-eyecatch-' . $post_id . '-' . gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 6, false, false ) . '.jpg';
 		$alt      = sprintf(
+			/* translators: %s: 記事タイトル */
 			__( '記事「%s」のアイキャッチ画像', GACHIREAI_TEXT_DOMAIN ),
 			mb_substr( wp_strip_all_tags( $title ), 0, 60 )
 		);
@@ -108,12 +109,13 @@ final class Eyecatch {
 			$post_id
 		);
 		if ( ! set_post_thumbnail( $post_id, $attachment_id ) ) {
-			throw new \RuntimeException( __( '画像は保存できましたが、アイキャッチに設定できませんでした（テーマがアイキャッチに対応しているか確認してください）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像は保存できましたが、アイキャッチに設定できませんでした（テーマがアイキャッチに対応しているか確認してください）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( '画像は保存できましたが、アイキャッチに設定されませんでした（添付 ID: %d）。メディアの画像を確認してください。', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %d: 添付 ID */
+					esc_html__( '画像は保存できましたが、アイキャッチに設定されませんでした（添付 ID: %d）。メディアの画像を確認してください。', GACHIREAI_TEXT_DOMAIN ),
 					$attachment_id
 				)
 			);
@@ -176,6 +178,7 @@ final class Eyecatch {
 		}
 		$filename = 'gachireai-eyecatch-' . $post_id . '-' . gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 6, false, false ) . '.jpg';
 		$alt      = sprintf(
+			/* translators: %s: 記事タイトル */
 			__( '記事「%s」のアイキャッチ画像', GACHIREAI_TEXT_DOMAIN ),
 			mb_substr( wp_strip_all_tags( $title ), 0, 60 )
 		);
@@ -193,12 +196,13 @@ final class Eyecatch {
 			$post_id
 		);
 		if ( ! set_post_thumbnail( $post_id, $attachment_id ) ) {
-			throw new \RuntimeException( __( '画像は保存できましたが、アイキャッチに設定できませんでした（テーマがアイキャッチに対応しているか確認してください）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像は保存できましたが、アイキャッチに設定できませんでした（テーマがアイキャッチに対応しているか確認してください）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( (int) get_post_thumbnail_id( $post_id ) !== $attachment_id ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( '画像は保存できましたが、アイキャッチに設定されませんでした（添付 ID: %d）。メディアの画像を確認してください。', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %d: 添付 ID */
+					esc_html__( '画像は保存できましたが、アイキャッチに設定されませんでした（添付 ID: %d）。メディアの画像を確認してください。', GACHIREAI_TEXT_DOMAIN ),
 					$attachment_id
 				)
 			);

@@ -232,6 +232,7 @@ final class Jev_Judger {
 		}
 		$pending = (int) ( $result['failed'] ?? 0 ) + $skipped;
 		$message = sprintf(
+			/* translators: 1: 判定した件数 2: 採用 3: 保留 4: 要クリーニング 5: 除外 6: 未判定 */
 			__( 'レビューの判定を行いました（対象 %1$d 件 / 採用 %2$d・保留 %3$d・要クリーニング %4$d・除外 %5$d / 未判定 %6$d）。', GACHIREAI_TEXT_DOMAIN ),
 			$attempted,
 			(int) ( $result['adopt'] ?? 0 ),

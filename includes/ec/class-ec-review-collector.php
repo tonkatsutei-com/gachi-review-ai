@@ -91,6 +91,7 @@ final class Ec_Review_Collector {
 				$result['errors'][] = __( 'メインEC の取得元が本文の無い（空の）結果を返しました。レビューが無いか、取得元が一時的に応答していない可能性があります。少し時間をおいてもう一度お試しください。', GACHIREAI_TEXT_DOMAIN );
 			} else {
 				$result['message'] = sprintf(
+					/* translators: %d: 取得したレビュー数 */
 					__( '取得したレビュー %d 件はすべて保存済みでした（新規に保存したものはありません）。', GACHIREAI_TEXT_DOMAIN ),
 					$result['found']
 				);

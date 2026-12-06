@@ -34,10 +34,10 @@ final class Cloudflare_Provider implements Provider {
 	}
 	public function generate( string $prompt, array $opts = array() ): array {
 		if ( 1 !== preg_match( '/^[a-f0-9]{32}$/i', $this->account_id ) ) {
-			throw new \RuntimeException( __( 'Cloudflare の Account ID（32桁の16進）を確認してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Cloudflare の Account ID（32桁の16進）を確認してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( '' === $this->api_key ) {
-			throw new \RuntimeException( __( 'Cloudflare の API トークンが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Cloudflare の API トークンが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$steps    = isset( $opts['steps'] ) ? (int) $opts['steps'] : $this->steps;
 		$steps    = max( 1, min( 8, $steps ) );
@@ -71,7 +71,7 @@ final class Cloudflare_Provider implements Provider {
 		}
 		if ( self::is_nsfw_error( $raw ) ) {
 			throw new Provider_Exception(
-				__( "Cloudflare の安全フィルターでプロンプトが拒否されました。\n安全な汎用プロンプトでも生成できませんでした。\n時間をおいて再試行するか、別の画像生成AIを選んでください。", GACHIREAI_TEXT_DOMAIN ),
+				esc_html__( "Cloudflare の安全フィルターでプロンプトが拒否されました。\n安全な汎用プロンプトでも生成できませんでした。\n時間をおいて再試行するか、別の画像生成AIを選んでください。", GACHIREAI_TEXT_DOMAIN ),
 				$code
 			);
 		}
@@ -135,7 +135,8 @@ final class Cloudflare_Provider implements Provider {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException( Validator::scrub(
 				sprintf(
-					__( 'Cloudflare へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: エラーメッセージ */
+					esc_html__( 'Cloudflare へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				),
 				$this->api_key
@@ -152,6 +153,7 @@ final class Cloudflare_Provider implements Provider {
 			return array(
 				'type'    => 'success',
 				'message' => sprintf(
+					/* translators: %s: モデル名 */
 					__( 'Cloudflare Workers AI に接続できました（モデル: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->model
 				),

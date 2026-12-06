@@ -77,7 +77,7 @@ final class Manager {
 		if ( self::is_server_only( $prompt_key ) ) {
 			if ( ! self::gateway_enabled() ) {
 				throw new \RuntimeException(
-					__( 'この機能は BASIC 以上のライセンスと LLM ゲートウェイの設定が必要です。', GACHIREAI_TEXT_DOMAIN )
+					esc_html__( 'この機能は BASIC 以上のライセンスと LLM ゲートウェイの設定が必要です。', GACHIREAI_TEXT_DOMAIN )
 				);
 			}
 			return new Gateway_Provider( $settings, $prompt_key, $json );
@@ -171,6 +171,7 @@ final class Manager {
 				self::report_progress(
 					array(
 						'label' => sprintf(
+							/* translators: 1: 再試行の回数 2: 最大回数 */
 							__( 'リトライ待機中（%1$d/%2$d）...', GACHIREAI_TEXT_DOMAIN ),
 							$attempt,
 							self::MAX_RETRIES
@@ -186,6 +187,7 @@ final class Manager {
 				self::report_progress(
 					array(
 						'label' => sprintf(
+							/* translators: 1: 再試行の回数 2: 最大回数 */
 							__( 'リトライ中（%1$d/%2$d）...', GACHIREAI_TEXT_DOMAIN ),
 							$attempt,
 							self::MAX_RETRIES
@@ -205,6 +207,7 @@ final class Manager {
 			Event_Logger::TYPE_SYSTEM,
 			Event_Logger::LEVEL_WARN,
 			sprintf(
+				/* translators: 1: 再試行の回数 2: 最大回数 3: HTTP ステータス */
 				__( 'LLM の一時エラーのため再試行します（%1$d/%2$d・HTTP %3$d）。', GACHIREAI_TEXT_DOMAIN ),
 				$attempt,
 				self::MAX_RETRIES,

@@ -223,6 +223,7 @@ final class Api_Affiliate extends Screen
 		return array(
 			'type'    => 'warning',
 			'message' => sprintf(
+				/* translators: %s: 変更後のメインEC の表示名 */
 				__('「サイト設定」>「取り扱い商品」>「カテゴリー」に、%s以外のカテゴリーが設定されています。', GACHIREAI_TEXT_DOMAIN),
 				Product_Selector::ec_label($ec)
 			),
@@ -554,7 +555,7 @@ final class Api_Affiliate extends Screen
 			$response = Manager::generate(
 				$provider,
 				__('接続テストです。', GACHIREAI_TEXT_DOMAIN),
-				__(self::TEST_PROMPT, GACHIREAI_TEXT_DOMAIN),
+				self::TEST_PROMPT,
 				array(
 					'temperature' => 0.0,
 					'max_tokens'  => self::TEST_MAX_TOKENS,
@@ -569,6 +570,7 @@ final class Api_Affiliate extends Screen
 				return array(
 					'type'    => 'warning',
 					'message' => sprintf(
+						/* translators: 1: モデル名 2: 応答の終了理由（finish_reason） */
 						__('接続は成功しましたが、応答本文が空でした（モデル: %1$s / finish_reason: %2$s）。推論モデルは推論にもトークンを使うため、モデルを変えるか max_tokens を増やしてください。', GACHIREAI_TEXT_DOMAIN),
 						$model,
 						'' !== $finish ? $finish : __('不明', GACHIREAI_TEXT_DOMAIN)
@@ -583,6 +585,7 @@ final class Api_Affiliate extends Screen
 			return array(
 				'type'    => 'error',
 				'message' => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__('接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN),
 					$this->scrub($e->getMessage(), $api_key)
 				),
@@ -843,6 +846,7 @@ final class Api_Affiliate extends Screen
 		return $this->notice(
 			'warning',
 			sprintf(
+				/* translators: %s: 選べない理由 */
 				esc_html__('メインEC をまだ選べません: %s', GACHIREAI_TEXT_DOMAIN),
 				esc_html($selector->unavailable_message())
 			)
@@ -1060,6 +1064,7 @@ final class Api_Affiliate extends Screen
 					'values' => array($provider),
 				),
 				'description' => sprintf(
+					/* translators: %s: 既定モデル */
 					__('空欄なら既定モデル（%s）を使います。', GACHIREAI_TEXT_DOMAIN),
 					Model_Catalog::default_model($provider)
 				),
@@ -1094,6 +1099,7 @@ final class Api_Affiliate extends Screen
 				'placeholder' => Jev_Client::default_model(),
 				'field_disabled' => $disabled,
 				'description' => sprintf(
+					/* translators: %s: 既定モデル */
 					__('空欄なら既定モデル（%s）を使います。', GACHIREAI_TEXT_DOMAIN),
 					Jev_Client::default_model()
 				),
@@ -1203,16 +1209,13 @@ final class Api_Affiliate extends Screen
 		) {
 			if (! Status::capabilities()->can_use_ec($slug)) {
 				if (gachireai_is_free_build()) {
-					$ec_options[$slug] = sprintf(
-						__('%s（無料版では選択できません）', GACHIREAI_TEXT_DOMAIN),
-						$label
-					);
-				} else {
-					$ec_options[$slug] = sprintf(
-						__('%s（このライセンスでは使えません）', GACHIREAI_TEXT_DOMAIN),
-						$label
-					);
+					continue;
 				}
+				$ec_options[$slug] = sprintf(
+					/* translators: %s: EC の表示名 */
+					__('%s（このライセンスでは使えません）', GACHIREAI_TEXT_DOMAIN),
+					$label
+				);
 				$ec_disabled[] = $slug;
 				continue;
 			}
@@ -1223,21 +1226,25 @@ final class Api_Affiliate extends Screen
 			}
 			if (Product_Selector::AVAILABILITY_UNSUPPORTED === $state) {
 				$ec_options[$slug] = sprintf(
+					/* translators: %s: EC の表示名 */
 					__('%s（準備中）', GACHIREAI_TEXT_DOMAIN),
 					$label
 				);
 			} elseif (Product_Selector::AVAILABILITY_MISSING_AFFILIATE === $state) {
 				$ec_options[$slug] = sprintf(
+					/* translators: %s: EC の表示名 */
 					__('%s（アフィリエイトID/コード未設定）', GACHIREAI_TEXT_DOMAIN),
 					$label
 				);
 			} elseif (Product_Selector::AVAILABILITY_MISSING_CONFIG === $state) {
 				$ec_options[$slug] = sprintf(
+					/* translators: %s: EC の表示名 */
 					__('%s（APIキー未設定）', GACHIREAI_TEXT_DOMAIN),
 					$label
 				);
 			} else {
 				$ec_options[$slug] = sprintf(
+					/* translators: %s: EC の表示名 */
 					__('%s（未接続）', GACHIREAI_TEXT_DOMAIN),
 					$label
 				);

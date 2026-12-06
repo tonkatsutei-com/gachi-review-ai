@@ -68,6 +68,7 @@ final class Dialogue_Character {
 			$name  = $character['name'];
 			$title = '' !== $name
 				? sprintf(
+					/* translators: %s: メンティーの名前 */
 					__( '%s（メンティー）の画像', GACHIREAI_TEXT_DOMAIN ),
 					$name
 				)
@@ -102,6 +103,7 @@ final class Dialogue_Character {
 			);
 		} catch ( \Throwable $e ) {
 			$error_message = sprintf(
+				/* translators: %s: エラーメッセージ */
 				__( 'メンティー画像の生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				mb_substr( $e->getMessage(), 0, 300 )
 			);
@@ -128,7 +130,7 @@ final class Dialogue_Character {
 	private function mentee_character(): array {
 		$llm = $this->settings->active_llm();
 		if ( '' === trim( (string) ( $llm['api_key'] ?? '' ) ) ) {
-			throw new \RuntimeException( __( 'API キーが未設定のため生成できません。「AI設定」タブで LLM の API キーを保存してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'API キーが未設定のため生成できません。「AI設定」タブで LLM の API キーを保存してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$target      = $this->profile->get_target_persona();
 		$my          = $this->profile->get_my_persona();
@@ -150,7 +152,7 @@ final class Dialogue_Character {
 			'tone'   => self::clean( $data['tone'] ?? '', 60 ),
 		);
 		if ( '' === $character['name'] ) {
-			throw new \RuntimeException( __( 'AI の応答からメンティーのキャラ設定を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からメンティーのキャラ設定を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $character;
 	}

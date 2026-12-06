@@ -200,7 +200,7 @@ final class Disclosure {
 		return self::has_widget_instance();
 	}
 	private static function has_widget_instance(): bool {
-		$sidebars = wp_get_sidebars_widgets();
+		$sidebars = wp_get_sidebars_widgets(); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- ウィジェット配置の確認に必要
 		if ( ! is_array( $sidebars ) ) {
 			return false;
 		}
@@ -263,7 +263,7 @@ final class Disclosure {
 		return $index;
 	}
 	private static function place_widget( string $sidebar_id, int $index ): void {
-		$sidebars = wp_get_sidebars_widgets();
+		$sidebars = wp_get_sidebars_widgets(); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- ウィジェット配置の確認に必要
 		if ( ! is_array( $sidebars ) ) {
 			$sidebars = array();
 		}

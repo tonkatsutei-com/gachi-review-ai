@@ -157,6 +157,7 @@ final class YouTube_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),

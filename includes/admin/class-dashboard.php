@@ -118,6 +118,7 @@ final class Dashboard extends Screen {
 	private function logs_pagination_model( int $page, int $total_pages, int $total ): array {
 		return array(
 			'summary'  => sprintf(
+				/* translators: 1: 総件数, 2: 現在ページ, 3: 総ページ数 */
 				esc_html__( '全 %1$s 件・%2$s / %3$s ページ', GACHIREAI_TEXT_DOMAIN ),
 				number_format_i18n( $total ),
 				number_format_i18n( $page ),
@@ -168,6 +169,7 @@ final class Dashboard extends Screen {
 		$lines = array();
 		foreach ( $progress->missing_required() as $entry ) {
 			$lines[] = sprintf(
+				/* translators: 1: タブ名 2: 未完了のセクション名（読点区切り） */
 				esc_html__( '%1$s: %2$s', GACHIREAI_TEXT_DOMAIN ),
 				esc_html( (string) $entry['tab_label'] ),
 				esc_html( implode( '、', (array) $entry['section_labels'] ) )
@@ -176,6 +178,7 @@ final class Dashboard extends Screen {
 		return $this->notice(
 			'warning',
 			sprintf(
+				/* translators: %s: 未完了の必須設定（「タブ名: セクション名」を「 / 」でつないだもの） */
 				esc_html__( '未完了の必須設定: %s', GACHIREAI_TEXT_DOMAIN ),
 				implode( ' / ', $lines )
 			)

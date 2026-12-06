@@ -188,6 +188,9 @@ final class Data_Setup extends Screen {
 		);
 	}
 	private function propose( string $section ): array {
+		if ( gachireai_is_free_build() ) {
+			return array();
+		}
 		$scope = ( new Site_Profile() )->get_scope();
 		if ( self::FIVECH_GROUP === $section ) {
 			$client = new Fivech_Client();
@@ -204,14 +207,15 @@ final class Data_Setup extends Screen {
 	private function save(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
-		foreach ( $this->groups() as $group ) {
+		$groups = gachireai_is_free_build() ? array( self::AI_REVIEW_GROUP ) : $this->groups();
+		foreach ( $groups as $group ) {
 			$this->apply_common_switch( $group );
 		}
-		foreach ( $this->groups() as $group ) {
+		foreach ( $groups as $group ) {
 			$this->clear_pending_copy( $group );
 		}
 		$settings = new Settings();
-		foreach ( $this->groups() as $group ) {
+		foreach ( $groups as $group ) {
 			if ( $settings->uses_common( $group ) ) {
 				continue;
 			}
@@ -313,6 +317,7 @@ final class Data_Setup extends Screen {
 				'warning',
 				esc_html(
 					sprintf(
+						/* translators: %s: 未入力の項目名（「・」区切り）。 */
 						__( '%s を入力して「保存」を押してください（AI 提案も使えます）。', GACHIREAI_TEXT_DOMAIN ),
 						implode( '・', $missing )
 					)
@@ -377,6 +382,25 @@ final class Data_Setup extends Screen {
 		$common     = (array) ( $values[ self::COMMON_GROUP ] ?? array() );
 		$partner    = (array) ( $values[ self::PARTNER_GROUP ] ?? array() );
 		$rewrite    = (array) ( $values[ self::REWRITE_GROUP ] ?? array() );
+		if ( gachireai_is_free_build() ) {
+			return array(
+				$this->section(
+					self::AI_REVIEW_GROUP,
+					__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
+					__( '記事に掲載するレビューの最低数・最大数と、AIによるレビュー生成を設定します。', GACHIREAI_TEXT_DOMAIN ),
+					array(
+						array(
+							'block_title'    => '',
+							'fields'         => $this->form( self::AI_REVIEW_GROUP )->build_list( $ai_review, array( 'count', 'published_max' ), self::AI_REVIEW_GROUP ),
+							'block_buttons'  => array(),
+							'block_messages' => array(),
+						),
+					),
+					$messages[ self::AI_REVIEW_GROUP ] ?? array(),
+					$header_messages[ self::AI_REVIEW_GROUP ] ?? array()
+				),
+			);
+		}
 		$youtube_overrides  = array();
 		$mastodon_overrides = array();
 		if ( is_multisite() ) {
@@ -730,6 +754,7 @@ final class Data_Setup extends Screen {
 			$labels[] = Product_Selector::ec_label( $slug );
 		}
 		return sprintf(
+			/* translators: %s: メインEC になり得る EC 名（読点区切り）。 */
 			__( 'メインECで選択しているサイト（%s）', GACHIREAI_TEXT_DOMAIN ),
 			implode( ', ', $labels )
 		);

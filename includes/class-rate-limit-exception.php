@@ -10,6 +10,7 @@ class Rate_Limit_Exception extends \RuntimeException {
 	public function __construct( int $retry_after = 60 ) {
 		$this->retry_after = max( 1, $retry_after );
 		parent::__construct(
+			// translators: %d は再試行までの秒数。
 			sprintf( __( 'データ取得のレート制限に達しました（%d 秒後に再試行）。', GACHIREAI_TEXT_DOMAIN ), $this->retry_after ),
 			429
 		);

@@ -33,11 +33,11 @@ final class Gateway_Client {
 	public function generate( array $settings, string $prompt_key, string $user, array $opts, bool $json ): array {
 		$license_id = License_Store::key();
 		if ( '' === $license_id ) {
-			throw new \RuntimeException( __( 'ライセンスキーが未設定のため、プロンプトを取得できません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ライセンスキーが未設定のため、プロンプトを取得できません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$prompt_key = trim( $prompt_key );
 		if ( '' === $prompt_key ) {
-			throw new \RuntimeException( __( 'プロンプトのキーが未指定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'プロンプトのキーが未指定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$api_key = (string) ( $settings['api_key'] ?? '' );
 		$provider = (string) ( $settings['provider'] ?? '' );
@@ -73,7 +73,8 @@ final class Gateway_Client {
 			throw new \RuntimeException(
 				self::scrub(
 					sprintf(
-						__( 'LLM ゲートウェイへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
+						/* translators: %s: 通信エラーの理由 */
+						esc_html__( 'LLM ゲートウェイへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
 						$response->get_error_message()
 					),
 					$license_id,
@@ -90,6 +91,7 @@ final class Gateway_Client {
 				: '';
 			$text = Api_Error::append(
 				sprintf(
+					/* translators: %d: HTTP ステータス */
 					__( 'LLM ゲートウェイがエラーを返しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 					$code
 				),
@@ -98,7 +100,7 @@ final class Gateway_Client {
 			throw new Provider_Exception( self::scrub( $text, $license_id, $api_key ), $code );
 		}
 		if ( ! is_array( $data ) ) {
-			throw new \RuntimeException( __( 'LLM ゲートウェイの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'LLM ゲートウェイの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return array(
 			'content'       => isset( $data['content'] ) && is_scalar( $data['content'] ) ? (string) $data['content'] : '',

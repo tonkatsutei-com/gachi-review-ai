@@ -30,7 +30,7 @@ final class Ai_Review_Generator {
 			throw new \RuntimeException( self::unavailable_message() );
 		}
 		if ( '' === trim( (string) ( $product['product_name'] ?? '' ) ) ) {
-			throw new \RuntimeException( __( '商品名が無いため AI によるレビュー生成を行えません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '商品名が無いため AI によるレビュー生成を行えません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$count    = max( 1, min( Ai_Review::MAX_COUNT, $count ) );
 		$provider = Manager::provider_for( $this->llm, 'ai_review.system' );
@@ -45,7 +45,7 @@ final class Ai_Review_Generator {
 		);
 		$reviews = self::normalize( $data, $count );
 		if ( array() === $reviews ) {
-			throw new \RuntimeException( __( 'AI の応答からレビューを取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からレビューを取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $reviews;
 	}

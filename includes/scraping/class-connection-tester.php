@@ -229,6 +229,7 @@ final class Connection_Tester {
 	private static function transport_error( $response ): ?string {
 		if ( is_wp_error( $response ) ) {
 			return sprintf(
+				/* translators: %s: error message */
 				__( '通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				$response->get_error_message()
 			);
@@ -249,6 +250,7 @@ final class Connection_Tester {
 			'ok'      => false,
 			'message' => Api_Error::append(
 				sprintf(
+					/* translators: %d: HTTP status code */
 					__( 'APIキーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 					$status
 				),
@@ -267,6 +269,7 @@ final class Connection_Tester {
 			'ok'      => false,
 			'message' => Api_Error::append(
 				sprintf(
+					/* translators: %d: HTTP status code */
 					__( '想定外の応答です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 					$status
 				),

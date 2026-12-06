@@ -43,7 +43,7 @@ final class Review_Collector {
 		$started = (string) current_time( 'mysql' );
 		$name = trim( (string) ( $product['product_name'] ?? '' ) );
 		if ( '' === $name ) {
-			throw new \RuntimeException( __( '商品名が空のためレビューを取得できません。先に「即時商品選定」を実行してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '商品名が空のためレビューを取得できません。先に「即時商品選定」を実行してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$result = array(
 			'posts'    => 0,
@@ -84,6 +84,7 @@ final class Review_Collector {
 		if ( $is_generic && '' !== $source && array() === $wanted ) {
 			$result['skipped'] = true;
 			$result['message'] = sprintf(
+				/* translators: %s: 商品名 */
 				__( '「%s」はブランド・型番が取れない一般名称のため、5ちゃんねる・Reddit からのレビュー取得を省略しました（他商品のレビューが混じるため）。', GACHIREAI_TEXT_DOMAIN ),
 				$name
 			);
@@ -270,6 +271,7 @@ final class Review_Collector {
 		$errors = array();
 		if ( array() !== $unknown ) {
 			$errors[] = sprintf(
+				/* translators: %s: 解決できなかった板名（「 / 」区切り） */
 				__( '5ch の板を特定できませんでした（設定: %s）。「レビュー設定」タブの「AI 提案」で板を選び直すか、入力を確認してください。', GACHIREAI_TEXT_DOMAIN ),
 				implode( ' / ', array_slice( $unknown, 0, 10 ) )
 			);

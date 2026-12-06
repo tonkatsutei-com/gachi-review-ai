@@ -26,7 +26,7 @@ final class Openai_Provider implements Provider {
 	}
 	public function generate( string $prompt, array $opts = array() ): array {
 		if ( '' === $this->api_key ) {
-			throw new \RuntimeException( __( 'OpenAI の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'OpenAI の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$payload = array(
 			'model'         => $this->model,
@@ -61,7 +61,7 @@ final class Openai_Provider implements Provider {
 				? (string) $body['data'][0]['url']
 				: '';
 			if ( '' === $url ) {
-				throw new \RuntimeException( __( 'OpenAI の応答から画像を取り出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+				throw new \RuntimeException( esc_html__( 'OpenAI の応答から画像を取り出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 			}
 			$image_response = wp_remote_get( $url, array( 'timeout' => 120 ) );
 			if ( is_wp_error( $image_response ) ) {
@@ -100,6 +100,7 @@ final class Openai_Provider implements Provider {
 				'type'    => 'error',
 				'message' => Validator::scrub(
 					sprintf(
+						/* translators: %s: API のメッセージ */
 						__( 'OpenAI の接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						Validator::api_message( $body )
 					),
@@ -118,10 +119,12 @@ final class Openai_Provider implements Provider {
 			'type'    => $found ? 'success' : 'warning',
 			'message' => $found
 				? sprintf(
+					/* translators: %s: モデル名 */
 					__( 'OpenAI に接続できました（モデル: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->model
 				)
 				: sprintf(
+					/* translators: %s: モデル名 */
 					__( "OpenAI に接続できましたが、モデル「%s」が一覧に見つかりません。\nモデル名を確認してください。", GACHIREAI_TEXT_DOMAIN ),
 					$this->model
 				),
@@ -142,7 +145,8 @@ final class Openai_Provider implements Provider {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException( Validator::scrub(
 				sprintf(
-					__( 'OpenAI へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: エラーメッセージ */
+					esc_html__( 'OpenAI へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				),
 				$this->api_key

@@ -36,19 +36,19 @@ class Get_SNS_Reviews_API
                 'label'           => 'X',
                 'keyword_label'   => __('キーワード', 'get-sns-reviews-api'),
                 'keyword_example' => __('商品名', 'get-sns-reviews-api'),
-                'keyword_help'    => __('', 'get-sns-reviews-api'),
+                'keyword_help'    => '',
             ],
             'instagram' => [
                 'label'           => 'Instagram',
                 'keyword_label'   => __('キーワード', 'get-sns-reviews-api'),
                 'keyword_example' => __('商品名', 'get-sns-reviews-api'),
-                'keyword_help'    => __('', 'get-sns-reviews-api'),
+                'keyword_help'    => '',
             ],
             'facebook'  => [
                 'label'           => 'Facebook',
                 'keyword_label'   => __('キーワード', 'get-sns-reviews-api'),
                 'keyword_example' => __('商品名', 'get-sns-reviews-api'),
-                'keyword_help'    => __('', 'get-sns-reviews-api'),
+                'keyword_help'    => '',
             ],
         ];
         return self::$snss;
@@ -102,6 +102,7 @@ class Get_SNS_Reviews_API
             return __('キーワードが不正です（1〜100 文字で指定してください）。', 'get-sns-reviews-api');
         }
         return sprintf(
+            /* translators: %s: how to specify the keyword (with an example) */
             __('キーワードが不正です（1〜100 文字で指定してください）。%s', 'get-sns-reviews-api'),
             $help
         );

@@ -79,7 +79,7 @@ final class Amazon_Category_Gateway {
 	private function post( array $payload ): array {
 		$license_id = License_Store::key();
 		if ( '' === $license_id ) {
-			throw new \RuntimeException( __( 'ライセンスキーが未設定のため、Amazon のカテゴリーを取得できません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ライセンスキーが未設定のため、Amazon のカテゴリーを取得できません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$request = array_merge(
 			array(
@@ -104,7 +104,8 @@ final class Amazon_Category_Gateway {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( 'Amazon カテゴリーの取得に失敗しました（%s）。', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: 通信エラーの理由 */
+					esc_html__( 'Amazon カテゴリーの取得に失敗しました（%s）。', GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				)
 			);
@@ -117,7 +118,8 @@ final class Amazon_Category_Gateway {
 			throw new \RuntimeException(
 				Api_Error::append(
 					sprintf(
-						__( 'Amazon カテゴリーの取得に失敗しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
+						/* translators: %d: HTTP ステータス */
+						esc_html__( 'Amazon カテゴリーの取得に失敗しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 						$code
 					),
 					'' !== $message ? $message : $raw
@@ -125,7 +127,7 @@ final class Amazon_Category_Gateway {
 			);
 		}
 		if ( ! is_array( $data ) ) {
-			throw new \RuntimeException( __( 'Amazon カテゴリーの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Amazon カテゴリーの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $data;
 	}

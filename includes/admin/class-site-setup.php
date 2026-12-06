@@ -285,6 +285,7 @@ final class Site_Setup extends Screen {
 		foreach ( $widget_items as $key => $label ) {
 			$definitions[ $key . '_enabled' ] = array(
 				'label'   => sprintf(
+					/* translators: %s: 開示の項目名 */
 					__( '%sの開示', GACHIREAI_TEXT_DOMAIN ),
 					$label
 				),
@@ -464,6 +465,7 @@ final class Site_Setup extends Screen {
 					array(
 						'type'    => 'success',
 						'message' => sprintf(
+							/* translators: %s: フォント名 */
 							__( "フォント「%s」を追加しました。\n「保存」を押すと確定します。", GACHIREAI_TEXT_DOMAIN ),
 							(string) $result['label']
 						),
@@ -581,6 +583,7 @@ final class Site_Setup extends Screen {
 						'success',
 						esc_html(
 							sprintf(
+								/* translators: %d: 追記した件数 */
 								__( "キーワードを %d 件、入力欄の最終行へ追記しました。\n内容を確認して「保存」を押してください。", GACHIREAI_TEXT_DOMAIN ),
 								$added
 							)
@@ -591,6 +594,7 @@ final class Site_Setup extends Screen {
 						'warning',
 						esc_html(
 							sprintf(
+								/* translators: 1: 追記した件数 2: 目標の件数 */
 								__( "重複を除いたところ %1\$d 件だけ追記できました（%2\$d 件には届きませんでした）。\nもう一度押すと追加で提案します。", GACHIREAI_TEXT_DOMAIN ),
 								$added,
 								self::PROPOSE_KEYWORDS_COUNT
@@ -749,6 +753,7 @@ final class Site_Setup extends Screen {
 				'success',
 				esc_html(
 					sprintf(
+						/* translators: %s: フォント名 */
 						__( "フォント「%s」を追加しました。\n「保存」を押すと確定します。", GACHIREAI_TEXT_DOMAIN ),
 						(string) $result['label']
 					)
@@ -954,15 +959,17 @@ final class Site_Setup extends Screen {
 			return;
 		}
 		$tmp = $this->get_temp_levels();
-		if ( '' !== $tmp['button'] ) {
-			$current['style']          = $tmp['style'];
-			$current['pattern']        = $tmp['pattern'];
-			$current['pattern_params'] = $tmp['params'];
-		} elseif ( Image_Catalog::is_simple_style( (string) ( $current['style'] ?? '' ) ) ) {
-			$current['pattern'] = Image_Catalog::pattern_for_category(
-				(string) ( $current['pattern'] ?? '' ),
-				(string) ( $current['style'] ?? '' )
-			);
+		if ( Image_Catalog::is_simple_style( (string) ( $current['style'] ?? '' ) ) ) {
+			if ( '' !== $tmp['button'] ) {
+				$current['style']          = $tmp['style'];
+				$current['pattern']        = $tmp['pattern'];
+				$current['pattern_params'] = $tmp['params'];
+			} else {
+				$current['pattern'] = Image_Catalog::pattern_for_category(
+					(string) ( $current['pattern'] ?? '' ),
+					(string) ( $current['style'] ?? '' )
+				);
+			}
 		}
 		$settings = new Settings();
 		$current = Connection_Status::preserve_record_keys( self::IMAGE_KEY, $current, $settings );
@@ -1010,6 +1017,9 @@ final class Site_Setup extends Screen {
 		return $tmp;
 	}
 	private function preview_settings_with_temp( string $button, array $preview ): array {
+		if ( ! Image_Catalog::is_simple_style( (string) ( $preview['style'] ?? '' ) ) ) {
+			return $preview;
+		}
 		$tmp = $this->resolve_temp_levels( $button, (string) ( $preview['style'] ?? '' ) );
 		$preview['style']          = $tmp['style'];
 		$preview['pattern']        = $tmp['pattern'];
@@ -1239,6 +1249,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'    => 'error',
 				'message' => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'AI 自動生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( trim( $e->getMessage() ), 0, 300 )
 				),
@@ -1252,6 +1263,7 @@ final class Site_Setup extends Screen {
 		return array(
 			'type'    => 'success',
 			'message' => sprintf(
+				/* translators: %s: 生成された名前（空なら「名前は空欄」） */
 				__( "AI 自動生成して保存しました（%s）。\n下の内容を確認し、必要なら編集して保存し直してください。", GACHIREAI_TEXT_DOMAIN ),
 				'' !== (string) ( $generated['name'] ?? '' ) ? (string) $generated['name'] : __( '名前は空欄', GACHIREAI_TEXT_DOMAIN )
 			),
@@ -1277,6 +1289,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'    => 'error',
 				'message' => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'AI 自動生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( trim( $e->getMessage() ), 0, 300 )
 				),
@@ -1290,6 +1303,7 @@ final class Site_Setup extends Screen {
 		return array(
 			'type'    => 'success',
 			'message' => sprintf(
+				/* translators: %s: 生成された属性（空なら「属性は空欄」） */
 				__( "AI 自動生成して保存しました（読者: %s）。\n下の内容を確認し、必要なら編集して保存し直してください。", GACHIREAI_TEXT_DOMAIN ),
 				'' !== (string) ( $generated['attributes'] ?? '' ) ? (string) $generated['attributes'] : __( '属性は空欄', GACHIREAI_TEXT_DOMAIN )
 			),
@@ -1350,6 +1364,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'    => 'warning',
 				'message' => sprintf(
+					/* translators: %s: 失敗した理由 */
 					__( 'サイト要素の候補は生成しましたが、文体サンプルの生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$sample_result['message']
 				),
@@ -1359,6 +1374,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'    => 'warning',
 				'message' => sprintf(
+					/* translators: %s: 失敗した理由 */
 					__( '文体サンプルは生成しましたが、サイト要素の候補生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$element_result['message']
 				),
@@ -1384,6 +1400,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'       => 'error',
 				'message'    => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'サイト要素の自動生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( trim( $e->getMessage() ), 0, 300 )
 				),
@@ -1405,6 +1422,7 @@ final class Site_Setup extends Screen {
 		return array(
 			'type'       => 'success',
 			'message'    => sprintf(
+				/* translators: %d: 生成した候補の合計数 */
 				__( "サイト要素の候補を生成しました（%d 案）。\n各要素で案を選ぶか直接入力し「サイト要素を保存」で確定してください。", GACHIREAI_TEXT_DOMAIN ),
 				$count
 			),
@@ -1426,6 +1444,7 @@ final class Site_Setup extends Screen {
 			return array(
 				'type'    => 'error',
 				'message' => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '文体サンプルの生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( trim( $e->getMessage() ), 0, 300 )
 				),
@@ -1484,6 +1503,7 @@ final class Site_Setup extends Screen {
 				return array(
 					'type'    => 'error',
 					'message' => sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( 'ユーザー情報の反映に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						mb_substr( $updated->get_error_message(), 0, 300 )
 					),
@@ -1499,6 +1519,7 @@ final class Site_Setup extends Screen {
 		return array(
 			'type'    => 'success',
 			'message' => sprintf(
+				/* translators: %s: 反映した項目（スラッシュ区切り） */
 				__( 'サイト要素を保存し、WordPress の設定に反映しました（%s）。', GACHIREAI_TEXT_DOMAIN ),
 				implode( ' / ', $reflected )
 			),
@@ -1532,6 +1553,7 @@ final class Site_Setup extends Screen {
 			'warning',
 			esc_html(
 				sprintf(
+					/* translators: 1: メインEC の表示名 2: 混在しているカテゴリー（「 / 」区切り） */
 					__( 'メインEC（%1$s）に存在しないカテゴリーが混じっています: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					Product_Selector::ec_label( $this->saved_ec() ),
 					implode( ' / ', array_filter( $labels ) )
@@ -1554,6 +1576,7 @@ final class Site_Setup extends Screen {
 			'scope_mixed_title'        => esc_html__( '別のECのカテゴリーが混じっています', GACHIREAI_TEXT_DOMAIN ),
 			'scope_mixed_desc'         => esc_html(
 				sprintf(
+					/* translators: %s: メインEC の表示名 */
 					__( '現在のメインEC（%s）に存在しないカテゴリーが含まれています。これらを削除して保存しますか？', GACHIREAI_TEXT_DOMAIN ),
 					Product_Selector::ec_label( $this->saved_ec() )
 				)
@@ -2079,15 +2102,13 @@ final class Site_Setup extends Screen {
 		}
 		$free_build   = gachireai_is_free_build();
 		$free_license = ! $free_build && $capabilities->is_free();
-		$restriction  = '';
-		if ( $free_build ) {
-			$restriction = __( '無料版では選択不可', GACHIREAI_TEXT_DOMAIN );
-		} elseif ( $free_license ) {
-			$restriction = __( 'FREEでは選択不可', GACHIREAI_TEXT_DOMAIN );
-		}
+		$restriction  = $free_license ? __( 'FREEでは選択不可', GACHIREAI_TEXT_DOMAIN ) : '';
 		$family_options = array();
 		foreach ( Image_Catalog::families() as $slug => $label ) {
-			$slug         = (string) $slug;
+			$slug = (string) $slug;
+			if ( $free_build && Image_Catalog::FAMILY_SIMPLE !== $slug ) {
+				continue;
+			}
 			$disabled     = ! $capabilities->can_use_image_family( $slug );
 			$option_label = (string) $label;
 			if ( $disabled && '' !== $restriction ) {
@@ -2100,16 +2121,18 @@ final class Site_Setup extends Screen {
 				'disabled' => $disabled,
 			);
 		}
-		$custom_disabled = ! $is_pro;
-		$custom_label    = $custom_disabled
-			? __( '自由設定（PROライセンスのみ）', GACHIREAI_TEXT_DOMAIN )
-			: __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
-		$family_options[] = array(
-			'value'    => esc_attr( Image_Catalog::STYLE_CUSTOM ),
-			'label'    => esc_html( $custom_label ),
-			'selected' => Image_Catalog::STYLE_CUSTOM === $family,
-			'disabled' => $custom_disabled,
-		);
+		if ( ! $free_build ) {
+			$custom_disabled = ! $is_pro;
+			$custom_label    = $custom_disabled
+				? __( '自由設定（PROライセンスのみ）', GACHIREAI_TEXT_DOMAIN )
+				: __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
+			$family_options[] = array(
+				'value'    => esc_attr( Image_Catalog::STYLE_CUSTOM ),
+				'label'    => esc_html( $custom_label ),
+				'selected' => Image_Catalog::STYLE_CUSTOM === $family,
+				'disabled' => $custom_disabled,
+			);
+		}
 		$cat_of       = array();
 		$cat_label_of = array();
 		foreach ( Image_Catalog::simple_categories() as $cat => $cat_def ) {
@@ -2162,7 +2185,7 @@ final class Site_Setup extends Screen {
 	private function site_image_style_description( bool $is_pro ): string {
 		$base = __( 'サイト全体でトーン＆マナーを統一します。左の系統を選ぶと、右の画風の選択肢が切り替わります。', GACHIREAI_TEXT_DOMAIN );
 		if ( gachireai_is_free_build() ) {
-			return __( '無料版では「シンプル」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN ) . ' ' . $base;
+			return $base;
 		}
 		if ( ! $is_pro ) {
 			$base .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
@@ -2388,21 +2411,20 @@ final class Site_Setup extends Screen {
 					'on'     => 'site_type',
 					'values' => array( 'category', 'niche' ),
 				),
-				'label'         => sprintf(
-					__( '%s', GACHIREAI_TEXT_DOMAIN ),
-					$term
-				),
+				'label'         => $term,
 				'type'          => 'category',
 				'rows'          => 5,
 				'max'           => 1000,
 				'placeholder'   => __( '例: (ID:211742)TV・オーディオ・カメラ', GACHIREAI_TEXT_DOMAIN ),
 				'description'   => sprintf(
+					/* translators: 1: EC のカテゴリーの呼び名 2: EC のカテゴリーの呼び名 */
 					__( "カテゴリー限定・ニッチのときに入力します。\n`(カテゴリーID)%1\$s名` の形式で指定します。\n改行またはカンマで区切ってください。\n［%2\$sを選ぶ］で EC の実データ（取得済みの%2\$s）から選べます。\n手入力もできます。\n［クリア］は入力欄を空にするだけで、データベースには「保存」を押すまで反映しません。\nカテゴリー名は一部の商品で検索語としても使われます。", GACHIREAI_TEXT_DOMAIN ),
 					$term,
 					$term
 				),
 				'picker_action' => self::AJAX_ACTION_CATEGORY_OPEN,
 				'picker_label'  => sprintf(
+					/* translators: 1: 基点となる EC の名前 2: EC のカテゴリーの呼び名（楽天＝ジャンル／Yahoo!ショッピング＝カテゴリー） */
 					__( '%1$sの%2$s一覧から選択して追加', GACHIREAI_TEXT_DOMAIN ),
 					Product_Selector::ec_short_label( $ec ),
 					$term
@@ -2655,9 +2677,7 @@ final class Site_Setup extends Screen {
 		$options = Image_Catalog::families();
 		$options[ Image_Catalog::STYLE_CUSTOM ] = __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
 		$description = __( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風を次の行で選べます。', GACHIREAI_TEXT_DOMAIN );
-		if ( gachireai_is_free_build() ) {
-			$description .= ' ' . __( '無料版では「シンプル」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
-		} elseif ( ! $is_pro ) {
+		if ( ! gachireai_is_free_build() && ! $is_pro ) {
 			$description .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
 		}
 		$disabled = array();
@@ -2953,6 +2973,7 @@ final class Site_Setup extends Screen {
 					'success',
 					esc_html(
 						sprintf(
+							/* translators: %s: 追加したカテゴリー（`(ID:…)名前`） */
 							__( "%s を追加しました。\n「保存」を押すと確定します。", GACHIREAI_TEXT_DOMAIN ),
 							$entry
 						)
@@ -2994,11 +3015,13 @@ final class Site_Setup extends Screen {
 		$depth_limited = array() === $children && $limit > 0 && $level >= $limit;
 		if ( $depth_limited ) {
 			$empty_message = sprintf(
+				/* translators: %d: 取得できる最大階層 */
 				__( 'Free AMZN Creators API では第%d階層までしか取得できません。', GACHIREAI_TEXT_DOMAIN ),
 				$limit
 			);
 		} else {
 			$empty_message = sprintf(
+				/* translators: %s: EC のカテゴリーの呼び名 */
 				__( 'この階層に子%sはありません。', GACHIREAI_TEXT_DOMAIN ),
 				$term
 			);
@@ -3008,6 +3031,7 @@ final class Site_Setup extends Screen {
 			'picker_id'     => esc_attr( self::PICKER_ID ),
 			'title'         => esc_html(
 				sprintf(
+					/* translators: %s: EC のカテゴリーの呼び名 */
 					__( '%sを選ぶ', GACHIREAI_TEXT_DOMAIN ),
 					$term
 				)
@@ -3024,6 +3048,7 @@ final class Site_Setup extends Screen {
 			'pick_action'   => esc_attr( self::AJAX_ACTION_CATEGORY_PICK ),
 			'pick_label'    => esc_html(
 				sprintf(
+					/* translators: %s: EC のカテゴリーの呼び名 */
 					__( 'チェックした%sを追加する', GACHIREAI_TEXT_DOMAIN ),
 					$term
 				)
@@ -3032,6 +3057,7 @@ final class Site_Setup extends Screen {
 			'current_id'        => esc_attr( $parent ),
 			'add_current_label' => esc_html(
 				sprintf(
+					/* translators: %s: EC のカテゴリーの呼び名 */
 					__( 'この%sを追加する', GACHIREAI_TEXT_DOMAIN ),
 					$term
 				)

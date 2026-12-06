@@ -74,7 +74,11 @@ class Settings {
 		return $site_found ? $site_value : $default;
 	}
 	public function uses_common( string $group ): bool {
-		if ( ! $this->common_fallback || ! in_array( $group, self::COMMON_GROUPS, true ) ) {
+		if ( ! $this->common_fallback || ! is_multisite() || ! in_array( $group, self::COMMON_GROUPS, true ) ) {
+			return false;
+		}
+		$common = Common\Store::data();
+		if ( ! isset( $common[ $group ] ) || self::all_empty_fields( $common[ $group ] ) ) {
 			return false;
 		}
 		return ! in_array( $group, $this->common_overrides(), true );

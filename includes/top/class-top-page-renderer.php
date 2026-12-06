@@ -73,6 +73,7 @@ final class Top_Page_Renderer {
 			$items[] = array(
 				'text' => esc_html(
 					sprintf(
+						/* translators: %s: カテゴリー名（読点区切りの一覧） */
 						__( '主に扱うカテゴリー: %s', GACHIREAI_TEXT_DOMAIN ),
 						implode( '、', $names )
 					)
@@ -84,6 +85,7 @@ final class Top_Page_Renderer {
 			$items[] = array(
 				'text' => esc_html(
 					sprintf(
+						/* translators: %s: キーワード（読点区切りの一覧） */
 						__( 'キーワード: %s', GACHIREAI_TEXT_DOMAIN ),
 						implode( '、', $words )
 					)

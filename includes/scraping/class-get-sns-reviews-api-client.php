@@ -93,6 +93,7 @@ class Get_SNS_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                     $status
                 ),
@@ -163,6 +164,7 @@ class Get_SNS_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                     $status
                 ),
@@ -195,6 +197,7 @@ class Get_SNS_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                     $status
                 ),
@@ -215,6 +218,7 @@ class Get_SNS_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                     $status
                 ),
@@ -228,6 +232,7 @@ class Get_SNS_Reviews_API_Client {
             return [
                 'ok'      => true,
                 'message' => sprintf(
+                    /* translators: %s: monthly request limit (formatted number) */
                     __('API キーは有効です（無料枠は消費していません。月間上限: %s リクエスト）。', 'get-sns-reviews-api'),
                     number_format_i18n((int) ($info['MaxMonthlyRequest'] ?? 0))
                 ),
@@ -239,6 +244,7 @@ class Get_SNS_Reviews_API_Client {
         if (is_wp_error($response)) {
             self::$last_transport_fallback = self::is_transient_network_error($response);
             return sprintf(
+                /* translators: %s: error message */
                 __('通信に失敗しました: %s', 'get-sns-reviews-api'),
                 $response->get_error_message()
             );
@@ -275,6 +281,7 @@ class Get_SNS_Reviews_API_Client {
         return [
             'ok'      => false,
             'message' => sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('想定外の応答です（HTTP %1$d %2$s）。', 'get-sns-reviews-api'),
                 $status,
                 self::excerpt($body)
@@ -394,6 +401,7 @@ class Get_SNS_Reviews_API_Client {
         if ($status === 403 && ($error_type === 'full-permission-actor-not-approved' || $approval_url !== '')) {
             $approval_message = $approval_url !== ''
                 ? sprintf(
+                    /* translators: %s: Apify approval URL */
                     __('この Apify Actor は初回に「権限の承認」が必要です。次の URL をブラウザで開き【Approve（承認する）】ボタンを押して、この Actor にアカウントへのフルアクセス権限を許可してから再実行してください: %s', 'get-sns-reviews-api'),
                     $approval_url
                 )
@@ -403,6 +411,7 @@ class Get_SNS_Reviews_API_Client {
         $message = match ($status) {
             401, 403 => $snippet !== ''
                 ? sprintf(
+                    /* translators: 1: HTTP status code, 2: API response body */
                     __('Apify の認証・権限エラーです（HTTP %1$d）。API 側の応答: %2$s', 'get-sns-reviews-api'),
                     $status,
                     $snippet
@@ -417,11 +426,13 @@ class Get_SNS_Reviews_API_Client {
     private static function apify_failure_message(string $run_state, string $status_message): string {
         if ($status_message === '') {
             return sprintf(
+                /* translators: %s: Apify run status */
                 __('Apify の実行が失敗しました（%s）。', 'get-sns-reviews-api'),
                 $run_state
             );
         }
         return sprintf(
+            /* translators: 1: Apify run status, 2: reason */
             __('Apify の実行が失敗しました（%1$s: %2$s）。', 'get-sns-reviews-api'),
             $run_state,
             $status_message
@@ -608,6 +619,7 @@ class Get_SNS_Reviews_API_Client {
     private static function ensembledata_error(int $status, string $body): string {
         if ($status === 401 || $status === 403 || $status === 491) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                 $status
             );
@@ -620,6 +632,7 @@ class Get_SNS_Reviews_API_Client {
         }
         if ($status === 400 || $status === 422) {
             return sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('入力が不正です（HTTP %1$d %2$s）。', 'get-sns-reviews-api'),
                 $status,
                 self::excerpt($body)
@@ -663,6 +676,7 @@ class Get_SNS_Reviews_API_Client {
                     'ok'              => false,
                     'html'            => '',
                     'message'         => sprintf(
+                        /* translators: %s: URL */
                         __('HTML を取得できませんでした（HTTP 200・本文が空）。JS レンダリングの指定と URL をご確認ください: %s', 'get-sns-reviews-api'),
                         $url
                     ),
@@ -680,6 +694,7 @@ class Get_SNS_Reviews_API_Client {
     private static function webscrapingapi_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                 $status
             );
@@ -720,6 +735,7 @@ class Get_SNS_Reviews_API_Client {
                     'ok'              => false,
                     'html'            => '',
                     'message'         => sprintf(
+                        /* translators: %s: URL */
                         __('HTML を取得できませんでした（HTTP 200・本文が空）。JS レンダリングの指定と URL をご確認ください: %s', 'get-sns-reviews-api'),
                         $url
                     ),
@@ -737,30 +753,35 @@ class Get_SNS_Reviews_API_Client {
     private static function scrapedo_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                 $status
             );
         }
         if ($status === 402 || $status === 429) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('クレジットまたはレートの上限に達しました（HTTP %d）。毎月の無料枠をご確認ください。', 'get-sns-reviews-api'),
                 $status
             );
         }
         if ($status === 404 || $status === 410) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('対象ページを取得できませんでした（HTTP %d）。', 'get-sns-reviews-api'),
                 $status
             );
         }
         if ($status === 400) {
             return sprintf(
+                /* translators: %s: response body excerpt */
                 __('リクエストが不正です（HTTP 400 %s）。対象 URL をご確認ください。', 'get-sns-reviews-api'),
                 self::excerpt($body)
             );
         }
         if ($status >= 200 && $status < 300) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('対象サイトが取得結果ではない応答を返しました（HTTP %d）。時間をおくか、別のサービスでお試しください。', 'get-sns-reviews-api'),
                 $status
             );
@@ -875,6 +896,7 @@ class Get_SNS_Reviews_API_Client {
         }
         if ($status === 400) {
             return sprintf(
+                /* translators: %s: response body excerpt */
                 __('Bright Data の入力が不正です（HTTP 400 %s）。', 'get-sns-reviews-api'),
                 self::excerpt($body)
             );
@@ -919,6 +941,7 @@ class Get_SNS_Reviews_API_Client {
                     'ok'              => false,
                     'html'            => '',
                     'message'         => sprintf(
+                        /* translators: %s: URL */
                         __('HTML を取得できませんでした（HTTP 200・本文が空）。JS レンダリングの指定と URL をご確認ください: %s', 'get-sns-reviews-api'),
                         $url
                     ),
@@ -936,6 +959,7 @@ class Get_SNS_Reviews_API_Client {
     private static function zenrows_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-sns-reviews-api'),
                 $status
             );
@@ -1002,6 +1026,7 @@ class Get_SNS_Reviews_API_Client {
                     'ok'              => false,
                     'html'            => '',
                     'message'         => sprintf(
+                        /* translators: %s: URL */
                         __('HTML を取得できませんでした（HTTP 200・本文が空）。JS レンダリングの指定と URL をご確認ください: %s', 'get-sns-reviews-api'),
                         $url
                     ),
@@ -1328,6 +1353,7 @@ class Get_SNS_Reviews_API_Client {
                 'message'         => $last_error !== ''
                     ? $last_error
                     : sprintf(
+                        /* translators: %s: SNS ID */
                         __('検索エンジンで投稿ページが見つかりませんでした（%s）。キーワードを変えてお試しください。', 'get-sns-reviews-api'),
                         $sns
                     ),
@@ -1489,6 +1515,7 @@ class Get_SNS_Reviews_API_Client {
                 'ok'              => false,
                 'records'         => [],
                 'message'         => sprintf(
+                    /* translators: 1: fetched post count, 2: keyword */
                     __('Facebook のページ投稿を %1$d 件取得しましたが、キーワード「%2$s」を含む投稿はありませんでした。', 'get-sns-reviews-api'),
                     count($all),
                     $keyword

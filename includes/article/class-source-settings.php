@@ -90,6 +90,7 @@ final class Source_Settings {
 			return __( '「レビュー設定」タブの「レビュー取得元」で「メインEC」にチェックを入れてください。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return sprintf(
+			/* translators: %s: 取得元の表示名（X / Instagram / Facebook / YouTube / Reddit / 5ちゃんねる / Hacker News / Mastodon） */
 			__( '「レビュー設定」タブの「レビュー取得元」で「%s」にチェックを入れてください。', GACHIREAI_TEXT_DOMAIN ),
 			self::source_label( $source )
 		);

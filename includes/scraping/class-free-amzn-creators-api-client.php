@@ -311,6 +311,7 @@ class Free_Amzn_Creators_API_Client {
                 'records' => [],
                 'message' => \Tonkatsutei\Gachi_Review_AI\Api_Error::append(
                     sprintf(
+                        /* translators: %d: HTTP status code */
                         __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                         $status
                     ),
@@ -361,6 +362,7 @@ class Free_Amzn_Creators_API_Client {
     private static function scraperapi_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                 $status
             );
@@ -581,6 +583,7 @@ class Free_Amzn_Creators_API_Client {
     private static function zenrows_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                 $status
             );
@@ -624,6 +627,7 @@ class Free_Amzn_Creators_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                     $status
                 ),
@@ -872,6 +876,7 @@ class Free_Amzn_Creators_API_Client {
     private static function webscrapingapi_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('リクエストが拒否されました（HTTP %1$d %2$s）。API キーが無効か、このプラン・対象では許可されていない可能性があります。', GACHIREAI_TEXT_DOMAIN),
                 $status,
                 self::excerpt($body)
@@ -905,6 +910,7 @@ class Free_Amzn_Creators_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                     $status
                 ),
@@ -959,6 +965,7 @@ class Free_Amzn_Creators_API_Client {
                 'ok'              => false,
                 'html'            => '',
                 'message'         => sprintf(
+                    /* translators: 1: error code, 2: error message */
                     __('HTML の取得に失敗しました（%1$s %2$s）。', GACHIREAI_TEXT_DOMAIN),
                     isset($html_output['error_code']) ? (string) $html_output['error_code'] : '',
                     isset($html_output['message']) ? (string) $html_output['message'] : ''
@@ -973,6 +980,7 @@ class Free_Amzn_Creators_API_Client {
     private static function contextdev_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('リクエストが拒否されました（HTTP %1$d %2$s）。API キーが無効か、このプラン・対象では許可されていない可能性があります。', GACHIREAI_TEXT_DOMAIN),
                 $status,
                 self::excerpt($body)
@@ -1228,11 +1236,13 @@ class Free_Amzn_Creators_API_Client {
     private static function apify_failure_message(string $run_state, string $status_message): string {
         if ($status_message === '') {
             return sprintf(
+                /* translators: %s: Apify run status */
                 __('Apify の実行が失敗しました（%s）。', GACHIREAI_TEXT_DOMAIN),
                 $run_state
             );
         }
         return sprintf(
+            /* translators: 1: Apify run status, 2: reason */
             __('Apify の実行が失敗しました（%1$s: %2$s）。', GACHIREAI_TEXT_DOMAIN),
             $run_state,
             $status_message
@@ -1365,6 +1375,7 @@ class Free_Amzn_Creators_API_Client {
                 'ok'      => true,
                 'message' => $credits !== ''
                     ? sprintf(
+                        /* translators: %s: remaining credits */
                         __('API キーは有効です（残クレジット: %s／無料枠は消費していません）。', GACHIREAI_TEXT_DOMAIN),
                         $credits
                     )
@@ -1375,6 +1386,7 @@ class Free_Amzn_Creators_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                     $status
                 ),
@@ -1416,6 +1428,7 @@ class Free_Amzn_Creators_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', GACHIREAI_TEXT_DOMAIN),
                     $status
                 ),
@@ -1430,6 +1443,7 @@ class Free_Amzn_Creators_API_Client {
         if (is_wp_error($response)) {
             self::$last_transport_fallback = self::is_transient_network_error($response);
             return sprintf(
+                /* translators: %s: error message */
                 __('通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN),
                 $response->get_error_message()
             );
@@ -1466,6 +1480,7 @@ class Free_Amzn_Creators_API_Client {
         return [
             'ok'      => false,
             'message' => sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('想定外の応答です（HTTP %1$d %2$s）。', GACHIREAI_TEXT_DOMAIN),
                 $status,
                 self::excerpt($body)

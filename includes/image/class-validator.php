@@ -9,14 +9,14 @@ final class Validator {
 	private const MAX_BYTES = 10485760;
 	public static function image( string $data ): array {
 		if ( '' === $data ) {
-			throw new \RuntimeException( __( '画像生成AIから画像が返りませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIから画像が返りませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( strlen( $data ) > self::MAX_BYTES ) {
-			throw new \RuntimeException( __( '生成された画像が大きすぎます（10MB 以下にしてください）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '生成された画像が大きすぎます（10MB 以下にしてください）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$info = function_exists( 'getimagesizefromstring' ) ? @getimagesizefromstring( $data ) : false;
 		if ( ! is_array( $info ) ) {
-			throw new \RuntimeException( __( '生成されたデータを画像として認識できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '生成されたデータを画像として認識できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$mime    = (string) ( $info['mime'] ?? '' );
 		$width   = (int) ( $info[0] ?? 0 );
@@ -24,12 +24,13 @@ final class Validator {
 		$allowed = array( 'image/jpeg', 'image/png', 'image/webp' );
 		if ( ! in_array( $mime, $allowed, true ) ) {
 			throw new \RuntimeException( sprintf(
-				__( '未対応の画像形式です（%s）。', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: MIME タイプ */
+				esc_html__( '未対応の画像形式です（%s）。', GACHIREAI_TEXT_DOMAIN ),
 				$mime
 			) );
 		}
 		if ( $width < 256 || $height < 256 ) {
-			throw new \RuntimeException( __( '生成された画像が小さすぎます。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '生成された画像が小さすぎます。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return array(
 			'mime'   => $mime,
@@ -40,14 +41,14 @@ final class Validator {
 	public static function decode_base64( string $value ): string {
 		$value = trim( $value );
 		if ( '' === $value ) {
-			throw new \RuntimeException( __( '画像生成AIの応答に画像データがありませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIの応答に画像データがありませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$decoded = base64_decode( $value, true );
 		if ( false === $decoded ) {
 			$decoded = base64_decode( (string) preg_replace( '/\s+/', '', $value ), true );
 		}
 		if ( false === $decoded || '' === $decoded ) {
-			throw new \RuntimeException( __( '画像生成AIの応答（Base64）をデコードできませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIの応答（Base64）をデコードできませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $decoded;
 	}
@@ -97,6 +98,7 @@ final class Validator {
 		$message = self::api_message( $body );
 		$hint    = self::http_hint( $code, $raw );
 		$text = sprintf(
+			/* translators: 1: プロバイダー名 2: HTTP ステータス 3: API のメッセージ 4: ヒント */
 			'%1$s API エラー（HTTP %2$d）: %3$s%4$s',
 			$label,
 			$code,

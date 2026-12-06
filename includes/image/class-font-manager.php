@@ -148,30 +148,30 @@ final class Font_Manager {
 	public static function upload( array $file ): array {
 		$error = isset( $file['error'] ) ? (int) $file['error'] : UPLOAD_ERR_NO_FILE;
 		if ( UPLOAD_ERR_NO_FILE === $error ) {
-			throw new \RuntimeException( __( 'フォントファイルを選択してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントファイルを選択してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( UPLOAD_ERR_OK !== $error ) {
-			throw new \RuntimeException( __( 'フォントファイルをアップロードできませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントファイルをアップロードできませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$tmp = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
 		if ( '' === $tmp || ! is_uploaded_file( $tmp ) ) {
-			throw new \RuntimeException( __( 'アップロードされたファイルを確認できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'アップロードされたファイルを確認できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$size = isset( $file['size'] ) ? (int) $file['size'] : 0;
 		if ( 0 >= $size || self::MAX_FONT_BYTES < $size ) {
-			throw new \RuntimeException( __( 'フォントファイルのサイズが上限（20MB）を超えています。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントファイルのサイズが上限（20MB）を超えています。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$original = isset( $file['name'] ) ? (string) $file['name'] : '';
 		$name     = function_exists( 'sanitize_file_name' ) ? sanitize_file_name( $original ) : basename( $original );
 		$ext      = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, array( 'ttf', 'otf' ), true ) ) {
-			throw new \RuntimeException( __( 'フォントは .ttf または .otf のみアップロードできます。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントは .ttf または .otf のみアップロードできます。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( ! self::is_font_file( $tmp ) ) {
-			throw new \RuntimeException( __( 'フォントファイルとして読み込めませんでした（ファイルが壊れている可能性があります）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントファイルとして読み込めませんでした（ファイルが壊れている可能性があります）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( ! self::ensure_dir() ) {
-			throw new \RuntimeException( __( 'フォントの保存先を作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントの保存先を作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$base = function_exists( 'sanitize_title' ) ? sanitize_title( (string) pathinfo( $name, PATHINFO_FILENAME ) ) : '';
 		$base = trim( (string) preg_replace( '/[^a-z0-9_-]+/i', '-', $base ), '-' );
@@ -189,8 +189,8 @@ final class Font_Manager {
 		$filename = $base . '-' . $suffix . '.' . $ext;
 		$dir      = self::dir();
 		$dest     = $dir['path'] . '/' . $filename;
-		if ( ! move_uploaded_file( $tmp, $dest ) ) {
-			throw new \RuntimeException( __( 'フォントファイルを保存できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+		if ( ! move_uploaded_file( $tmp, $dest ) ) { // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- アップロードされたフォントファイルの移動に必要
+			throw new \RuntimeException( esc_html__( 'フォントファイルを保存できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$family_name = self::family_name( $dest );
 		$raw_label   = '' !== $family_name
@@ -333,8 +333,8 @@ final class Font_Manager {
 		if ( false === $handle ) {
 			return false;
 		}
-		$magic = (string) fread( $handle, 4 );
-		fclose( $handle );
+		$magic = (string) fread( $handle, 4 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		return self::is_font_binary( $magic );
 	}
 	private static function fallback_font(): ?string {
@@ -388,6 +388,6 @@ final class Font_Manager {
 				@mkdir( $dir['path'], 0755, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir, WordPress.PHP.NoSilencedErrors.Discouraged
 			}
 		}
-		return is_dir( $dir['path'] ) && is_writable( $dir['path'] );
+		return is_dir( $dir['path'] ) && is_writable( $dir['path'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
 	}
 }

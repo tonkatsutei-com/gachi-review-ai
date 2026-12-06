@@ -233,8 +233,11 @@ final class Maintenance extends Screen
 			$updated = $this->update_plugin_if_available($plugin_file);
 			$this->record_setting_save(
 				sprintf(
+					/* translators: %s: プラグイン名 */
 					$updated
+						/* translators: the placeholders in this string are replaced with values. */
 						? __('「%s」のインストール・更新', GACHIREAI_TEXT_DOMAIN)
+						/* translators: the placeholders in this string are replaced with values. */
 						: __('「%s」のインストール', GACHIREAI_TEXT_DOMAIN),
 					$definitions[$slug]['name']
 				)
@@ -340,7 +343,7 @@ final class Maintenance extends Screen
 		update_option('comments_notify', 0);
 		update_option('moderation_notify', 0);
 		update_option('comment_moderation', 1);
-		update_option('comment_whitelist', 0);
+		update_option('comment_previously_approved', 0);
 		update_option('permalink_structure', $this->permalink_structure());
 		flush_rewrite_rules();
 		Sister_Sites::ensure_installed();
@@ -412,7 +415,7 @@ final class Maintenance extends Screen
 				throw new \RuntimeException($installed->get_error_message());
 			}
 			if (true !== $installed) {
-				throw new \RuntimeException(__('プラグインをインストールできませんでした。', GACHIREAI_TEXT_DOMAIN));
+				throw new \RuntimeException(esc_html__('プラグインをインストールできませんでした。', GACHIREAI_TEXT_DOMAIN));
 			}
 			$errors = method_exists($skin, 'get_errors') ? $skin->get_errors() : null;
 			if ($errors instanceof \WP_Error && $errors->has_errors()) {
@@ -420,7 +423,7 @@ final class Maintenance extends Screen
 			}
 			$plugin_file = $upgrader->plugin_info();
 			if (! is_string($plugin_file) || '' === $plugin_file) {
-				throw new \RuntimeException(__('インストールしたプラグインのメインファイルを特定できませんでした。', GACHIREAI_TEXT_DOMAIN));
+				throw new \RuntimeException(esc_html__('インストールしたプラグインのメインファイルを特定できませんでした。', GACHIREAI_TEXT_DOMAIN));
 			}
 		}
 		$is_active = is_plugin_active($plugin_file)
@@ -467,7 +470,7 @@ final class Maintenance extends Screen
 			throw new \RuntimeException($updated->get_error_message());
 		}
 		if (true !== $updated) {
-			throw new \RuntimeException(__('プラグインを更新できませんでした。', GACHIREAI_TEXT_DOMAIN));
+			throw new \RuntimeException(esc_html__('プラグインを更新できませんでした。', GACHIREAI_TEXT_DOMAIN));
 		}
 		$is_active = is_plugin_active($plugin_file)
 			|| (is_multisite() && is_plugin_active_for_network($plugin_file));
@@ -502,7 +505,8 @@ final class Maintenance extends Screen
 			if (true !== $installed) {
 				throw new \RuntimeException(
 					sprintf(
-						__('「%s」をインストールできませんでした。', GACHIREAI_TEXT_DOMAIN),
+						/* translators: %s: テーマ名 */
+						esc_html__('「%s」をインストールできませんでした。', GACHIREAI_TEXT_DOMAIN),
 						$definition['name']
 					)
 				);
@@ -570,7 +574,8 @@ final class Maintenance extends Screen
 			if (true !== $result) {
 				throw new \RuntimeException(
 					sprintf(
-						__('「%s」を更新できませんでした。', GACHIREAI_TEXT_DOMAIN),
+						/* translators: %s: テーマ名 */
+						esc_html__('「%s」を更新できませんでした。', GACHIREAI_TEXT_DOMAIN),
 						$definition['name']
 					)
 				);
@@ -612,6 +617,9 @@ final class Maintenance extends Screen
 				}
 			)
 		);
+		if ( gachireai_is_free_build() ) {
+			$groups = array();
+		}
 		return array(
 			'recommended_plugins_title'         => esc_html__('推奨プラグイン', GACHIREAI_TEXT_DOMAIN),
 			'recommended_plugins_description'   => esc_html__('当プラグインと組み合わせて使うことを推奨するプラグインです。［インストール］を押すと、インストール・有効化・自動更新の有効化・更新チェック（更新があれば更新）をまとめて行います（マルチサイトではサイトネットワークで有効化します）。', GACHIREAI_TEXT_DOMAIN),
@@ -692,6 +700,9 @@ final class Maintenance extends Screen
 		if ($this->common_mode) {
 			return $hidden;
 		}
+		if ( gachireai_is_free_build() ) {
+			return $hidden;
+		}
 		return array(
 			'theme_visible'                => '1',
 			'theme_title'                  => esc_html__('推奨テーマ（Cocoon）', GACHIREAI_TEXT_DOMAIN),
@@ -758,6 +769,7 @@ final class Maintenance extends Screen
 				'items'       => array(
 					array(
 						'item_text' => sprintf(
+							/* translators: 1: シングルサイトの URL プレビュー 2: マルチサイトの URL プレビュー */
 							esc_html__('（シングルサイト）%1$s　（マルチサイト）%2$s', GACHIREAI_TEXT_DOMAIN),
 							esc_url(home_url('/%postname%/')),
 							esc_url(home_url('/blog/%postname%/'))
@@ -1016,6 +1028,7 @@ final class Maintenance extends Screen
 				$this->message(
 					'success',
 					sprintf(
+						/* translators: %s: プラグイン名 */
 						esc_html__('「%s」をインストール・有効化・更新し、自動更新を有効にしました。', GACHIREAI_TEXT_DOMAIN),
 						'' !== $name ? esc_html($name) : esc_html__('プラグイン', GACHIREAI_TEXT_DOMAIN)
 					)
@@ -1027,6 +1040,7 @@ final class Maintenance extends Screen
 				$this->message(
 					'success',
 					sprintf(
+						/* translators: %s: プラグイン名 */
 						esc_html__('「%s」をインストール・有効化し、自動更新を有効にしました。', GACHIREAI_TEXT_DOMAIN),
 						'' !== $name ? esc_html($name) : esc_html__('プラグイン', GACHIREAI_TEXT_DOMAIN)
 					)
@@ -1207,6 +1221,7 @@ final class Maintenance extends Screen
 					'success',
 					esc_html(
 						sprintf(
+							/* translators: 1: リストアしたサイト数 2: スキップしたサイト数 */
 							__('リストアしました（%1$d 件／スキップ %2$d 件）。', GACHIREAI_TEXT_DOMAIN),
 							$applied,
 							$skipped
@@ -1383,6 +1398,7 @@ final class Maintenance extends Screen
 		$wp_ok = $setup->is_wp_config_writable() ? __('書き込み可', GACHIREAI_TEXT_DOMAIN) : __('書き込み不可', GACHIREAI_TEXT_DOMAIN);
 		$ht_ok = $setup->is_htaccess_writable() ? __('書き込み可', GACHIREAI_TEXT_DOMAIN) : __('書き込み不可', GACHIREAI_TEXT_DOMAIN);
 		return sprintf(
+			/* translators: 1: wp-config.php のパス 2: 状態 3: .htaccess のパス 4: 状態 */
 			__('対象ファイル: %1$s（%2$s）／ %3$s（%4$s）', GACHIREAI_TEXT_DOMAIN),
 			'' !== $wp_config ? $wp_config : __('不明', GACHIREAI_TEXT_DOMAIN),
 			$wp_ok,
@@ -1485,6 +1501,7 @@ final class Maintenance extends Screen
 			'mapping_destinations'  => $destinations,
 			'mapping_note'          => esc_html(
 				sprintf(
+					/* translators: 1: バックアップの作成日時 2: アプリ版 3: サイト数 */
 					__('バックアップ: %1$s（app %2$s・%3$d 件）', GACHIREAI_TEXT_DOMAIN),
 					(string) ($payload['exported_at'] ?? ''),
 					(string) ($payload['app_version'] ?? ''),

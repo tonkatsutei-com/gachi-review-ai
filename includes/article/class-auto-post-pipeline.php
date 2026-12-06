@@ -137,6 +137,7 @@ final class Auto_Post_Pipeline {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '自動投稿の準備で想定外のエラーが発生しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),
@@ -202,6 +203,7 @@ final class Auto_Post_Pipeline {
 			Event_Logger::TYPE_SELECT,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: 1: 選定した商品名, 2: 取得する取得元の数 */
 				__( '商品を選定しました: %1$s（レビュー取得元 %2$d 件）', GACHIREAI_TEXT_DOMAIN ),
 				(string) ( $product['product_name'] ?? '' ),
 				count( $pending )
@@ -262,6 +264,7 @@ final class Auto_Post_Pipeline {
 				Event_Logger::TYPE_COLLECT,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: 1: 取得元の表示名, 2: エラーメッセージ */
 					__( 'レビューを取得できませんでした（%1$s）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$label,
 					implode( ' / ', $errors )
@@ -276,6 +279,7 @@ final class Auto_Post_Pipeline {
 			Event_Logger::TYPE_COLLECT,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: 1: 取得元の表示名, 2: 新しいスレッド数, 3: 新しいコメント数 */
 				__( 'レビューを取得しました（%1$s）: スレッド %2$d 件 / コメント %3$d 件', GACHIREAI_TEXT_DOMAIN ),
 				$label,
 				$posts,
@@ -328,6 +332,7 @@ final class Auto_Post_Pipeline {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 記事のタイトル */
 				__( '自動投稿の下書きを用意しました（続いてアイキャッチ画像を生成します）: %s', GACHIREAI_TEXT_DOMAIN ),
 				(string) $state['post_title']
 			),
@@ -382,6 +387,7 @@ final class Auto_Post_Pipeline {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 記事のタイトル */
 				__( 'アイキャッチ画像を生成しました（投稿時刻まで待機します）: %s', GACHIREAI_TEXT_DOMAIN ),
 				(string) ( $state['post_title'] ?? '' )
 			),
@@ -401,6 +407,7 @@ final class Auto_Post_Pipeline {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_WARN,
 			sprintf(
+				/* translators: %s: アイキャッチを生成しなかった理由 */
 				__( 'アイキャッチ画像を生成せずに待機します: %s', GACHIREAI_TEXT_DOMAIN ),
 				$message
 			),
@@ -495,6 +502,7 @@ final class Auto_Post_Pipeline {
 				$type,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: 1: 試行回数, 2: 最大試行回数, 3: エラーメッセージ */
 					__( '自動投稿の準備に失敗しました（%1$d/%2$d）。次の実行で再試行します: %3$s', GACHIREAI_TEXT_DOMAIN ),
 					$attempt,
 					self::MAX_ATTEMPTS,
@@ -514,6 +522,7 @@ final class Auto_Post_Pipeline {
 			$type,
 			Event_Logger::LEVEL_ERROR,
 			sprintf(
+				/* translators: 1: 試行回数, 2: エラーメッセージ */
 				__( '自動投稿の準備を中止しました（%1$d 回試行）。次の投稿時刻に再挑戦します: %2$s', GACHIREAI_TEXT_DOMAIN ),
 				$attempt,
 				$message

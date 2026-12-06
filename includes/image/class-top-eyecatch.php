@@ -32,7 +32,7 @@ final class Top_Eyecatch {
 		}
 		$api_key = $this->settings->image_api_key( $image );
 		if ( '' === $api_key ) {
-			throw new \RuntimeException( __( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$provider = Manager::provider_for( $image, $api_key );
 		$builder  = new Prompt_Builder( $this->settings, $this->profile );
@@ -62,6 +62,7 @@ final class Top_Eyecatch {
 		$base_id   = 0;
 		$title = '' !== $site_name
 			? sprintf(
+				/* translators: %s: サイト名 */
 				__( '%s のトップページ用アイキャッチ', GACHIREAI_TEXT_DOMAIN ),
 				$site_name
 			)
@@ -153,6 +154,7 @@ final class Top_Eyecatch {
 		$processed = Simple_Image::eyecatch( $pattern, $param_seed );
 		$title = '' !== trim( $site_name )
 			? sprintf(
+				/* translators: %s: サイト名 */
 				__( '%s のトップページ用アイキャッチ', GACHIREAI_TEXT_DOMAIN ),
 				$site_name
 			)

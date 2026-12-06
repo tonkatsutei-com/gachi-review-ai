@@ -185,6 +185,7 @@ final class Scraping_Settings extends Screen {
 		}
 		$detail = '' !== $row['message']
 			? sprintf(
+				/* translators: %s: test message */
 				__( 'APIキーを保存しましたが、接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				$row['message']
 			)

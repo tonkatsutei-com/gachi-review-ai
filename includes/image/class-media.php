@@ -10,7 +10,7 @@ final class Media {
 		$data = (string) ( $image['data'] ?? '' );
 		$mime = (string) ( $image['mime'] ?? '' );
 		if ( '' === $data || '' === $mime ) {
-			throw new \RuntimeException( __( '保存する画像がありません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '保存する画像がありません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( ! function_exists( 'wp_upload_bits' ) || ! function_exists( 'wp_generate_attachment_metadata' ) ) {
 			foreach ( array( 'file.php', 'media.php', 'image.php' ) as $include ) {
@@ -24,7 +24,8 @@ final class Media {
 		$upload   = wp_upload_bits( $filename, null, $data );
 		if ( ! is_array( $upload ) || ! empty( $upload['error'] ) ) {
 			throw new \RuntimeException( sprintf(
-				__( '画像をアップロードできませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: エラーメッセージ */
+				esc_html__( '画像をアップロードできませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				is_array( $upload ) ? (string) ( $upload['error'] ?? '' ) : ''
 			) );
 		}
@@ -44,7 +45,8 @@ final class Media {
 		if ( is_wp_error( $attachment_id ) || 0 >= (int) $attachment_id ) {
 			@unlink( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			throw new \RuntimeException( sprintf(
-				__( '画像をメディアへ登録できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: エラーメッセージ */
+				esc_html__( '画像をメディアへ登録できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : ''
 			) );
 		}

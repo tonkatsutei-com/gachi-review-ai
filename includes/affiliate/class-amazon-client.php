@@ -282,6 +282,7 @@ final class Amazon_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: %s: エラー内容 */
 					__( 'Creators API のアクセストークンを取得できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 					$token['message']
 				),
@@ -333,6 +334,7 @@ final class Amazon_Client {
 			return array(
 				'value'   => '',
 				'message' => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'トークン取得に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $secrets )
@@ -390,6 +392,7 @@ final class Amazon_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラー内容 */
 					__( 'Creators API のアクセストークンを取得できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 					$token['message']
 				)
@@ -440,6 +443,7 @@ final class Amazon_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Creators API の商品検索に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $secrets )
@@ -456,6 +460,7 @@ final class Amazon_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Creators API の商品検索に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $secrets )
@@ -558,6 +563,7 @@ final class Amazon_Client {
 			return array(
 				'ok'      => false,
 				'message' => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Creators API の商品検索に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $secrets )
@@ -571,6 +577,7 @@ final class Amazon_Client {
 			return array(
 				'ok'      => false,
 				'message' => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Creators API の商品検索に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $secrets )
@@ -763,6 +770,7 @@ final class Amazon_Client {
 					$delay       = is_numeric( $retry_after ) ? max( 1, (int) $retry_after ) : $attempt;
 					self::log_warning(
 						Api_Error::append(
+							/* translators: %d: HTTP ステータス */
 							sprintf( __( 'Amazon Creators API: 一時的な失敗（HTTP %d）。再試行します。', GACHIREAI_TEXT_DOMAIN ), $code ),
 							$raw
 						)
@@ -773,6 +781,7 @@ final class Amazon_Client {
 				}
 				self::log_warning(
 					Api_Error::append(
+						/* translators: %d: HTTP ステータス */
 						sprintf( __( 'Amazon Creators API: 失敗しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ), $code ),
 						$raw
 					)
@@ -783,6 +792,7 @@ final class Amazon_Client {
 			if ( 200 !== $code || ! is_array( $decoded ) ) {
 				self::log_warning(
 					Api_Error::append(
+						/* translators: %d: HTTP ステータス */
 						sprintf( __( 'Amazon Creators API: 失敗しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ), $code ),
 						$raw
 					)

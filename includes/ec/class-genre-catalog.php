@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator の内部定数から生成し、値はプレースホルダで準備済み。
 namespace Tonkatsutei\Gachi_Review_AI\Ec;
 
 if ( ! defined( 'ABSPATH' ) ) {

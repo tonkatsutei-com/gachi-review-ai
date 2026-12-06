@@ -80,7 +80,7 @@ final class Site_Builder {
 				implode(
 					"\n",
 					array_merge(
-						array( __( '設定に不備があるため中止しました（サイトは作成していません）。', GACHIREAI_TEXT_DOMAIN ) ),
+						array( esc_html__( '設定に不備があるため中止しました（サイトは作成していません）。', GACHIREAI_TEXT_DOMAIN ) ),
 						array_map( static fn( string $error ): string => '・' . $error, $errors )
 					)
 				)
@@ -113,6 +113,7 @@ final class Site_Builder {
 				Event_Logger::TYPE_SYSTEM,
 				Event_Logger::LEVEL_INFO,
 				sprintf(
+					/* translators: %s: サイト名 */
 					__( 'AIサイト生成が完了しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					(string) $site_elements['site_name']
 				),
@@ -139,6 +140,7 @@ final class Site_Builder {
 				Event_Logger::TYPE_SYSTEM,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'AIサイト生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( trim( $e->getMessage() ), 0, 300 )
 				),
@@ -205,11 +207,11 @@ final class Site_Builder {
 		$this->notify( $progress, __( '固定ページを生成中...', GACHIREAI_TEXT_DOMAIN ), 5 );
 		$top_id = Top_Page::generate( $profile );
 		if ( $top_id <= 0 ) {
-			throw new \RuntimeException( __( 'トップページの生成に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'トップページの生成に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$policy_id = Policy_Page::generate();
 		if ( $policy_id <= 0 ) {
-			throw new \RuntimeException( __( 'プライバシーポリシーの生成に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'プライバシーポリシーの生成に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		Event_Logger::record(
 			Event_Logger::TYPE_SYSTEM,
@@ -233,6 +235,7 @@ final class Site_Builder {
 				Event_Logger::TYPE_SYSTEM,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: %s: 失敗した画像の説明 */
 					__( '一部のサイト画像を生成できませんでした（設定どおり続行しました）: %s', GACHIREAI_TEXT_DOMAIN ),
 					implode( ' / ', $image_failures )
 				)
@@ -248,8 +251,11 @@ final class Site_Builder {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 記事のタイトル */
 				! empty( $first_post['published'] )
+					/* translators: the placeholders in this string are replaced with values. */
 					? __( '最初の記事を公開しました: %s', GACHIREAI_TEXT_DOMAIN )
+					/* translators: the placeholders in this string are replaced with values. */
 					: __( '最初の記事を下書きとして保存しました（アイキャッチ画像を生成できませんでした）: %s', GACHIREAI_TEXT_DOMAIN ),
 				(string) $first_post['title']
 			),
@@ -306,6 +312,7 @@ final class Site_Builder {
 			Event_Logger::TYPE_SYSTEM,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: メンティーの名前 */
 				__( '対話のメンティーを生成しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				(string) $dialogue['mentee']['name']
 			),
@@ -316,6 +323,7 @@ final class Site_Builder {
 				Event_Logger::TYPE_SYSTEM,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'メンティー画像の生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( (string) $mentee['image_error'], 0, 300 )
 				)
@@ -324,7 +332,7 @@ final class Site_Builder {
 	}
 	private function notify( ?callable $progress, string $label, int $phase ): void {
 		if ( function_exists( 'connection_aborted' ) && 1 === connection_aborted() ) {
-			throw new \RuntimeException( __( '生成を中断しました。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '生成を中断しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( null !== $progress ) {
 			$progress( $label, $phase, self::STEP_TOTAL );
@@ -359,7 +367,7 @@ final class Site_Builder {
 		$candidates = $generator->generate_site_elements( $context, $persona, $target );
 		$site_name  = $this->first_candidate( (array) ( $candidates['site_name'] ?? array() ) );
 		if ( '' === $site_name ) {
-			throw new \RuntimeException( __( 'サイト名の生成に失敗しました。コンセプトを変えて、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'サイト名の生成に失敗しました。コンセプトを変えて、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$elements = array(
 			'site_name'   => sanitize_text_field( $site_name ),
@@ -428,7 +436,7 @@ final class Site_Builder {
 		$saved    = ( new Article_Generator( $settings ) )->generate( null, null, '', '', true, $user_id, '', true );
 		$post_id  = (int) ( $saved['post_id'] ?? 0 );
 		if ( $post_id <= 0 ) {
-			throw new \RuntimeException( __( '最初の記事の保存に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '最初の記事の保存に失敗しました。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$permalink = get_permalink( $post_id );
 		if ( 'failed' === (string) ( $saved['eyecatch_status'] ?? '' ) && Settings::IMAGE_FAIL_CONTINUE !== (string) $image['fail_behavior'] ) {
@@ -436,6 +444,7 @@ final class Site_Builder {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '最初の記事のアイキャッチ画像を生成できなかったため、公開せずに下書きのまま残しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					mb_substr( (string) ( $saved['eyecatch_message'] ?? '' ), 0, 300 )
 				),
@@ -506,14 +515,15 @@ final class Site_Builder {
 		if ( is_wp_error( $blog_id ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( '子サイトの作成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: エラーメッセージ */
+					esc_html__( '子サイトの作成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$blog_id->get_error_message()
 				)
 			);
 		}
 		$blog_id = (int) $blog_id;
 		if ( $blog_id <= 0 ) {
-			throw new \RuntimeException( __( '子サイトの作成に失敗しました（ブログ ID を取得できませんでした）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '子サイトの作成に失敗しました（ブログ ID を取得できませんでした）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $blog_id;
 	}
@@ -535,7 +545,7 @@ final class Site_Builder {
 				return array( $site_domain, $site_path );
 			}
 		}
-		throw new \RuntimeException( __( '子サイトの URL の空きが見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+		throw new \RuntimeException( esc_html__( '子サイトの URL の空きが見つかりませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 	}
 	private function generate_site_slug( string $site_name, string $theme ): string {
 		try {
@@ -570,7 +580,8 @@ final class Site_Builder {
 		if ( ! in_array( $ec, $available, true ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( 'メインEC「%s」は接続テストに合格していないため使えません。', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: EC 名 */
+					esc_html__( 'メインEC「%s」は接続テストに合格していないため使えません。', GACHIREAI_TEXT_DOMAIN ),
 					(string) ( self::ec_labels()[ $ec ] ?? $ec )
 				)
 			);
@@ -579,7 +590,7 @@ final class Site_Builder {
 	}
 	private function resolve_type( string $choice, string $ec ): string {
 		if ( ! in_array( $choice, self::type_choices_for_ec( $ec ), true ) ) {
-			throw new \RuntimeException( __( 'サイトのタイプの指定が不正です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'サイトのタイプの指定が不正です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $choice;
 	}
@@ -604,7 +615,7 @@ final class Site_Builder {
 	}
 	private function resolve_article( string $choice ): string {
 		if ( ! in_array( $choice, array( 'summary', 'quote', 'experience', 'dialogue' ), true ) ) {
-			throw new \RuntimeException( __( '記事タイプの指定が不正です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '記事タイプの指定が不正です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $choice;
 	}

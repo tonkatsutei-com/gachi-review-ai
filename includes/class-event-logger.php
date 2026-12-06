@@ -138,7 +138,7 @@ final class Event_Logger {
 		if ( ! is_object( $wpdb ) ) {
 			return;
 		}
-		$threshold = date( 'Y-m-d H:i:s', strtotime( self::now() ) - self::RETENTION_DAYS * DAY_IN_SECONDS );
+		$threshold = gmdate( 'Y-m-d H:i:s', strtotime( self::now() ) - self::RETENTION_DAYS * DAY_IN_SECONDS );
 		$table     = self::table();
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- テーブル名は固定文字列。
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $threshold ) );

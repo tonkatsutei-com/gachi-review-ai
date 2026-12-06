@@ -83,6 +83,7 @@ final class Batch_Generator {
 							Event_Logger::TYPE_COLLECT,
 							Event_Logger::LEVEL_ERROR,
 							sprintf(
+								/* translators: 1: 取得元の表示名 2: エラーメッセージ */
 								__( '%1$s からのレビュー取得に失敗しました: %2$s', GACHIREAI_TEXT_DOMAIN ),
 								$this->source_label_text( $source, $ec ),
 								$e->getMessage()
@@ -128,6 +129,7 @@ final class Batch_Generator {
 						Event_Logger::TYPE_GENERATE,
 						Event_Logger::LEVEL_WARN,
 						sprintf(
+							/* translators: %s: エラーメッセージ */
 							__( '記事生成に失敗しました（再試行します）: %s', GACHIREAI_TEXT_DOMAIN ),
 							$error
 						),
@@ -160,6 +162,7 @@ final class Batch_Generator {
 			$messages[] = $this->message(
 				'error',
 				sprintf(
+					/* translators: %d: 試した商品の上限 */
 					__( '商品を %d 件まで試しましたが、記事を生成できませんでした。設定（レビュー取得元・再投稿間隔）を見直してください。', GACHIREAI_TEXT_DOMAIN ),
 					self::MAX_ATTEMPTS
 				)
@@ -203,6 +206,7 @@ final class Batch_Generator {
 						Event_Logger::TYPE_GENERATE,
 						Event_Logger::LEVEL_WARN,
 						sprintf(
+							/* translators: %s: エラーメッセージ */
 							__( 'アイキャッチ画像の生成に失敗しました（再試行します）: %s', GACHIREAI_TEXT_DOMAIN ),
 							$eyecatch_msg
 						),
@@ -217,6 +221,7 @@ final class Batch_Generator {
 						$messages[] = $this->message(
 							'warning',
 							sprintf(
+								/* translators: %s: エラーメッセージ */
 								__( 'アイキャッチ画像を生成できませんでした（設定どおり続行します）。手動で生成し直してください: %s', GACHIREAI_TEXT_DOMAIN ),
 								$eyecatch_msg
 							)
@@ -225,6 +230,7 @@ final class Batch_Generator {
 						$messages[] = $this->message(
 							'warning',
 							sprintf(
+								/* translators: %s: エラーメッセージ */
 								__( 'アイキャッチ画像を生成できなかったため、公開せずに停止しました: %s', GACHIREAI_TEXT_DOMAIN ),
 								$eyecatch_msg
 							)
@@ -237,6 +243,7 @@ final class Batch_Generator {
 					Event_Logger::TYPE_GENERATE,
 					'generated' === $eyecatch_final ? Event_Logger::LEVEL_INFO : Event_Logger::LEVEL_WARN,
 					sprintf(
+						/* translators: %s: アイキャッチ生成の結果 */
 						__( 'アイキャッチ画像: %s', GACHIREAI_TEXT_DOMAIN ),
 						(string) ( $eyecatch['message'] ?? '' )
 					),
@@ -267,6 +274,7 @@ final class Batch_Generator {
 						Event_Logger::TYPE_GENERATE,
 						Event_Logger::LEVEL_WARN,
 						sprintf(
+							/* translators: %s: エラーメッセージ */
 							__( '記事の公開に失敗しました（再試行します）: %s', GACHIREAI_TEXT_DOMAIN ),
 							$publish_error
 						),
@@ -283,6 +291,7 @@ final class Batch_Generator {
 				$messages[] = $this->message(
 					'warning',
 					sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( '記事を公開できなかったため、下書きのまま停止しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						$publish_error
 					)
@@ -306,6 +315,7 @@ final class Batch_Generator {
 					Event_Logger::TYPE_SELECT,
 					Event_Logger::LEVEL_ERROR,
 					sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( '商品の選定に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						$e->getMessage()
 					),
@@ -328,6 +338,7 @@ final class Batch_Generator {
 					Event_Logger::TYPE_SELECT,
 					Event_Logger::LEVEL_INFO,
 					sprintf(
+						/* translators: %s: 選定した商品名 */
 						__( '商品を選定しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						(string) ( $product['product_name'] ?? '' )
 					),
@@ -380,6 +391,7 @@ final class Batch_Generator {
 		return $this->message(
 			'warning',
 			sprintf(
+				/* translators: 1: 商品名 2: 理由 */
 				__( '「%1$s」はスキップして、次の商品で再試行します。理由: %2$s', GACHIREAI_TEXT_DOMAIN ),
 				esc_html( $name ),
 				esc_html( $reason )
@@ -454,6 +466,7 @@ final class Batch_Generator {
 				Event_Logger::TYPE_COLLECT,
 				Event_Logger::LEVEL_WARN,
 				sprintf(
+					/* translators: 1: 取得元の表示名 2: 投稿数 3: コメント数 */
 					__( '%1$s の取得で一部エラーがありました（投稿 %2$d / コメント %3$d）。', GACHIREAI_TEXT_DOMAIN ),
 					$label,
 					$posts,
@@ -469,6 +482,7 @@ final class Batch_Generator {
 			Event_Logger::TYPE_COLLECT,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: 1: 取得元の表示名 2: 投稿数 3: コメント数 */
 				__( '%1$s からレビューを取得しました（投稿 %2$d / コメント %3$d）。', GACHIREAI_TEXT_DOMAIN ),
 				$label,
 				$posts,
@@ -532,6 +546,7 @@ final class Batch_Generator {
 		switch ( $source ) {
 			case Ec_Review_Collector::SOURCE:
 				return sprintf(
+					/* translators: %s: 基点EC の表示名（楽天市場 / Yahoo!ショッピング / Amazon） */
 					__( '%s のレビューを取得中...', GACHIREAI_TEXT_DOMAIN ),
 					Product_Selector::ec_label( Product_Selector::normalize_ec( $ec ) )
 				);
@@ -539,6 +554,7 @@ final class Batch_Generator {
 			case 'instagram':
 			case 'facebook':
 				return sprintf(
+					/* translators: %s: SNS の表示名（X / Instagram / Facebook） */
 					__( '%s を取得中...', GACHIREAI_TEXT_DOMAIN ),
 					Source_Settings::source_label( $source )
 				);

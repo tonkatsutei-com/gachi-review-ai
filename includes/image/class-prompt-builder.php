@@ -274,7 +274,7 @@ final class Prompt_Builder {
 			$text = trim( (string) ( $image['style_text'] ?? '' ) );
 			if ( '' === $en && '' === $text ) {
 				throw new \RuntimeException(
-					__( '画風が「自由設定」になっていますが、自由記述が空です。「サイト設定 > サイト画像 > サイト全体の画風」で画風を入力するか、系統を選んで保存してから生成してください。', GACHIREAI_TEXT_DOMAIN )
+					esc_html__( '画風が「自由設定」になっていますが、自由記述が空です。「サイト設定 > サイト画像 > サイト全体の画風」で画風を入力するか、系統を選んで保存してから生成してください。', GACHIREAI_TEXT_DOMAIN )
 				);
 			}
 			return '' !== $en ? $en : $text;

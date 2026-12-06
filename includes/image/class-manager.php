@@ -45,7 +45,7 @@ final class Manager {
 			case Image_Catalog::OPENAI:
 				return new Openai_Provider( $api_key, $model );
 		}
-		throw new \RuntimeException( __( '未対応の画像生成AIが選択されています。', GACHIREAI_TEXT_DOMAIN ) );
+		throw new \RuntimeException( esc_html__( '未対応の画像生成AIが選択されています。', GACHIREAI_TEXT_DOMAIN ) );
 	}
 	public static function provider_for( array $image, string $api_key ): Provider {
 		if ( self::gateway_enabled() ) {
@@ -67,10 +67,10 @@ final class Manager {
 	}
 	private static function assert_ready( string $api_key, string $model ): void {
 		if ( '' === trim( $api_key ) ) {
-			throw new \RuntimeException( __( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( '' === $model ) {
-			throw new \RuntimeException( __( '画像生成AIのモデル名を解決できませんでした。モデル名を確認してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIのモデル名を解決できませんでした。モデル名を確認してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 	}
 	public static function generate( Provider $provider, string $prompt, array $opts = array() ): array {

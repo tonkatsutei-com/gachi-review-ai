@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ガチレビュー.AI
  * Description:       商品リサーチから口コミ収集、レビュー記事の生成を、AIを使って自動化します。
- * Version:           1.5.10
+ * Version:           1.5.13
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Tonkatsutei

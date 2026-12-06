@@ -51,7 +51,8 @@ final class Google_Provider implements Provider {
 		if ( is_wp_error( $response ) ) {
 			throw new Provider_Exception(
 				sprintf(
-					__( "Google AI Studio に接続できませんでした（タイムアウトの可能性があります）。\n時間をおいて再試行するか、モデルを変えてください。\n%s", GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: 通信のエラー内容 */
+					esc_html__( "Google AI Studio に接続できませんでした（タイムアウトの可能性があります）。\n時間をおいて再試行するか、モデルを変えてください。\n%s", GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				),
 				0

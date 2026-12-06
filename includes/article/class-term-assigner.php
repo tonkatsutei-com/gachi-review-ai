@@ -75,6 +75,7 @@ final class Term_Assigner {
 		$assigned = wp_set_post_terms( $post_id, $term_ids, $taxonomy, false );
 		if ( is_wp_error( $assigned ) ) {
 			$warnings[] = sprintf(
+				/* translators: 1: 「カテゴリー」または「タグ」 2: 失敗理由 */
 				__( '%1$sを記事へ設定できませんでした（%2$s）。', GACHIREAI_TEXT_DOMAIN ),
 				self::label( $taxonomy ),
 				(string) $assigned->get_error_message()
@@ -221,6 +222,7 @@ final class Term_Assigner {
 		}
 		$label = self::label( $taxonomy );
 		return sprintf(
+			/* translators: 1: 「カテゴリー」または「タグ」 2: 名前 3: 失敗理由 */
 			__( '%1$s「%2$s」を設定できませんでした（%3$s）。', GACHIREAI_TEXT_DOMAIN ),
 			$label,
 			(string) $resolved['name'],

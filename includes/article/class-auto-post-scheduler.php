@@ -61,6 +61,7 @@ final class Auto_Post_Scheduler {
 		$location = self::find_constant_definition( 'DISABLE_WP_CRON' );
 		$where    = null !== $location ? $location : __( '定義位置を特定できませんでした', GACHIREAI_TEXT_DOMAIN );
 		return sprintf(
+			/* translators: %s: DISABLE_WP_CRON を定義しているファイルと行 */
 			__( '「実行方式」が「サーバーcron」ですが、DISABLE_WP_CRON が false で定義されています（%s）。サーバーcron ではサイト訪問による WP-Cron を止める必要があります。その定義を削除する（削除すればプラグインが true を設定します）か、true に変更してください。', GACHIREAI_TEXT_DOMAIN ),
 			$where
 		);
@@ -197,6 +198,7 @@ final class Auto_Post_Scheduler {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '記事の自動公開に失敗しました（下書きのまま残します）: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),
@@ -212,6 +214,7 @@ final class Auto_Post_Scheduler {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 記事のタイトル */
 				__( '記事を自動公開しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				$pipeline->post_title()
 			),
@@ -277,11 +280,11 @@ final class Auto_Post_Scheduler {
 	}
 	public static function publish( int $post_id ): void {
 		if ( ! ( new Setup_Progress() )->can_auto_post() ) {
-			throw new \RuntimeException( __( '自動公開が許可されていません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '自動公開が許可されていません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$post = get_post( $post_id );
 		if ( ! $post instanceof \WP_Post ) {
-			throw new \RuntimeException( __( '公開する記事が見つかりません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '公開する記事が見つかりません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( 'publish' === $post->post_status ) {
 			return;
@@ -318,6 +321,7 @@ final class Auto_Post_Scheduler {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 投稿時刻 */
 				__( '自動投稿を開始しました（%s）。', GACHIREAI_TEXT_DOMAIN ),
 				$time
 			),
@@ -335,6 +339,7 @@ final class Auto_Post_Scheduler {
 						Event_Logger::TYPE_GENERATE,
 						Event_Logger::LEVEL_WARN,
 						sprintf(
+							/* translators: 1: 試行回数, 2: 最大試行回数, 3: エラーメッセージ */
 							__( '自動投稿の生成に失敗しました（%1$d/%2$d）。再試行します: %3$s', GACHIREAI_TEXT_DOMAIN ),
 							$attempt,
 							self::MAX_ATTEMPTS,
@@ -353,6 +358,7 @@ final class Auto_Post_Scheduler {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: 1: 最大試行回数, 2: エラーメッセージ */
 					__( '自動投稿に失敗しました（%1$d 回試行）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					self::MAX_ATTEMPTS,
 					$error
@@ -371,6 +377,7 @@ final class Auto_Post_Scheduler {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '記事の自動公開に失敗しました（下書きのまま残します）: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),
@@ -387,6 +394,7 @@ final class Auto_Post_Scheduler {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 記事のタイトル */
 				__( '記事を自動公開しました: %s', GACHIREAI_TEXT_DOMAIN ),
 				(string) ( $saved['post_title'] ?? '' )
 			),

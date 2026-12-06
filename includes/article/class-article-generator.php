@@ -74,6 +74,7 @@ final class Article_Generator {
 						Event_Logger::TYPE_SELECT,
 						Event_Logger::LEVEL_ERROR,
 						sprintf(
+							/* translators: %s: エラーメッセージ */
 							__( '商品の選定に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 							$e->getMessage()
 						),
@@ -109,6 +110,7 @@ final class Article_Generator {
 					Event_Logger::TYPE_SELECT,
 					Event_Logger::LEVEL_INFO,
 					sprintf(
+						/* translators: %s: 選定した商品名 */
 						__( '商品を選定しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						$selected_name
 					),
@@ -128,6 +130,7 @@ final class Article_Generator {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_INFO,
 				sprintf(
+					/* translators: %s: 商品名 */
 					__( '記事生成を開始しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					(string) $product['product_name']
 				),
@@ -176,6 +179,7 @@ final class Article_Generator {
 						Event_Logger::TYPE_GENERATE,
 						Event_Logger::LEVEL_INFO,
 						sprintf(
+							/* translators: 1: AI が生成したレビュー数, 2: 記事タイプ */
 							__( 'AI によるレビューを %1$d 件生成しました（%2$s）。', GACHIREAI_TEXT_DOMAIN ),
 							count( $ai_reviews ),
 							self::article_type_label( $this->article_type() )
@@ -193,7 +197,8 @@ final class Article_Generator {
 			if ( Ai_Review::is_off() && count( $reviews ) < Ai_Review::count() ) {
 				throw new No_Usable_Reviews_Exception(
 					sprintf(
-						__( '使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。レビュー取得設定の検索先や商品名の表記を見直すか、「AI生成」で不足分を補充する設定に変更してください。', GACHIREAI_TEXT_DOMAIN ),
+						/* translators: 1: 使用できるレビューの件数, 2: 最低掲載数 */
+						esc_html__( '使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。レビュー取得設定の検索先や商品名の表記を見直すか、「AI生成」で不足分を補充する設定に変更してください。', GACHIREAI_TEXT_DOMAIN ),
 						count( $reviews ),
 						Ai_Review::count()
 					)
@@ -207,6 +212,7 @@ final class Article_Generator {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_INFO,
 				sprintf(
+					/* translators: %s: 記事のタイトル */
 					__( '記事の下書きを生成しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					(string) ( $article['title'] ?? '' )
 				),
@@ -224,6 +230,7 @@ final class Article_Generator {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_INFO,
 				sprintf(
+					/* translators: %s: 記事のタイトル */
 					__( '記事を保存しました（下書き）: %s', GACHIREAI_TEXT_DOMAIN ),
 					(string) ( $saved['post_title'] ?? '' )
 				),
@@ -249,6 +256,7 @@ final class Article_Generator {
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '記事生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),
@@ -293,6 +301,7 @@ final class Article_Generator {
 			Event_Logger::TYPE_COLLECT,
 			array() === $errors ? Event_Logger::LEVEL_INFO : Event_Logger::LEVEL_WARN,
 			sprintf(
+				/* translators: 1: 投稿数 2: コメント数 */
 				__( 'レビューを取得しました（投稿 %1$d / コメント %2$d）。', GACHIREAI_TEXT_DOMAIN ),
 				$posts,
 				$comments
@@ -326,6 +335,7 @@ final class Article_Generator {
 			Event_Logger::TYPE_GENERATE,
 			( array() !== $boxes && 0 === $linked ) ? Event_Logger::LEVEL_WARN : Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: 1: 商品リンク（基点EC）の件数 2: 検索ボタンのみ（他の EC）の件数 */
 				__( 'アフィリエイト: 商品リンク %1$d 件（メインEC）／検索ボタンのみ %2$d 件。', GACHIREAI_TEXT_DOMAIN ),
 				$linked,
 				$search
@@ -339,6 +349,7 @@ final class Article_Generator {
 			Event_Logger::TYPE_GENERATE,
 			array() === $warnings ? Event_Logger::LEVEL_INFO : Event_Logger::LEVEL_WARN,
 			sprintf(
+				/* translators: 1: カテゴリー名 2: タグの数 */
 				__( 'カテゴリー「%1$s」・タグ %2$d 件を割り当てました。', GACHIREAI_TEXT_DOMAIN ),
 				(string) ( $saved['category_name'] ?? '' ),
 				count( $tags )
@@ -394,7 +405,7 @@ final class Article_Generator {
 		);
 		if ( array() !== $found && $this->ledger->is_excluded( $found['row'] ) ) {
 			throw new Product_Excluded_Exception(
-				__( '選定した商品は「投稿対象外」に設定されているため、記事を作成できません。', GACHIREAI_TEXT_DOMAIN )
+				esc_html__( '選定した商品は「投稿対象外」に設定されているため、記事を作成できません。', GACHIREAI_TEXT_DOMAIN )
 			);
 		}
 	}
@@ -408,6 +419,7 @@ final class Article_Generator {
 			Event_Logger::TYPE_GENERATE,
 			Event_Logger::LEVEL_WARN,
 			sprintf(
+				/* translators: 1: 商品名 2: スキップの理由 */
 				__( '生成をスキップしました: %1$s（%2$s）', GACHIREAI_TEXT_DOMAIN ),
 				$name,
 				$reason
@@ -438,7 +450,8 @@ final class Article_Generator {
 			return __( '選定した商品は「再投稿しない（永久）」に設定されているため、記事を作成できません。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return sprintf(
-			__( '選定した商品の記事を直近 %d 日に作成しています。同じ商品の記事は %d 日経過すると再び作成できます。', GACHIREAI_TEXT_DOMAIN ),
+			/* translators: %d: 同じ商品の再投稿を許可するまでの日数 */
+			__( '選定した商品の記事を直近 %1$d 日に作成しています。同じ商品の記事は %2$d 日経過すると再び作成できます。', GACHIREAI_TEXT_DOMAIN ),
 			Reuse_Interval::days(),
 			Reuse_Interval::days()
 		);
@@ -463,11 +476,13 @@ final class Article_Generator {
 		}
 		if ( 0 < $excluded ) {
 			$message = sprintf(
+				/* translators: %d: Jev の判定で除外された投稿の件数 */
 				__( '対象商品の投稿 %d 件は、Jev の判定で除外されました（商品のレビューでない・別の商品・配送のみ・広告 等）。記事に使えるレビューがありません。', GACHIREAI_TEXT_DOMAIN ),
 				$excluded
 			);
 			if ( 0 < $used ) {
 				$message .= ' ' . sprintf(
+					/* translators: %d: 直近の記事で使用済みの投稿の件数 */
 					__( '直近の記事で使用済みの %d 件は含みません。', GACHIREAI_TEXT_DOMAIN ),
 					$used
 				);
@@ -480,6 +495,7 @@ final class Article_Generator {
 			);
 		}
 		$message = sprintf(
+			/* translators: %d: 同じ商品の再投稿を許可するまでの日数 */
 			__( 'この商品のレビューは直近の記事で使用済みです。同じ商品の記事は %d 日経過すると再び作成できます。', GACHIREAI_TEXT_DOMAIN ),
 			Reuse_Interval::days()
 		);
@@ -692,6 +708,7 @@ final class Article_Generator {
 			$rating = $thread['rating'] ?? null;
 			if ( is_numeric( $rating ) && 0 < (float) $rating ) {
 				$notes[] = sprintf(
+					/* translators: %s: 基点EC のレビューの星（0.01〜5.00） */
 					__( '星 %s', GACHIREAI_TEXT_DOMAIN ),
 					number_format( (float) $rating, 2 )
 				);
@@ -734,7 +751,7 @@ final class Article_Generator {
 	private function generate_draft( Site_Profile $profile, array $product, array $reviews ): array {
 		$llm = $this->settings->active_llm();
 		if ( '' === (string) ( $llm['api_key'] ?? '' ) ) {
-			throw new \RuntimeException( __( 'API キーが未設定のため記事を生成できません。「AI設定」タブで LLM の API キーを保存してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'API キーが未設定のため記事を生成できません。「AI設定」タブで LLM の API キーを保存してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$material = $this->reviews_material( $reviews );
 		$type = $this->article_type();
@@ -757,7 +774,7 @@ final class Article_Generator {
 			'slug'     => self::clean_text( $data['slug'] ?? '' ),
 		);
 		if ( '' === $article['title'] || array() === $article['body'] ) {
-			throw new \RuntimeException( __( 'AI の応答から記事を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答から記事を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $article;
 	}
@@ -805,7 +822,8 @@ final class Article_Generator {
 		if ( is_wp_error( $post_id ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( '記事の保存に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: 保存時のエラー内容 */
+					esc_html__( '記事の保存に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$post_id->get_error_message()
 				)
 			);
@@ -877,6 +895,7 @@ final class Article_Generator {
 					Event_Logger::TYPE_GENERATE,
 					Event_Logger::LEVEL_WARN,
 					sprintf(
+						/* translators: %s: アイキャッチ生成の失敗理由 */
 						__( 'アイキャッチ画像: %s', GACHIREAI_TEXT_DOMAIN ),
 						(string) $eyecatch['message']
 					),
@@ -1081,6 +1100,7 @@ final class Article_Generator {
 	}
 	private function box_error( \Throwable $e ): string {
 		return sprintf(
+			/* translators: %s: エラーメッセージ */
 			__( '商品ボックスを描画できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 			$e->getMessage()
 		);

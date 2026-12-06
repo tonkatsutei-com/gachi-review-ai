@@ -77,7 +77,7 @@ final class Site_Generator {
 	}
 	public static function random_name_style(): string {
 		$styles = array_values( self::NAME_STYLES );
-		return $styles[ mt_rand( 0, count( $styles ) - 1 ) ];
+		return $styles[ wp_rand( 0, count( $styles ) - 1 ) ];
 	}
 	public static function unavailable_message(): string {
 		return __( "API キーが未設定のため AI 自動生成は使えません。\n「AI設定」タブでプロバイダーと API キーを保存すると有効になります。\n手動入力での保存は可能です。", GACHIREAI_TEXT_DOMAIN );
@@ -106,7 +106,7 @@ final class Site_Generator {
 			$persona[ $key ] = is_scalar( $value ) ? (string) $value : '';
 		}
 		if ( '' === implode( '', $persona ) ) {
-			throw new \RuntimeException( __( 'AI の応答からペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $persona;
 	}
@@ -226,7 +226,7 @@ final class Site_Generator {
 			$target[ $key ] = is_scalar( $value ) ? (string) $value : '';
 		}
 		if ( '' === implode( '', $target ) ) {
-			throw new \RuntimeException( __( 'AI の応答からターゲットペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からターゲットペルソナの項目を取り出せませんでした。メモを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $target;
 	}
@@ -338,7 +338,7 @@ final class Site_Generator {
 			$total           += count( $elements[ $key ] );
 		}
 		if ( 0 === $total ) {
-			throw new \RuntimeException( __( 'AI の応答からサイト要素の候補を取り出せませんでした。サイトのタイプやペルソナを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からサイト要素の候補を取り出せませんでした。サイトのタイプやペルソナを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $elements;
 	}
@@ -362,7 +362,7 @@ final class Site_Generator {
 		}
 		$sample = is_scalar( $sample ) ? trim( (string) $sample ) : '';
 		if ( '' === $sample ) {
-			throw new \RuntimeException( __( 'AI の応答から文体サンプルを取り出せませんでした。ペルソナを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答から文体サンプルを取り出せませんでした。ペルソナを具体的にして再実行してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $sample;
 	}
@@ -382,7 +382,7 @@ final class Site_Generator {
 		);
 		$themes = self::normalize_candidates( $data['themes'] ?? array(), max( 1, min( 10, $count ) ) );
 		if ( array() === $themes ) {
-			throw new \RuntimeException( __( 'AI の応答からコンセプト案を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'AI の応答からコンセプト案を取り出せませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $themes;
 	}

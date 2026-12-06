@@ -267,6 +267,7 @@ class Get_Ec_Reviews_API_Client {
     private static function scraperapi_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                 $status
             );
@@ -422,6 +423,7 @@ class Get_Ec_Reviews_API_Client {
     private static function zenrows_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: %d: HTTP status code */
                 __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                 $status
             );
@@ -468,6 +470,7 @@ class Get_Ec_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                     $status
                 ),
@@ -648,6 +651,7 @@ class Get_Ec_Reviews_API_Client {
     private static function webscrapingapi_html_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('リクエストが拒否されました（HTTP %1$d %2$s）。API キーが無効か、このプラン・対象では許可されていない可能性があります。', 'get-ec-reviews-api'),
                 $status,
                 self::excerpt($body)
@@ -681,6 +685,7 @@ class Get_Ec_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                     $status
                 ),
@@ -735,6 +740,7 @@ class Get_Ec_Reviews_API_Client {
                 'ok'              => false,
                 'html'            => '',
                 'message'         => sprintf(
+                    /* translators: 1: error code, 2: error message */
                     __('HTML の取得に失敗しました（%1$s %2$s）。', 'get-ec-reviews-api'),
                     isset($html_output['error_code']) ? (string) $html_output['error_code'] : '',
                     isset($html_output['message']) ? (string) $html_output['message'] : ''
@@ -749,6 +755,7 @@ class Get_Ec_Reviews_API_Client {
     private static function contextdev_error(int $status, string $body): string {
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('リクエストが拒否されました（HTTP %1$d %2$s）。API キーが無効か、このプラン・対象では許可されていない可能性があります。', 'get-ec-reviews-api'),
                 $status,
                 self::excerpt($body)
@@ -937,6 +944,7 @@ class Get_Ec_Reviews_API_Client {
         if ($status === 403 && ($error_type === 'full-permission-actor-not-approved' || $approval_url !== '')) {
             $approval_message = $approval_url !== ''
                 ? sprintf(
+                    /* translators: %s: Apify approval URL */
                     __('この Apify Actor は初回に「権限の承認」が必要です。次の URL をブラウザで開き【Approve（承認する）】ボタンを押して、この Actor にアカウントへのフルアクセス権限を許可してから再実行してください: %s', 'get-ec-reviews-api'),
                     $approval_url
                 )
@@ -946,6 +954,7 @@ class Get_Ec_Reviews_API_Client {
         $message = match ($status) {
             401, 403 => $snippet !== ''
                 ? sprintf(
+                    /* translators: 1: HTTP status code, 2: API response body */
                     __('Apify の認証・権限エラーです（HTTP %1$d）。API 側の応答: %2$s', 'get-ec-reviews-api'),
                     $status,
                     $snippet
@@ -960,11 +969,13 @@ class Get_Ec_Reviews_API_Client {
     private static function apify_failure_message(string $run_state, string $status_message): string {
         if ($status_message === '') {
             return sprintf(
+                /* translators: %s: Apify run status */
                 __('Apify の実行が失敗しました（%s）。', 'get-ec-reviews-api'),
                 $run_state
             );
         }
         return sprintf(
+            /* translators: 1: Apify run status, 2: reason */
             __('Apify の実行が失敗しました（%1$s: %2$s）。', 'get-ec-reviews-api'),
             $run_state,
             $status_message
@@ -1206,6 +1217,7 @@ class Get_Ec_Reviews_API_Client {
                 'ok'      => true,
                 'message' => $credits !== ''
                     ? sprintf(
+                        /* translators: %s: remaining credits */
                         __('API キーは有効です（残クレジット: %s／無料枠は消費していません）。', 'get-ec-reviews-api'),
                         $credits
                     )
@@ -1216,6 +1228,7 @@ class Get_Ec_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                     $status
                 ),
@@ -1257,6 +1270,7 @@ class Get_Ec_Reviews_API_Client {
             return [
                 'ok'      => false,
                 'message' => sprintf(
+                    /* translators: %d: HTTP status code */
                     __('API キーが無効です（HTTP %d）。', 'get-ec-reviews-api'),
                     $status
                 ),
@@ -1271,6 +1285,7 @@ class Get_Ec_Reviews_API_Client {
         if (is_wp_error($response)) {
             self::$last_transport_fallback = self::is_transient_network_error($response);
             return sprintf(
+                /* translators: %s: error message */
                 __('通信に失敗しました: %s', 'get-ec-reviews-api'),
                 $response->get_error_message()
             );
@@ -1307,6 +1322,7 @@ class Get_Ec_Reviews_API_Client {
         return [
             'ok'      => false,
             'message' => sprintf(
+                /* translators: 1: HTTP status code, 2: response body excerpt */
                 __('想定外の応答です（HTTP %1$d %2$s）。', 'get-ec-reviews-api'),
                 $status,
                 self::excerpt($body)
@@ -1675,6 +1691,7 @@ class Get_Ec_Reviews_API_Client {
         $suffix = $detail === '' ? '' : ': ' . $detail;
         if ($status === 401 || $status === 403) {
             return sprintf(
+                /* translators: 1: EC label, 2: HTTP status, 3: API error detail (": ..." or empty) */
                 __('%1$s のAPIキーが無効か、利用権限・送信元が許可されていません（HTTP %2$d%3$s）。', 'get-ec-reviews-api'),
                 $label,
                 $status,
@@ -1683,12 +1700,14 @@ class Get_Ec_Reviews_API_Client {
         }
         if ($status === 429) {
             return sprintf(
+                /* translators: 1: EC label, 2: API error detail (": ..." or empty) */
                 __('%1$s のAPIリクエスト上限に達しました（HTTP 429%2$s）。時間をおいて再試行してください。', 'get-ec-reviews-api'),
                 $label,
                 $suffix
             );
         }
         return sprintf(
+            /* translators: 1: EC label, 2: HTTP status, 3: response body excerpt */
             __('%1$s のAPIで想定外の応答です（HTTP %2$d %3$s）。', 'get-ec-reviews-api'),
             $label,
             $status,

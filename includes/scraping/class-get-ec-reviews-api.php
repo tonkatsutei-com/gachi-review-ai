@@ -383,12 +383,14 @@ class Get_Ec_Reviews_API {
             return __('商品コードが不正です。', 'get-ec-reviews-api');
         }
         return sprintf(
+            /* translators: %s: how to specify the product code (with an example) */
             __('商品コードが不正です。%s', 'get-ec-reviews-api'),
             $help
         );
     }
     private static function api_unusable_message(string $site): string {
         return sprintf(
+            /* translators: %s: site label */
             __('%s の公式APIが利用できません（設定画面で API キーを保存し、接続テストを成功させてください）。', 'get-ec-reviews-api'),
             (string) (self::site($site)['label'] ?? $site)
         );

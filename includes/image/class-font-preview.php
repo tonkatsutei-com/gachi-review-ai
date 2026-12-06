@@ -12,11 +12,11 @@ final class Font_Preview {
 	private const HEIGHT = 630;
 	public static function render( string $font, string $weight, int $top_eyecatch_id = 0, ?string $site_name = null, ?string $description = null ): array {
 		if ( ! function_exists( 'imagecreatetruecolor' ) || ! function_exists( 'imagettftext' ) ) {
-			throw new \RuntimeException( __( 'プレビューを生成できません（GD の FreeType が無効です）。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'プレビューを生成できません（GD の FreeType が無効です）。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$font_path = Font_Manager::resolve( $font, $weight );
 		if ( null === $font_path ) {
-			throw new \RuntimeException( __( 'フォントを取得できませんでした。時間をおいて、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'フォントを取得できませんでした。時間をおいて、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$profile   = new Site_Profile();
 		$elements  = $profile->get_site_elements();
@@ -26,7 +26,7 @@ final class Font_Preview {
 		$image     = $settings->image();
 		$binary    = self::base_image( $profile, $top_eyecatch_id );
 		if ( '' === $binary ) {
-			throw new \RuntimeException( __( 'プレビュー用の画像を用意できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'プレビュー用の画像を用意できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$overlay = Text_Overlay::apply(
 			$binary,

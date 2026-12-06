@@ -31,7 +31,7 @@ final class Profile {
 		}
 		$api_key = $this->settings->image_api_key( $image );
 		if ( '' === $api_key ) {
-			throw new \RuntimeException( __( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成AIの API キーが未設定です。「AI設定」タブで保存してください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$provider = Manager::provider_for( $image, $api_key );
 		$builder  = new Prompt_Builder( $this->settings, $this->profile );
@@ -54,6 +54,7 @@ final class Profile {
 		$name      = wp_strip_all_tags( (string) ( $persona['name'] ?? '' ) );
 		$title = '' !== trim( $name )
 			? sprintf(
+				/* translators: %s: マイペルソナの名前 */
 				__( '%s のプロフィール画像', GACHIREAI_TEXT_DOMAIN ),
 				$name
 			)
@@ -101,6 +102,7 @@ final class Profile {
 		$name      = wp_strip_all_tags( (string) ( $persona['name'] ?? '' ) );
 		$title = '' !== trim( $name )
 			? sprintf(
+				/* translators: %s: マイペルソナの名前 */
 				__( '%s のプロフィール画像', GACHIREAI_TEXT_DOMAIN ),
 				$name
 			)

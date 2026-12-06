@@ -42,7 +42,7 @@ final class Style_Proposer {
 		$user = '今回は「' . $direction . '」系統の画風（タッチ）で、指定文を日本語で 1 つ提案してください。';
 		$text = $this->askLlm( $system, $user, 1.0, 300 );
 		if ( '' === $text ) {
-			throw new \RuntimeException( __( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return mb_substr( $text, 0, 300 );
 	}
@@ -65,10 +65,10 @@ final class Style_Proposer {
 		try {
 			$en = $this->askLlm( $system, "Japanese art style:\n" . $text, 0.3, 200 );
 		} catch ( \Throwable $e ) {
-			throw new \RuntimeException( __( '画風の英語化に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
+			throw new \RuntimeException( esc_html__( '画風の英語化に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
 		}
 		if ( '' === $en ) {
-			throw new \RuntimeException( __( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return mb_substr( $en, 0, 400 );
 	}
@@ -85,7 +85,7 @@ final class Style_Proposer {
 			)
 		);
 		} catch ( \Throwable $e ) {
-			throw new \RuntimeException( __( 'LLM との通信に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
+			throw new \RuntimeException( esc_html__( 'LLM との通信に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
 		}
 		$text = trim( (string) ( $result['content'] ?? '' ) );
 		$text = (string) preg_replace( '/^```[a-zA-Z]*\s*(.*?)\s*```$/s', '$1', $text );

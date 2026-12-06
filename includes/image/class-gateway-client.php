@@ -39,11 +39,11 @@ final class Gateway_Client {
 	public function generate( array $image, string $api_key, string $prompt, array $opts = array() ): array {
 		$license_id = License_Store::key();
 		if ( '' === $license_id ) {
-			throw new \RuntimeException( __( 'ライセンスキーが未設定のため、画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ライセンスキーが未設定のため、画像を生成できません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$prompt = trim( $prompt );
 		if ( '' === $prompt ) {
-			throw new \RuntimeException( __( '画像生成のプロンプトが空です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像生成のプロンプトが空です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$api_key = trim( $api_key );
 		$request = array(
@@ -73,7 +73,8 @@ final class Gateway_Client {
 			throw new \RuntimeException(
 				self::scrub(
 					sprintf(
-						__( '画像ゲートウェイへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
+						/* translators: %s: 通信エラーの理由 */
+						esc_html__( '画像ゲートウェイへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
 						$response->get_error_message()
 					),
 					$license_id,
@@ -90,6 +91,7 @@ final class Gateway_Client {
 				: '';
 			$text = Api_Error::append(
 				sprintf(
+					/* translators: %d: HTTP ステータス */
 					__( '画像ゲートウェイがエラーを返しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 					$code
 				),
@@ -102,7 +104,7 @@ final class Gateway_Client {
 			throw new Provider_Exception( self::scrub( $text, $license_id, $api_key ), $code );
 		}
 		if ( ! is_array( $data ) ) {
-			throw new \RuntimeException( __( '画像ゲートウェイの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像ゲートウェイの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$encoded = isset( $data['data'] ) && is_scalar( $data['data'] ) ? (string) $data['data'] : '';
 		$binary  = Validator::decode_base64( $encoded );

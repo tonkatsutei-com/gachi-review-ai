@@ -52,6 +52,7 @@ final class Review_Cleaner {
 		} catch ( \Throwable $e ) {
 			$this->warn(
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'レビューの不要部分を除去できませんでした（元の本文のまま使います）: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),

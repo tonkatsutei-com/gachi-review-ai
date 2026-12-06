@@ -93,6 +93,7 @@ final class Rakuten_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $access_key )
 				)
@@ -117,6 +118,7 @@ final class Rakuten_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '楽天APIがエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $detail, $access_key )
@@ -159,6 +161,7 @@ final class Rakuten_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $access_key )
 				)
@@ -186,6 +189,7 @@ final class Rakuten_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '楽天APIがエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $detail, $access_key )
@@ -241,6 +245,7 @@ final class Rakuten_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $access_key )
 				),
@@ -257,6 +262,7 @@ final class Rakuten_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '接続テストに失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $detail, $access_key )
@@ -299,6 +305,7 @@ final class Rakuten_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $access_key )
 				)
@@ -314,6 +321,7 @@ final class Rakuten_Client {
 				return $this->search_result(
 					self::STATUS_API_ERROR,
 					sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						$this->mask( $response->get_error_message(), $access_key )
 					)
@@ -328,6 +336,7 @@ final class Rakuten_Client {
 				self::STATUS_NO_HIT,
 				Api_Error::append(
 					sprintf(
+						/* translators: %d: HTTP ステータス */
 						__( '楽天市場で該当する商品が見つかりませんでした（HTTP %d / not_found）。', GACHIREAI_TEXT_DOMAIN ),
 						$code
 					),
@@ -339,6 +348,7 @@ final class Rakuten_Client {
 			return $this->search_result(
 				self::STATUS_NO_HIT,
 				sprintf(
+					/* translators: %s: 検索語 */
 					__( '検索語「%s」は楽天の検索条件を満たさないため、この語を飛ばしました。', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $keyword, $access_key )
 				)
@@ -354,6 +364,7 @@ final class Rakuten_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '楽天APIがエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $detail, $access_key )
@@ -365,6 +376,7 @@ final class Rakuten_Client {
 			return $this->search_result(
 				self::STATUS_NO_HIT,
 				sprintf(
+					/* translators: %s: 応答本文の抜粋 */
 					__( '楽天市場で該当する商品が見つかりませんでした（HTTP 200 / 0 件。応答: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( mb_substr( trim( $body ), 0, 120 ), $access_key )
 				)
@@ -394,6 +406,7 @@ final class Rakuten_Client {
 			return $this->genre_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $access_key )
 				)
@@ -409,6 +422,7 @@ final class Rakuten_Client {
 				return $this->genre_result(
 					self::STATUS_API_ERROR,
 					sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( '楽天APIへの通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						$this->mask( $response->get_error_message(), $access_key )
 					)
@@ -423,6 +437,7 @@ final class Rakuten_Client {
 				self::STATUS_NO_HIT,
 				Api_Error::append(
 					sprintf(
+						/* translators: %d: HTTP ステータス */
 						__( '楽天市場でジャンルが見つかりませんでした（HTTP %d / not_found）。', GACHIREAI_TEXT_DOMAIN ),
 						$code
 					),
@@ -440,6 +455,7 @@ final class Rakuten_Client {
 			return $this->genre_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '楽天API（ジャンル検索）がエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $detail, $access_key )

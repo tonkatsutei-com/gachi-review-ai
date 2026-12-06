@@ -119,7 +119,7 @@ final class Generate_Progress {
 		self::$total = 0;
 		$path = self::file_path( $user_id );
 		if ( null !== $path && is_file( $path ) ) {
-			@unlink( $path );
+			@unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		}
 	}
 	private static function file_path( int $user_id ): ?string {
@@ -155,7 +155,7 @@ final class Generate_Progress {
 			}
 			$mtime = filemtime( $file );
 			if ( is_int( $mtime ) && $mtime < $limit ) {
-				@unlink( $file );
+				@unlink( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			}
 		}
 	}

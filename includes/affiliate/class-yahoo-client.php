@@ -42,6 +42,7 @@ final class Yahoo_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id )
 				),
@@ -55,6 +56,7 @@ final class Yahoo_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '接続テストに失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id )
@@ -128,6 +130,7 @@ final class Yahoo_Client {
 		}
 		if ( ! $has_sid || ! $has_pid ) {
 			return sprintf(
+				/* translators: %s: 見つからないパラメータ（sid / pid / sid と pid） */
 				__( '入力の URL に %s が見つかりませんでした（広告作成画面で「自由テキストリンク」を選んで生成したコードか確認してください）。', GACHIREAI_TEXT_DOMAIN ),
 				( ! $has_sid && ! $has_pid )
 					? __( 'sid と pid', GACHIREAI_TEXT_DOMAIN )
@@ -201,6 +204,7 @@ final class Yahoo_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'Yahoo!ショッピング 商品検索API への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id, $affiliate )
 				)
@@ -216,6 +220,7 @@ final class Yahoo_Client {
 			return $this->search_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Yahoo!ショッピング 商品検索API がエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id, $affiliate )
@@ -227,6 +232,7 @@ final class Yahoo_Client {
 			return $this->search_result(
 				self::STATUS_NO_HIT,
 				sprintf(
+					/* translators: %s: 応答本文の抜粋 */
 					__( 'Yahoo!ショッピング で該当する商品が見つかりませんでした（HTTP 200 / 0 件。応答: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( mb_substr( trim( $body ), 0, 120 ), $client_id, $affiliate )
 				)
@@ -259,6 +265,7 @@ final class Yahoo_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'Yahoo!ショッピング 商品検索API への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id, $affiliate )
 				)
@@ -274,6 +281,7 @@ final class Yahoo_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Yahoo!ショッピング 商品検索API がエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id, $affiliate )
@@ -320,6 +328,7 @@ final class Yahoo_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'Yahoo!ショッピング 商品コード検索API への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id )
 				)
@@ -335,6 +344,7 @@ final class Yahoo_Client {
 			return $this->result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Yahoo!ショッピング 商品コード検索API がエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id )
@@ -443,6 +453,7 @@ final class Yahoo_Client {
 			return $this->category_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( 'Yahoo!ショッピング カテゴリID取得API への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id )
 				)
@@ -459,6 +470,7 @@ final class Yahoo_Client {
 			return $this->category_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( 'Yahoo!ショッピング カテゴリID取得API がエラーを返しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id )
@@ -470,6 +482,7 @@ final class Yahoo_Client {
 			return $this->category_result(
 				self::STATUS_API_ERROR,
 				sprintf(
+					/* translators: %s: 応答本文の抜粋 */
 					__( 'Yahoo!ショッピング カテゴリID取得API の応答からカテゴリを読み取れませんでした（応答: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( mb_substr( trim( $body ), 0, 120 ), $client_id )
 				)
@@ -521,6 +534,7 @@ final class Yahoo_Client {
 			'item_caption'  => trim( wp_strip_all_tags( (string) ( $hit['description'] ?? '' ) ) ),
 			'item_detail'   => '' !== $jan_code
 				? sprintf(
+					/* translators: %s: JAN コード */
 					__( 'JANコード: %s', GACHIREAI_TEXT_DOMAIN ),
 					$jan_code
 				)
@@ -685,6 +699,7 @@ final class Yahoo_Client {
 			return array(
 				'type'      => 'warning',
 				'message'   => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '接続テストには成功しましたが、アフィリエイトの確認で通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->mask( $response->get_error_message(), $client_id )
 				),
@@ -698,6 +713,7 @@ final class Yahoo_Client {
 			return array(
 				'type'      => 'warning',
 				'message'   => sprintf(
+					/* translators: 1: HTTP ステータス 2: エラー内容 */
 					__( '接続テストには成功しましたが、アフィリエイトの確認に失敗しました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 					$code,
 					$this->mask( $this->detail( $data, $body ), $client_id )

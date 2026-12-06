@@ -181,6 +181,7 @@ final class Article_Settings extends Screen {
 					'warning',
 					esc_html(
 						sprintf(
+							/* translators: %s: エラーメッセージ */
 							__( '画像の生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 							mb_substr( (string) $result['image_error'], 0, 300 )
 						)
@@ -262,9 +263,13 @@ final class Article_Settings extends Screen {
 	private function eyecatch_form_fields( array $messages = array(), ?array $values = null ): array {
 		$definitions = $this->eyecatch_definitions();
 		$values      = null === $values ? $this->eyecatch_values() : $values;
+		$field_keys = array_keys( $definitions );
+		if ( ! Status::capabilities()->can_generate_image() ) {
+			$field_keys = array_values( array_diff( $field_keys, array( 'prompt_llm' ) ) );
+		}
 		$fields      = $this->eyecatch_form()->build_list(
 			$values,
-			array_keys( $definitions ),
+			$field_keys,
 			self::EYECATCH_GROUP
 		);
 		return array(
@@ -369,7 +374,7 @@ final class Article_Settings extends Screen {
 				'field_disabled' => $gen_disabled,
 				'disabled_by' => 'eyecatch',
 				'field_locked' => $section_disabled || $generate_disabled,
-				'description' => __( '', GACHIREAI_TEXT_DOMAIN ),
+				'description' => '',
 			),
 			'text_side'    => array(
 				'label'       => __( '文字を置く側', GACHIREAI_TEXT_DOMAIN ),
@@ -575,12 +580,16 @@ final class Article_Settings extends Screen {
 			'article_type' => array(
 				'label'       => __( '記事タイプ', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'radio',
-				'options'     => array(
-					'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
-					'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
-					'experience' => __( '体験談型', GACHIREAI_TEXT_DOMAIN ),
-					'dialogue'   => __( '対話型', GACHIREAI_TEXT_DOMAIN ),
-				),
+				'options'     => gachireai_is_free_build()
+					? array(
+						'quote' => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
+					)
+					: array(
+						'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
+						'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
+						'experience' => __( '体験談型', GACHIREAI_TEXT_DOMAIN ),
+						'dialogue'   => __( '対話型', GACHIREAI_TEXT_DOMAIN ),
+					),
 				'disabled'    => array_values(
 					array_diff(
 						array( 'summary', 'quote', 'experience', 'dialogue' ),
@@ -589,7 +598,9 @@ final class Article_Settings extends Screen {
 				),
 			'default'     => 'quote',
 				'driver'      => 'article_type',
-				'description' => __( "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。", GACHIREAI_TEXT_DOMAIN ) . ( gachireai_is_free_build() ? '<br> ' . __( '無料版では「引用型」のみご利用いただけます。', GACHIREAI_TEXT_DOMAIN ) : '' ),
+				'description' => gachireai_is_free_build()
+					? __( '生成する記事のタイプです。引用型は、良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。', GACHIREAI_TEXT_DOMAIN )
+					: __( "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。", GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
 		if ( ! gachireai_is_free_build() ) {
@@ -835,9 +846,10 @@ final class Article_Settings extends Screen {
 		if ( ! Status::capabilities()->is_free() ) {
 			return '';
 		}
-		return gachireai_is_free_build()
-			? __( '無料版では楽天市場以外は報酬が発生しません。', GACHIREAI_TEXT_DOMAIN )
-			: __( 'FREEライセンスでは楽天市場以外は報酬が発生しません。', GACHIREAI_TEXT_DOMAIN );
+		if ( gachireai_is_free_build() ) {
+			return '';
+		}
+		return __( 'FREEライセンスでは楽天市場以外は報酬が発生しません。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function toggle_checks( array $keys ): array {
 		$fields = $this->card_form()->build_list(
@@ -886,7 +898,10 @@ final class Article_Settings extends Screen {
 		$styles   = array();
 		$allowed  = Status::capabilities()->allowed_card_patterns();
 		foreach ( Box_Renderer::patterns() as $value => $style_label ) {
-			$value    = (string) $value;
+			$value = (string) $value;
+			if ( gachireai_is_free_build() && Box_Renderer::DEFAULT_PATTERN !== $value ) {
+				continue;
+			}
 			$disabled = ! in_array( $value, $allowed, true );
 			$styles[] = array(
 				'style_id'      => esc_attr( 'gachireai-card-' . $value ),
@@ -905,6 +920,7 @@ final class Article_Settings extends Screen {
 		$labels = Box_Renderer::patterns();
 		return array(
 			'label'   => sprintf(
+				/* translators: %s: 選択中のスタイル名（例: 01） */
 				esc_html__( '選択中: %s', GACHIREAI_TEXT_DOMAIN ),
 				esc_html( (string) ( $labels[ $selected ] ?? $selected ) )
 			),
@@ -972,10 +988,8 @@ final class Article_Settings extends Screen {
 			'card_anchor'            => esc_attr( 'card_settings' ),
 			'card_intro'             => esc_html__( '記事に挿入する商品ボックス（アフィリエイトカード）を設定します。', GACHIREAI_TEXT_DOMAIN )
 				. '<br>' . esc_html__( '表示位置は複数選べ、この設定は生成済みの記事にも反映されます。', GACHIREAI_TEXT_DOMAIN )
-				. ( Status::capabilities()->is_free()
-					? '<br>' . ( gachireai_is_free_build()
-						? esc_html__( '無料版では「01」しか選択できません。', GACHIREAI_TEXT_DOMAIN )
-						: esc_html__( 'FREEライセンスでは「01」しか選択できません。', GACHIREAI_TEXT_DOMAIN ) )
+				. ( ! gachireai_is_free_build() && Status::capabilities()->is_free()
+					? '<br>' . esc_html__( 'FREEライセンスでは「01」しか選択できません。', GACHIREAI_TEXT_DOMAIN )
 					: '' ),
 			'card_pattern_name'      => esc_attr( Card_Settings::GROUP_KEY . '[' . Card_Settings::KEY_PATTERN . ']' ),
 			'card_preview_classes'   => esc_attr( Card_Settings::preview_classes( new Settings() ) ),

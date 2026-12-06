@@ -56,6 +56,7 @@ abstract class Openai_Compatible_Provider implements Provider {
 	private static function timeout_exception( string $detail ): Provider_Exception {
 		return new Provider_Exception(
 			sprintf(
+				/* translators: 1: プロバイダ名 2: 通信のエラー内容 */
 				__( "%1\$s に接続できませんでした（タイムアウトの可能性があります）。\n時間をおいて再試行するか、モデルを変えてください。\n%2\$s", GACHIREAI_TEXT_DOMAIN ),
 				static::LABEL,
 				$detail

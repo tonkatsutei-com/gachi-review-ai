@@ -46,6 +46,7 @@ final class Box_Renderer {
 			$formatted = mysql2date( 'Y年n月j日 H:i', $fetched_at, false );
 			if ( is_string( $formatted ) && '' !== $formatted ) {
 				$note_date = sprintf(
+					/* translators: %s: 価格を取得した日時（例: 2026年10月18日 18:14） */
 					__( '価格は %s現在です。', GACHIREAI_TEXT_DOMAIN ),
 					$formatted
 				);
@@ -63,6 +64,7 @@ final class Box_Renderer {
 			$label = (string) ( $search['label'] ?? '' );
 			if ( $free ) {
 				$icon  = '';
+				/* translators: %s: EC の表示名（例: 楽天市場） */
 				$label = sprintf( __( '%sで検索', GACHIREAI_TEXT_DOMAIN ), $label );
 			}
 			$buttons[] = array(
@@ -93,7 +95,7 @@ final class Box_Renderer {
 			'affiliate_price_note_date'       => esc_html( $note_date ),
 			'affiliate_price_note_disclaimer' => esc_html__( 'ご購入時は販売サイトで最新価格をご確認ください。', GACHIREAI_TEXT_DOMAIN ),
 			'affiliate_searches'       => $buttons,
-			'affiliate_disclosure'     => esc_html__( self::DISCLOSURE, GACHIREAI_TEXT_DOMAIN ),
+			'affiliate_disclosure'     => esc_html( self::DISCLOSURE ),
 		);
 		return ( new Php_Renderer() )->render( 'article/affiliate-box', $model );
 	}

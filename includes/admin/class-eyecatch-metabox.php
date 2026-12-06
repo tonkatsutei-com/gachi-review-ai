@@ -58,7 +58,7 @@ final class Eyecatch_Metabox extends Screen {
 				'eyecatch_image_url'    => esc_url( $image_url ),
 				'eyecatch_available'    => $available,
 				'eyecatch_disabled'     => ! $available,
-				'eyecatch_button_label' => esc_html__( $has_image ? 'AI でアイキャッチを再生成' : 'AI でアイキャッチを生成', GACHIREAI_TEXT_DOMAIN ),
+				'eyecatch_button_label' => $has_image ? esc_html__( 'AI でアイキャッチを再生成', GACHIREAI_TEXT_DOMAIN ) : esc_html__( 'AI でアイキャッチを生成', GACHIREAI_TEXT_DOMAIN ),
 				'eyecatch_note'         => esc_html(
 					$available
 						? __( '現在のアイキャッチを置き換えます。記事タイトル・商品名を画像に重ねます。', GACHIREAI_TEXT_DOMAIN )

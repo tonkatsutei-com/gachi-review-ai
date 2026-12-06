@@ -82,7 +82,7 @@ final class Client {
 	private function post( string $path, string $license_id, array $body ): array {
 		$license_id = trim( $license_id );
 		if ( '' === $license_id ) {
-			throw new \RuntimeException( __( 'ライセンスキーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ライセンスキーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$body['license_id'] = $license_id;
 		$response = wp_remote_post(
@@ -101,7 +101,8 @@ final class Client {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException(
 				sprintf(
-					__( 'ライセンスサーバーへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: 通信エラーの理由 */
+					esc_html__( 'ライセンスサーバーへ接続できませんでした（%s）。', GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				)
 			);
@@ -112,7 +113,8 @@ final class Client {
 			throw new \RuntimeException(
 				Api_Error::append(
 					sprintf(
-						__( 'ライセンスサーバーがエラーを返しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
+						/* translators: %d: HTTP ステータス */
+						esc_html__( 'ライセンスサーバーがエラーを返しました（HTTP %d）。', GACHIREAI_TEXT_DOMAIN ),
 						$code
 					),
 					$raw
@@ -121,7 +123,7 @@ final class Client {
 		}
 		$data = json_decode( $raw, true );
 		if ( ! is_array( $data ) ) {
-			throw new \RuntimeException( __( 'ライセンスサーバーの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'ライセンスサーバーの応答を解釈できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		return $data;
 	}

@@ -204,6 +204,7 @@ final class License_Settings
 					'msg_type' => 'success',
 					'msg_text' => esc_html(
 						sprintf(
+							/* translators: %s: ライセンスの段階（PRO / BASIC） */
 							__('%sライセンスとして認証されました。', GACHIREAI_TEXT_DOMAIN),
 							self::tier_label(Status::tier())
 						)
@@ -230,6 +231,7 @@ final class License_Settings
 		$expires = Status::TIER_BASIC === $plan ? '' : substr(trim(Status::expires_at()), 0, 10);
 		if (1 === preg_match('/^\d{4}-\d{2}-\d{2}$/', $expires)) {
 			return sprintf(
+				/* translators: 1: 段階のラベル（PRO / BASIC） 2: 有効期限 */
 				__('%1$sライセンス（有効期限: %2$s）', GACHIREAI_TEXT_DOMAIN),
 				self::tier_label($plan),
 				$expires

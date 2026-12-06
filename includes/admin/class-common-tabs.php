@@ -39,6 +39,7 @@ final class Common_Tabs {
 		return __( 'ダッシュボード', GACHIREAI_TEXT_DOMAIN );
 	}
 	public static function heading( string $tab ): string {
+		/* translators: %s: タブ名（例: ダッシュボード / AI設定） */
 		return sprintf( __( '（共通）%s', GACHIREAI_TEXT_DOMAIN ), self::label( $tab ) );
 	}
 	public static function current(): string {

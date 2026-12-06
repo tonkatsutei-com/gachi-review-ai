@@ -24,6 +24,7 @@ final class Api_Error {
 			return $summary;
 		}
 		return rtrim( $summary ) . "\n" . sprintf(
+			/* translators: %s: API が返した応答本文（原文） */
 			__( '原文: %s', GACHIREAI_TEXT_DOMAIN ),
 			$original
 		);

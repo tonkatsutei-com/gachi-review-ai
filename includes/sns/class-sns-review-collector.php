@@ -49,6 +49,7 @@ final class Sns_Review_Collector {
 				$result['errors'][] = $error;
 			} else {
 				$result['message'] = sprintf(
+					/* translators: %s: SNS の表示名（X / Instagram / Facebook） */
 					__( '%s で該当する投稿が見つかりませんでした（該当が無いか、取得元が一時的に応答していない可能性があります。少し時間をおいてもう一度お試しください）。', GACHIREAI_TEXT_DOMAIN ),
 					Source_Settings::source_label( $sns )
 				);
@@ -66,6 +67,7 @@ final class Sns_Review_Collector {
 		}
 		if ( 0 === $result['posts'] ) {
 			$result['message'] = sprintf(
+				/* translators: %d: 取得した投稿数 */
 				__( '取得した投稿 %d 件はすべて保存済みでした（新規に保存したものはありません）。', GACHIREAI_TEXT_DOMAIN ),
 				$result['found']
 			);
@@ -85,6 +87,7 @@ final class Sns_Review_Collector {
 			return new \WP_Error(
 				'gachireai_sns_timeout',
 				sprintf(
+					/* translators: %d: 秒 */
 					__( 'SNS の取得が %d 秒以内に終わりませんでした（タイムアウト）。この取得元はスキップします。', GACHIREAI_TEXT_DOMAIN ),
 					self::SNS_TIMEOUT
 				)
@@ -101,6 +104,7 @@ final class Sns_Review_Collector {
 		}
 		if ( array() === $posts && '' === $this->error && microtime( true ) >= $deadline ) {
 			$this->error = sprintf(
+				/* translators: %d: 秒 */
 				__( 'SNS の取得が %d 秒以内に終わりませんでした（タイムアウト）。次の取得元へ進みます。', GACHIREAI_TEXT_DOMAIN ),
 				self::SNS_TIMEOUT
 			);

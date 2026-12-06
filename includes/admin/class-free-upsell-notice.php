@@ -13,14 +13,13 @@ final class Free_Upsell_Notice {
 	private const NONCE_ACTION = 'gachireai_free_upsell_dismiss';
 	public static function register(): void {
 		add_action( 'admin_notices', array( self::class, 'render' ) );
-		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue_script' ) );
 	}
 	public static function render(): void {
-		if ( ! self::is_target_screen() || self::is_dismissed() ) {
+		if ( ! self::is_target_screen() ) {
 			return;
 		}
 		try {
-			$html = ( new Php_Renderer() )->render( 'admin/partials/plan-notice', self::model() );
+			$html = ( new Php_Renderer() )->render( 'admin/partials/free-upsell-line', self::model() );
 		} catch ( \RuntimeException $e ) {
 			return;
 		}
@@ -109,11 +108,9 @@ final class Free_Upsell_Notice {
 	}
 	private static function model(): array {
 		return array(
-			'plan_message'       => esc_html__( 'ガチレビュー.AI 無料版をご利用中です。全EC・レビュー取得・自動投稿などは、有料版（BASIC / PRO）でご利用いただけます。', GACHIREAI_TEXT_DOMAIN ),
-			'plan_url'           => esc_url( self::PLAN_URL ),
-			'plan_link_label'    => esc_html__( '有料版を見る', GACHIREAI_TEXT_DOMAIN ),
-			'plan_dismiss_label' => esc_html__( '×しばらく表示しない', GACHIREAI_TEXT_DOMAIN ),
-			'plan_notice_type'   => 'info',
+			'message' => esc_html__( 'ガチレビュー.AI には有料版（BASIC / PRO）もあります。', GACHIREAI_TEXT_DOMAIN ),
+			'url'     => esc_url( self::PLAN_URL ),
+			'label'   => esc_html__( '詳細を見る', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
 }

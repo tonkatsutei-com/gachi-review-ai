@@ -11,7 +11,7 @@ final class Processor {
 	}
 	public static function cover( string $binary, int $width, int $height, string $mime = 'image/jpeg' ): array {
 		if ( '' === $binary ) {
-			throw new \RuntimeException( __( '加工する画像がありません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '加工する画像がありません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( ! function_exists( 'wp_tempnam' ) || ! function_exists( 'wp_get_image_editor' ) ) {
 			foreach ( array( 'file.php', 'image.php' ) as $include ) {
@@ -22,18 +22,19 @@ final class Processor {
 			}
 		}
 		if ( ! function_exists( 'wp_tempnam' ) || ! function_exists( 'wp_get_image_editor' ) ) {
-			throw new \RuntimeException( __( '画像加工に必要な WordPress の機能がありません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像加工に必要な WordPress の機能がありません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$input = wp_tempnam( 'gachireai-in-' );
 		if ( ! is_string( $input ) || '' === $input || false === file_put_contents( $input, $binary ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			@unlink( $input ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
-			throw new \RuntimeException( __( '画像の一時ファイルを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '画像の一時ファイルを作成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$editor = wp_get_image_editor( $input );
 		if ( is_wp_error( $editor ) ) {
 			@unlink( $input ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			throw new \RuntimeException( sprintf(
-				__( '画像を読み込めませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: エラーメッセージ */
+				esc_html__( '画像を読み込めませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				$editor->get_error_message()
 			) );
 		}
@@ -42,7 +43,8 @@ final class Processor {
 		if ( is_wp_error( $resized ) ) {
 			@unlink( $input ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			throw new \RuntimeException( sprintf(
-				__( '画像を加工できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: エラーメッセージ */
+				esc_html__( '画像を加工できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				$resized->get_error_message()
 			) );
 		}
@@ -52,7 +54,8 @@ final class Processor {
 		if ( is_wp_error( $saved ) ) {
 			@unlink( $output ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 			throw new \RuntimeException( sprintf(
-				__( '加工した画像を保存できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %s: エラーメッセージ */
+				esc_html__( '加工した画像を保存できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 				$saved->get_error_message()
 			) );
 		}
@@ -63,7 +66,7 @@ final class Processor {
 		}
 		@unlink( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 		if ( '' === $data ) {
-			throw new \RuntimeException( __( '加工した画像を読み出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '加工した画像を読み出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$info = Validator::image( $data );
 		return array(

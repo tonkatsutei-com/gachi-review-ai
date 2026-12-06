@@ -26,7 +26,7 @@ final class Google_Provider implements Provider {
 	}
 	public function generate( string $prompt, array $opts = array() ): array {
 		if ( '' === $this->api_key ) {
-			throw new \RuntimeException( __( 'Google AI Studio の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Google AI Studio の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$prompt = trim( $prompt );
 		$aspect = isset( $opts['aspect_ratio'] ) ? (string) $opts['aspect_ratio'] : '1:1';
@@ -72,7 +72,7 @@ final class Google_Provider implements Provider {
 			break;
 		}
 		if ( '' === $data ) {
-			throw new \RuntimeException( __( 'Google AI Studio の応答から画像を取り出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Google AI Studio の応答から画像を取り出せませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$info = Validator::image( $data );
 		return array(
@@ -103,6 +103,7 @@ final class Google_Provider implements Provider {
 				'type'    => 'error',
 				'message' => Validator::scrub(
 					sprintf(
+						/* translators: %s: API のメッセージ */
 						__( 'Google AI Studio の接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						Validator::api_message( $body )
 					),
@@ -123,10 +124,12 @@ final class Google_Provider implements Provider {
 			'type'    => $found ? 'success' : 'warning',
 			'message' => $found
 				? sprintf(
+					/* translators: %s: モデル名 */
 					__( 'Google AI Studio に接続できました（モデル: %s）。', GACHIREAI_TEXT_DOMAIN ),
 					$this->model
 				)
 				: sprintf(
+					/* translators: %s: モデル名 */
 					__( "Google AI Studio に接続できましたが、モデル「%s」が一覧に見つかりません。\nモデル名を確認してください。", GACHIREAI_TEXT_DOMAIN ),
 					$this->model
 				),
@@ -147,7 +150,8 @@ final class Google_Provider implements Provider {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException( Validator::scrub(
 				sprintf(
-					__( 'Google AI Studio へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: エラーメッセージ */
+					esc_html__( 'Google AI Studio へのリクエストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$response->get_error_message()
 				),
 				$this->api_key

@@ -32,6 +32,7 @@ final class Retention_Cleaner {
 				Event_Logger::TYPE_SYSTEM,
 				Event_Logger::LEVEL_ERROR,
 				sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '期限切れの生データの削除に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				)
@@ -45,6 +46,7 @@ final class Retention_Cleaner {
 			Event_Logger::TYPE_SYSTEM,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: 1: 削除件数, 2: 保持期間（日） */
 				__( '保持期限を過ぎた生データを %1$d 件削除しました（保持期間 %2$d 日）。', GACHIREAI_TEXT_DOMAIN ),
 				$deleted,
 				Source_Settings::retention_days()

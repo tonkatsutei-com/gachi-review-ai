@@ -33,13 +33,13 @@ final class Jev_Client {
 	}
 	public function judge( string $state, array $questions ): array {
 		if ( '' === $this->api_key ) {
-			throw new \RuntimeException( __( 'Jev の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( 'Jev の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( '' === trim( $state ) ) {
-			throw new \RuntimeException( __( '判定する本文が空です。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '判定する本文が空です。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		if ( array() === $questions ) {
-			throw new \RuntimeException( __( '判定の質問がありません。', GACHIREAI_TEXT_DOMAIN ) );
+			throw new \RuntimeException( esc_html__( '判定の質問がありません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$response = wp_remote_post(
 			self::ENDPOINT,
@@ -61,7 +61,8 @@ final class Jev_Client {
 		if ( is_wp_error( $response ) ) {
 			throw new Provider_Exception(
 				sprintf(
-					__( 'Jev への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: エラーメッセージ */
+					esc_html__( 'Jev への通信に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->scrub( $response->get_error_message() )
 				)
 			);
@@ -75,7 +76,8 @@ final class Jev_Client {
 		if ( ! is_array( $data ) ) {
 			throw new Provider_Exception(
 				sprintf(
-					__( 'Jev の応答を JSON として解釈できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
+					/* translators: %s: 応答本文の抜粋 */
+					esc_html__( 'Jev の応答を JSON として解釈できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
 					$this->scrub( $body )
 				),
 				$status
@@ -83,7 +85,7 @@ final class Jev_Client {
 		}
 		if ( ! isset( $data['answers'] ) || ! is_array( $data['answers'] ) ) {
 			throw new Provider_Exception(
-				__( 'Jev の応答に判定結果（answers）がありません。', GACHIREAI_TEXT_DOMAIN ),
+				esc_html__( 'Jev の応答に判定結果（answers）がありません。', GACHIREAI_TEXT_DOMAIN ),
 				$status
 			);
 		}
@@ -107,6 +109,7 @@ final class Jev_Client {
 			return array(
 				'type'      => 'error',
 				'message'   => sprintf(
+					/* translators: %s: エラーメッセージ */
 					__( '接続テストに失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 					$e->getMessage()
 				),
@@ -119,6 +122,7 @@ final class Jev_Client {
 			return array(
 				'type'      => 'warning',
 				'message'   => sprintf(
+					/* translators: %s: 実際に使われたモデル */
 					__( '接続は成功しましたが、判定の応答形式が想定と違いました（モデル: %s）。モデル名が正しいか確認してください。', GACHIREAI_TEXT_DOMAIN ),
 					$used
 				),
@@ -128,6 +132,7 @@ final class Jev_Client {
 		return array(
 			'type'      => 'success',
 			'message'   => sprintf(
+				/* translators: %s: 実際に使われたモデル（例: jev-1.13.0） */
 				__( '接続テストに成功しました（モデル: %s）。', GACHIREAI_TEXT_DOMAIN ),
 				$used
 			),
@@ -139,6 +144,7 @@ final class Jev_Client {
 		$message = $this->scrub( '' !== $message ? $message : $raw );
 		$hint    = Provider_Error::hint( $status, $this->scrub( $raw ) );
 		$text = sprintf(
+			/* translators: 1: HTTP ステータス 2: API のメッセージ */
 			__( 'エラーを受け取りました（HTTP %1$d）: %2$s', GACHIREAI_TEXT_DOMAIN ),
 			$status,
 			$message

@@ -219,6 +219,7 @@ abstract class Screen {
 			Event_Logger::TYPE_SYSTEM,
 			Event_Logger::LEVEL_INFO,
 			sprintf(
+				/* translators: %s: 保存した設定の表示名 */
 				__( '「%s」を保存しました。', GACHIREAI_TEXT_DOMAIN ),
 				$label
 			)
@@ -245,6 +246,7 @@ abstract class Screen {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
+						/* translators: %s: エラーメッセージ */
 						__( '画面の再描画に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
 						mb_substr( trim( $e->getMessage() ), 0, 300 )
 					),
