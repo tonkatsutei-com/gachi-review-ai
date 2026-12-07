@@ -23,6 +23,9 @@ final class Ai_Generate_Metabox extends Screen {
 		if ( $screen instanceof \WP_Screen && 'post' !== (string) $screen->post_type ) {
 			return;
 		}
+		if ( self::is_block_editor() ) {
+			return;
+		}
 		add_meta_box(
 			self::BOX_ID,
 			esc_html__( 'ガチレビュー', GACHIREAI_TEXT_DOMAIN ),
@@ -30,6 +33,27 @@ final class Ai_Generate_Metabox extends Screen {
 			'post',
 			'side',
 			'default'
+		);
+	}
+	private static function is_block_editor(): bool {
+		return function_exists( 'use_block_editor_for_post_type' ) && (bool) use_block_editor_for_post_type( 'post' );
+	}
+	public function render_sidebar_injection(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		if ( ! self::is_block_editor() ) {
+			return;
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( $screen instanceof \WP_Screen && 'post' !== (string) $screen->post_type ) {
+			return;
+		}
+		$this->render_template(
+			'admin/ai-generate-sidebar',
+			array(
+				'source_html' => $this->render_template_string( 'admin/ai-generate-metabox', $this->model() ),
+			)
 		);
 	}
 	public function render( \WP_Post $post ): void {
@@ -81,6 +105,7 @@ final class Ai_Generate_Metabox extends Screen {
 		}
 		return array(
 			'ai_generate_label'          => esc_html__( 'AIで記事を生成', GACHIREAI_TEXT_DOMAIN ),
+			'ai_generate_label_short'    => esc_html__( 'AI生成', GACHIREAI_TEXT_DOMAIN ),
 			'ai_generate_icon'           => esc_attr( 'robot' ),
 			'ai_generate_is_disabled'    => ! $ready,
 			'ai_generate_blocked_reason' => esc_attr__( '設定が完了していないため、AI生成を実行できません。「設定の進捗」をすべて「完了」にしてください。', GACHIREAI_TEXT_DOMAIN ),

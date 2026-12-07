@@ -47,6 +47,9 @@ final class Providers {
 				'icon'     => self::icon( Product_Selector::EC_RAKUTEN ),
 			);
 		}
+		if ( gachireai_is_free_build() ) {
+			return $providers;
+		}
 		$yahoo = (array) $settings->get( Product_Selector::EC_YAHOO, array() );
 		if ( '' !== trim( (string) ( $yahoo['affiliate_code'] ?? '' ) ) ) {
 			$providers[] = array(

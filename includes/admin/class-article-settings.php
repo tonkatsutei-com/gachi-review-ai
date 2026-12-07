@@ -335,13 +335,15 @@ final class Article_Settings extends Screen {
 				'options'     => array( '1' => __( '記事生成時にアイキャッチ画像を生成して設定する', GACHIREAI_TEXT_DOMAIN ) ),
 				'field_disabled' => $section_disabled,
 				'master'      => 'eyecatch',
-				'description' => __( "画像生成AIが未設定のときは生成せず、記事生成の結果に警告を出します。\nOFF にすると、以下のアイキャッチの項目はすべて無効になります。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => gachireai_is_free_build()
+					? __( "OFF にすると、以下のアイキャッチの項目はすべて無効になります。", GACHIREAI_TEXT_DOMAIN )
+					: __( "画像生成AIが未設定のときは生成せず、記事生成の結果に警告を出します。\nOFF にすると、以下のアイキャッチの項目はすべて無効になります。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			'eyecatch_mode' => array(
 				'label'       => __( 'アイキャッチ画像', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'radio',
 				'options'     => array(
-					'generate' => __( '記事に合わせて生成', GACHIREAI_TEXT_DOMAIN ),
+					'generate' => __( '記事ごとに生成', GACHIREAI_TEXT_DOMAIN ),
 					'top'      => __( 'トップページ用の画像で揃える', GACHIREAI_TEXT_DOMAIN ),
 					'select'   => __( '選択した画像で揃える', GACHIREAI_TEXT_DOMAIN ),
 				),
@@ -351,7 +353,7 @@ final class Article_Settings extends Screen {
 				'field_disabled' => $base_disabled,
 				'disabled_by' => 'eyecatch',
 				'field_locked' => $section_disabled,
-				'description' => __( "記事に合わせて生成＝記事ごとに画像を生成します（画風がシンプルなら GD、AI の画風なら AI 生成）。\nトップページ用の画像で揃える＝サイト設定の「トップページ用アイキャッチ」を全記事で使います。\n選択した画像で揃える＝下で選んだ画像を全記事で使います。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => __( "記事ごとに生成＝記事ごとに画像を生成します。\nトップページ用の画像で揃える＝サイト設定の「トップページ用アイキャッチ」を全記事で使います。\n選択した画像で揃える＝下で選んだ画像を全記事で使います。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			'eyecatch_image' => array(
 				'label'       => __( '選択した画像', GACHIREAI_TEXT_DOMAIN ),
@@ -387,7 +389,9 @@ final class Article_Settings extends Screen {
 				'field_disabled' => $gen_disabled,
 				'disabled_by' => 'eyecatch',
 				'field_locked' => $section_disabled || $generate_disabled,
-				'description' => __( 'アイキャッチに文字入れする場合の位置です。<br>シンプル以外では、生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => gachireai_is_free_build()
+					? __( 'アイキャッチに文字入れする場合の位置です。', GACHIREAI_TEXT_DOMAIN )
+					: __( 'アイキャッチに文字入れする場合の位置です。<br>シンプル以外では、生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。', GACHIREAI_TEXT_DOMAIN ),
 			),
 			'prompt_llm'   => array(
 				'label'       => __( 'プロンプトの英語化', GACHIREAI_TEXT_DOMAIN ),
@@ -582,7 +586,7 @@ final class Article_Settings extends Screen {
 				'type'        => 'radio',
 				'options'     => gachireai_is_free_build()
 					? array(
-						'quote' => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
+						'summary' => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
 					)
 					: array(
 						'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
@@ -596,10 +600,10 @@ final class Article_Settings extends Screen {
 						Status::capabilities()->allowed_article_types()
 					)
 				),
-			'default'     => 'quote',
+				'default'     => gachireai_is_free_build() ? 'summary' : 'quote',
 				'driver'      => 'article_type',
 				'description' => gachireai_is_free_build()
-					? __( '生成する記事のタイプです。引用型は、良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。', GACHIREAI_TEXT_DOMAIN )
+					? __( '生成する記事のタイプです。総評型は、複数のレビューを分析して長所・短所をまとめ、記事の最後に総評を書きます（レビューの文をそのまま引用しません）。', GACHIREAI_TEXT_DOMAIN )
 					: __( "生成する記事のタイプです。\n総評型＝複数のレビューを分析し、投稿者の言葉で要約します。\n引用型＝良い評価と悪い評価のレビューを数件引用で列挙し、文末に総評を付けます。\n体験談型＝取得したデータであることを書かず、投稿者のレビューとして文章を書きます。\n対話型＝質問者と回答者の会話でレビューを伝えます（PRO ライセンスのみ）。", GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
@@ -812,7 +816,9 @@ final class Article_Settings extends Screen {
 		$groups = array(
 			array(
 				'label' => esc_html__( '検索ボタン', GACHIREAI_TEXT_DOMAIN ),
-				'keys'  => array_values( Card_Settings::ec_toggle_keys() ),
+				'keys'  => gachireai_is_free_build()
+					? array( Card_Settings::KEY_SHOW_RAKUTEN )
+					: array_values( Card_Settings::ec_toggle_keys() ),
 				'note'  => $this->card_reward_note(),
 			),
 			array(

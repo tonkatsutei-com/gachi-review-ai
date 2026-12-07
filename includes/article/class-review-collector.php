@@ -98,7 +98,7 @@ final class Review_Collector {
 		if ( '' !== $source && array() === $wanted ) {
 			$result['skipped'] = true;
 			$result['message'] = gachireai_is_free_build()
-				? __( 'この取得元は無料版では利用できません。無料版は AI 生成のみ利用できます。', GACHIREAI_TEXT_DOMAIN )
+				? __( 'この取得元は無料版では利用できません。無料版は YouTube のみ利用できます。', GACHIREAI_TEXT_DOMAIN )
 				: __( 'この取得元は現在のライセンスでは利用できません。FREE は AI 生成のみ利用できます。', GACHIREAI_TEXT_DOMAIN );
 			return $result;
 		}
@@ -106,15 +106,15 @@ final class Review_Collector {
 			$result['errors'][] = __( '「レビュー設定」タブでレビューを取得する取得元のスイッチが 1 つも ON になっていません。取得したい取得元を ON にしてください。', GACHIREAI_TEXT_DOMAIN );
 			return $result;
 		}
-		$youtube        = $this->youtube ?? new YouTube_Collector();
 		$youtube_wanted = in_array( 'youtube', $wanted, true );
-		$youtube_ready  = $youtube_wanted && $youtube->is_available();
-		$hackernews        = $this->hackernews ?? new Hacker_News_Collector();
+		$youtube        = $youtube_wanted ? ( $this->youtube ?? new YouTube_Collector() ) : $this->youtube;
+		$youtube_ready  = $youtube_wanted && null !== $youtube && $youtube->is_available();
 		$hackernews_wanted = in_array( 'hackernews', $wanted, true );
-		$hackernews_ready  = $hackernews_wanted && $hackernews->is_available();
-		$mastodon        = $this->mastodon ?? new Mastodon_Collector();
+		$hackernews        = $hackernews_wanted ? ( $this->hackernews ?? new Hacker_News_Collector() ) : $this->hackernews;
+		$hackernews_ready  = $hackernews_wanted && null !== $hackernews && $hackernews->is_available();
 		$mastodon_wanted = in_array( 'mastodon', $wanted, true );
-		$mastodon_ready  = $mastodon_wanted && $mastodon->is_available();
+		$mastodon        = $mastodon_wanted ? ( $this->mastodon ?? new Mastodon_Collector() ) : $this->mastodon;
+		$mastodon_ready  = $mastodon_wanted && null !== $mastodon && $mastodon->is_available();
 		$ec_collector = $this->ec ?? new Ec_Review_Collector();
 		$ec_wanted    = in_array( 'ec', $wanted, true );
 		$ec_site      = Product_Selector::normalize_ec(
@@ -201,7 +201,9 @@ final class Review_Collector {
 				}
 			}
 		}
-		$result['judged'] = Jev_Judger::from_settings( $this->settings )->judge_pending( $wanted, $started, Jev_Judger::DEFAULT_LIMIT, $name );
+		$result['judged'] = gachireai_is_free_build()
+			? array()
+			: Jev_Judger::from_settings( $this->settings )->judge_pending( $wanted, $started, Jev_Judger::DEFAULT_LIMIT, $name );
 		return $result;
 	}
 	private function merge( array $result, callable $collect ): array {

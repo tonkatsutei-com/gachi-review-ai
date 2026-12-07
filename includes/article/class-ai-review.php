@@ -16,16 +16,19 @@ final class Ai_Review {
 	public const MODE_FILL = 'fill';
 	public const MODE_ONLY = 'only';
 	public const DEFAULT_MODE = self::MODE_OFF;
-	public const DEFAULT_COUNT = 5;
-	public const DEFAULT_PUBLISHED_MAX = 6;
+	public const DEFAULT_COUNT = 1;
+	public const DEFAULT_PUBLISHED_MAX = 5;
 	public const MIN_COUNT = 1;
 	public const MAX_COUNT = 16;
-	public const FREE_MAX_COUNT = 5;
+	public const MIN_PUBLISHED = 1;
+	public const MAX_PUBLISHED = 16;
+	public const MIN_TOTAL_CHARS = 300;
+	public const MIN_REVIEW_CHARS = 20;
 	public const MODE_VALUES = array( self::MODE_OFF, self::MODE_FILL, self::MODE_ONLY );
 	public static function mode_options(): array {
 		return array(
-			self::MODE_OFF  => __( '使用できるレビューが最低掲載数に満たない時は<strong class="gachireai-bold-red">記事を生成しない</strong>', GACHIREAI_TEXT_DOMAIN ),
-			self::MODE_FILL => __( '使用できるレビューが最低掲載数に満たない時は<strong class="gachireai-bold-red">AI生成で補充する</strong>', GACHIREAI_TEXT_DOMAIN ),
+			self::MODE_OFF  => __( '使用できるレビューが最低掲載数や最低取得文字数に満たない時は<strong class="gachireai-bold-red">記事を生成しない</strong>', GACHIREAI_TEXT_DOMAIN ),
+			self::MODE_FILL => __( '使用できるレビューが足りない時は<strong class="gachireai-bold-red">AI生成で補充する</strong>', GACHIREAI_TEXT_DOMAIN ),
 			self::MODE_ONLY => __( '実レビューは取得せず<strong class="gachireai-bold-red">全てAIで生成する</strong>', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
@@ -34,6 +37,9 @@ final class Ai_Review {
 		return is_array( $values ) ? $values : array();
 	}
 	public static function mode(): string {
+		if ( gachireai_is_free_build() ) {
+			return self::MODE_OFF;
+		}
 		if ( Status::capabilities()->is_free() ) {
 			return self::MODE_ONLY;
 		}
@@ -41,28 +47,13 @@ final class Ai_Review {
 		return in_array( $value, self::MODE_VALUES, true ) ? $value : self::default_mode();
 	}
 	public static function default_mode(): string {
+		if ( gachireai_is_free_build() ) {
+			return self::MODE_OFF;
+		}
 		if ( Status::capabilities()->is_free() ) {
 			return self::MODE_ONLY;
 		}
-		return self::has_generated_article() ? self::MODE_ONLY : self::MODE_FILL;
-	}
-	private static function has_generated_article(): bool {
-		static $cache = null;
-		if ( null !== $cache ) {
-			return $cache;
-		}
-		global $wpdb;
-		if ( ! is_object( $wpdb ) || ! isset( $wpdb->postmeta ) ) {
-			$cache = false;
-			return $cache;
-		}
-		$cache = (bool) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s LIMIT 1",
-				'gachireai_product_name'
-			)
-		);
-		return $cache;
+		return self::MODE_FILL;
 	}
 	public static function is_off(): bool {
 		return self::MODE_OFF === self::mode();
@@ -74,23 +65,26 @@ final class Ai_Review {
 		return self::MODE_ONLY === self::mode();
 	}
 	public static function count(): int {
-		if ( Status::capabilities()->is_free() ) {
-			return self::FREE_MAX_COUNT;
+		if ( gachireai_is_free_build() ) {
+			return self::DEFAULT_COUNT;
 		}
 		return self::read_count();
 	}
 	public static function max_count(): int {
-		return Status::capabilities()->is_free() ? self::FREE_MAX_COUNT : self::MAX_COUNT;
+		return self::MAX_COUNT;
 	}
 	public static function published_max(): int {
-		if ( Status::capabilities()->is_free() ) {
-			return self::FREE_MAX_COUNT;
+		if ( gachireai_is_free_build() ) {
+			return self::DEFAULT_PUBLISHED_MAX;
 		}
 		$value = (string) ( self::values()[ self::KEY_PUBLISHED_MAX ] ?? '' );
 		if ( '' === $value || ! ctype_digit( $value ) ) {
 			return self::DEFAULT_PUBLISHED_MAX;
 		}
-		return max( self::MIN_COUNT, min( self::MAX_COUNT, (int) $value ) );
+		return max( self::MIN_PUBLISHED, min( self::MAX_PUBLISHED, (int) $value ) );
+	}
+	public static function max_published(): int {
+		return self::MAX_PUBLISHED;
 	}
 	public static function published_max_error(): string {
 		return __( '掲載最大数は掲載最低数以上にしてください。', GACHIREAI_TEXT_DOMAIN );

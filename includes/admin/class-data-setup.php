@@ -207,7 +207,9 @@ final class Data_Setup extends Screen {
 	private function save(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
-		$groups = gachireai_is_free_build() ? array( self::AI_REVIEW_GROUP ) : $this->groups();
+		$groups = gachireai_is_free_build()
+			? array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP )
+			: $this->groups();
 		foreach ( $groups as $group ) {
 			$this->apply_common_switch( $group );
 		}
@@ -222,11 +224,6 @@ final class Data_Setup extends Screen {
 			$posted  = $this->posted( $group );
 			$current = (array) $settings->get( $group, array() );
 			$clean   = $this->sanitize( $posted, $current, $group );
-			if ( self::AI_REVIEW_GROUP === $group && Status::capabilities()->is_free() ) {
-				unset( $clean[ Ai_Review::KEY_MODE ] );
-				$clean[ Ai_Review::KEY_COUNT ]         = (string) Ai_Review::FREE_MAX_COUNT;
-				$clean[ Ai_Review::KEY_PUBLISHED_MAX ] = (string) Ai_Review::FREE_MAX_COUNT;
-			}
 			if ( self::AI_REVIEW_GROUP === $group ) {
 				$min = (int) ( $clean[ Ai_Review::KEY_COUNT ] ?? Ai_Review::DEFAULT_COUNT );
 				$max = (int) ( $clean[ Ai_Review::KEY_PUBLISHED_MAX ] ?? Ai_Review::DEFAULT_PUBLISHED_MAX );
@@ -346,10 +343,11 @@ final class Data_Setup extends Screen {
 		}
 		$sections = $this->sections( $values, $messages, $header_messages );
 		if ( gachireai_is_free_build() ) {
-			$sections = array_values(
+			$free_groups = array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP );
+			$sections    = array_values(
 				array_filter(
 					$sections,
-					static fn( array $section ): bool => self::AI_REVIEW_GROUP === (string) ( $section['section_key'] ?? '' )
+					static fn( array $section ): bool => in_array( (string) ( $section['section_key'] ?? '' ), $free_groups, true )
 				)
 			);
 		}
@@ -385,19 +383,55 @@ final class Data_Setup extends Screen {
 		if ( gachireai_is_free_build() ) {
 			return array(
 				$this->section(
-					self::AI_REVIEW_GROUP,
-					__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
-					__( '記事に掲載するレビューの最低数・最大数と、AIによるレビュー生成を設定します。', GACHIREAI_TEXT_DOMAIN ),
+					self::COMMON_GROUP,
+					__( '表示と保持', GACHIREAI_TEXT_DOMAIN ),
+					__( '収集したレビュー（生データ）を保持する期間と、記事へ出典を表示する条件を決めます。', GACHIREAI_TEXT_DOMAIN ),
 					array(
 						array(
 							'block_title'    => '',
-							'fields'         => $this->form( self::AI_REVIEW_GROUP )->build_list( $ai_review, array( 'count', 'published_max' ), self::AI_REVIEW_GROUP ),
+							'fields'         => $this->form( self::COMMON_GROUP )->build_list( $common, array( 'credit', 'retention' ), self::COMMON_GROUP ),
 							'block_buttons'  => array(),
 							'block_messages' => array(),
 						),
 					),
-					$messages[ self::AI_REVIEW_GROUP ] ?? array(),
-					$header_messages[ self::AI_REVIEW_GROUP ] ?? array()
+					$messages[ self::COMMON_GROUP ] ?? array(),
+					$header_messages[ self::COMMON_GROUP ] ?? array()
+				),
+				$this->section(
+					self::PARTNER_GROUP,
+					__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
+					__( "どこからレビューを取得するかを決めます。\nチェックしたサイトだけが取得対象になります。", GACHIREAI_TEXT_DOMAIN ),
+					array(
+						array(
+							'block_title'    => '',
+							'fields'         => $this->form( self::PARTNER_GROUP )->build_list( $partner, array( Source_Settings::PARTNER_GACHI_KEY ), self::PARTNER_GROUP ),
+							'block_buttons'  => array(),
+							'block_messages' => array(),
+						),
+					),
+					$messages[ self::PARTNER_GROUP ] ?? array(),
+					$header_messages[ self::PARTNER_GROUP ] ?? array()
+				),
+				$this->section(
+					self::YOUTUBE_GROUP,
+					__( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
+					__( "商品名で YouTube を検索し、レビュー・開封動画のコメント（実ユーザーの声）を集めます。\nAPI キーは Google Cloud で「YouTube Data API v3」を有効にして発行します。", GACHIREAI_TEXT_DOMAIN ),
+					array(
+						array(
+							'block_title'    => __( '接続', GACHIREAI_TEXT_DOMAIN ),
+							'fields'         => $this->form( self::YOUTUBE_GROUP )->build_list( $youtube, array( 'api_key' ), self::YOUTUBE_GROUP, array() ),
+							'block_buttons'  => array(),
+							'block_messages' => array(),
+						),
+						array(
+							'block_title'    => __( '検索', GACHIREAI_TEXT_DOMAIN ),
+							'fields'         => $this->form( self::YOUTUBE_GROUP )->build_list( $youtube, array( 'terms', 'limit', 'period' ), self::YOUTUBE_GROUP, array() ),
+							'block_buttons'  => array(),
+							'block_messages' => array(),
+						),
+					),
+					$messages[ self::YOUTUBE_GROUP ] ?? array(),
+					$header_messages[ self::YOUTUBE_GROUP ] ?? array()
 				),
 			);
 		}
@@ -698,6 +732,16 @@ final class Data_Setup extends Screen {
 		);
 	}
 	private function review_sources_definitions(): array {
+		if ( gachireai_is_free_build() ) {
+			return array(
+				Source_Settings::PARTNER_GACHI_KEY => array(
+					'label'       => 'その他',
+					'type'        => 'checkbox_multi',
+					'options'     => array( 'youtube' => Source_Settings::source_label( 'youtube' ) ),
+					'description' => __( "チェックしたサイトを商品名で検索し、投稿をレビューとして集めます。", GACHIREAI_TEXT_DOMAIN ),
+				),
+			);
+		}
 		$sns_options   = Source_Settings::partner_sns_options();
 		$gachi_options = Source_Settings::direct_source_options();
 		$ec_ready  = class_exists( 'Get_Ec_Reviews_API' )
@@ -774,7 +818,9 @@ final class Data_Setup extends Screen {
 			'type'        => 'radio',
 			'options'     => Source_Settings::credit_options(),
 			'default'     => Source_Settings::DEFAULT_CREDIT,
-			'description' => __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。\n※ただし、AIが生成したレビューを含む場合は、設定に関わらず出典を表示しません。", GACHIREAI_TEXT_DOMAIN ),
+			'description' => gachireai_is_free_build()
+				? __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。", GACHIREAI_TEXT_DOMAIN )
+				: __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。\n※ただし、AIが生成したレビューを含む場合は、設定に関わらず出典を表示しません。", GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
 	private function ai_review_definitions(): array {
@@ -785,14 +831,16 @@ final class Data_Setup extends Screen {
 				'min'         => Ai_Review::MIN_COUNT,
 				'max'         => Ai_Review::max_count(),
 				'default'     => (string) Ai_Review::DEFAULT_COUNT,
-				'description' => __( "記事に掲載するレビューの最低数です。\n使用できるレビュー（素材として使えるレビュー）がこの数に満たない場合の挙動を、下の「AI生成」で選びます。\n「掲載最大数」はこの数以上にしてください。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => gachireai_is_free_build()
+					? __( "記事に掲載するレビューの最低数です。\n「掲載最大数」はこの数以上にしてください。", GACHIREAI_TEXT_DOMAIN )
+					: __( "記事に掲載するレビューの最低数です。\n使用できるレビューがこの数に満たない場合の挙動を、下の「AI生成」で選びます。\n「掲載最大数」はこの数以上にしてください。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			Ai_Review::KEY_PUBLISHED_MAX => array(
 				'label'       => __( '掲載最大数', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'number',
-				'min'         => Ai_Review::MIN_COUNT,
-				'max'         => Ai_Review::max_count(),
-				'default'     => (string) ( Status::capabilities()->is_free() ? Ai_Review::FREE_MAX_COUNT : Ai_Review::DEFAULT_PUBLISHED_MAX ),
+				'min'         => Ai_Review::MIN_PUBLISHED,
+				'max'         => Ai_Review::max_published(),
+				'default'     => (string) Ai_Review::DEFAULT_PUBLISHED_MAX,
 				'description' => __( "記事に掲載するレビューの最大数です。\n使用できるレビューが多い場合でも、この数までを使用します。\n「最低掲載数」以上にしてください（それより小さい値は保存できません）。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			Ai_Review::KEY_MODE  => array(

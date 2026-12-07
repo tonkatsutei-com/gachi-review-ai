@@ -69,7 +69,7 @@ final class Box_Sample {
 	}
 	private function sample_searches( string $ec = '' ): array {
 		$base     = '' !== $ec ? $ec : 'rakuten';
-		$slugs    = array( 'rakuten', 'yahoo', 'amazon' );
+		$slugs    = gachireai_is_free_build() ? array( 'rakuten' ) : array( 'rakuten', 'yahoo', 'amazon' );
 		$order    = array_merge( array( $base ), array_values( array_diff( $slugs, array( $base ) ) ) );
 		$searches = array();
 		foreach ( $order as $slug ) {

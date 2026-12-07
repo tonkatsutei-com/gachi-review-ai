@@ -130,6 +130,8 @@ final class Admin {
 		$ai_generate_metabox = $this->ai_generate_metabox();
 		add_action( 'add_meta_boxes_post', array( $ai_generate_metabox, 'add' ) );
 		add_action( 'wp_ajax_' . Ai_Generate_Metabox::AJAX_ACTION, array( $ai_generate_metabox, 'ajax_generate' ) );
+		add_action( 'admin_footer-post.php', array( $ai_generate_metabox, 'render_sidebar_injection' ) );
+		add_action( 'admin_footer-post-new.php', array( $ai_generate_metabox, 'render_sidebar_injection' ) );
 	}
 	private function enqueue_plan_banner_style(): void {
 		$path = GACHIREAI_PLUGIN_DIR . 'assets/css/plan-banner.css';
@@ -258,6 +260,18 @@ final class Admin {
 			(string) filemtime( $script ),
 			true
 		);
+		if ( function_exists( 'use_block_editor_for_post_type' ) && use_block_editor_for_post_type( 'post' ) ) {
+			$sidebar_script = GACHIREAI_PLUGIN_DIR . 'assets/js/ai-generate-sidebar.js';
+			if ( is_readable( $sidebar_script ) ) {
+				wp_enqueue_script(
+					'gachireai-ai-sidebar',
+					GACHIREAI_PLUGIN_URL . 'assets/js/ai-generate-sidebar.js',
+					array(),
+					(string) filemtime( $sidebar_script ),
+					true
+				);
+			}
+		}
 		wp_localize_script(
 			'gachireai-ai-generate',
 			'gachireaiAiGenerate',

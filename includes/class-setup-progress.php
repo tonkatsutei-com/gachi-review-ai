@@ -259,10 +259,36 @@ final class Setup_Progress {
 		return '' !== trim( (string) ( $article[ Cron_Schedule::KEY ] ?? '' ) );
 	}
 	private function review_sections(): array {
-		$sections = array(
-			$this->section( __( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, true, '', 1, 'ai_review' ),
-		);
+		$sections = array();
+		if ( ! gachireai_is_free_build() ) {
+			$sections[] = $this->section(
+				__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
+				self::MARK_SINGLE,
+				true,
+				'',
+				1,
+				'ai_review'
+			);
+		}
 		if ( gachireai_is_free_build() ) {
+			$youtube_on = Source_Settings::can_collect( 'youtube' );
+			$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
+			$sections[] = $this->section(
+				__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
+				self::MARK_SINGLE,
+				$youtube_on,
+				__( '「レビュー取得元」で YouTube にチェックすること。', GACHIREAI_TEXT_DOMAIN ),
+				1,
+				Source_Settings::PARTNER_GROUP
+			);
+			$sections[] = $this->section(
+				__( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
+				self::MARK_SINGLE,
+				Connection_Status::is_verified( 'youtube' ),
+				__( 'YouTube Data API v3 の API キーを保存し、接続テストに成功すること。', GACHIREAI_TEXT_DOMAIN ),
+				1,
+				'youtube'
+			);
 			return $sections;
 		}
 		$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );

@@ -146,8 +146,7 @@ final class Source_Shortcode {
 			if ( '' === $label ) {
 				continue;
 			}
-			$url = (string) ( $credit['url'] ?? '' );
-			$key = '' !== $url ? $url : ( (string) ( $credit['source'] ?? '' ) ) . ':' . $label;
+			$key = ( (string) ( $credit['source'] ?? '' ) ) . ':' . $label;
 			if ( isset( $seen[ $key ] ) ) {
 				continue;
 			}

@@ -57,12 +57,12 @@ final class Capabilities
 		if (! $this->is_free()) {
 			return true;
 		}
-		return false;
+		return gachireai_is_free_build() && 'youtube' === $source;
 	}
 	public function allowed_article_types(): array
 	{
 		if ($this->is_free()) {
-			return array('quote');
+			return gachireai_is_free_build() ? array('summary') : array('quote');
 		}
 		if ($this->is_pro()) {
 			return array_merge(self::ARTICLE_TYPES, self::PRO_ARTICLE_TYPES);

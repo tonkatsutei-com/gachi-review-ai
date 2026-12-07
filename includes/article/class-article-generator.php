@@ -49,6 +49,7 @@ final class Article_Generator {
 	);
 	private Settings $settings;
 	private Product_Ledger $ledger;
+	private array $thread_text_cache = array();
 	public function __construct( ?Settings $settings = null, ?Product_Ledger $ledger = null ) {
 		$this->settings = $settings ?? new Settings();
 		$this->ledger   = $ledger ?? new Product_Ledger();
@@ -150,6 +151,7 @@ final class Article_Generator {
 			$candidates = 0;
 			$excluded   = 0;
 			$used       = 0;
+			$short      = 0;
 			if ( ! Ai_Review::is_only() ) {
 				if ( null === $collected ) {
 					$collect_started = microtime( true );
@@ -165,14 +167,21 @@ final class Article_Generator {
 				$candidates = (int) ( $picked['candidates'] ?? 0 );
 				$excluded   = (int) ( $picked['excluded'] ?? 0 );
 				$used       = (int) ( $picked['used'] ?? 0 );
+				$short      = (int) ( $picked['short'] ?? 0 );
 			}
 			Generate_Progress::update( $user_id, __( 'レビューを加工中...', GACHIREAI_TEXT_DOMAIN ), Generate_Progress::STEP_REWRITE, Generate_Progress::STEP_TOTAL );
 			$reviews = ( new Review_Cleaner( $this->settings ) )->process( $reviews, $product );
 			$reviews = ( new Ec_Review_Rewriter( $this->settings ) )->process( $reviews, $product );
+			$real_material_chars = 0;
+			foreach ( $reviews as $review ) {
+				if ( is_array( $review ) ) {
+					$real_material_chars += mb_strlen( $this->thread_text( $review ) );
+				}
+			}
 			$ai_reviews = array();
 			if ( ! Ai_Review::is_off() && in_array( $this->article_type(), self::AI_REVIEW_TYPES, true ) ) {
 				Generate_Progress::update( $user_id, __( 'AIレビューを生成中...', GACHIREAI_TEXT_DOMAIN ), Generate_Progress::STEP_AI_REVIEW, Generate_Progress::STEP_TOTAL );
-				$ai_reviews = $this->ai_reviews( $profile, $product, count( $reviews ) );
+				$ai_reviews = $this->ai_reviews( $profile, $product, count( $reviews ), Ai_Review::published_max() );
 				if ( array() !== $ai_reviews ) {
 					$reviews = array_merge( $reviews, $ai_reviews );
 					Event_Logger::record(
@@ -192,15 +201,25 @@ final class Article_Generator {
 				}
 			}
 			if ( array() === $reviews ) {
-				throw $this->empty_reviews_exception( $force, $excluded, $used, $candidates );
+				throw $this->empty_reviews_exception( $force, $excluded, $used, $candidates, $short );
 			}
-			if ( Ai_Review::is_off() && count( $reviews ) < Ai_Review::count() ) {
+			if ( count( $reviews ) < Ai_Review::count() ) {
 				throw new No_Usable_Reviews_Exception(
 					sprintf(
 						/* translators: 1: 使用できるレビューの件数, 2: 最低掲載数 */
 						esc_html__( '使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。レビュー取得設定の検索先や商品名の表記を見直すか、「AI生成」で不足分を補充する設定に変更してください。', GACHIREAI_TEXT_DOMAIN ),
 						count( $reviews ),
 						Ai_Review::count()
+					)
+				);
+			}
+			if ( Ai_Review::is_off() && $real_material_chars < Ai_Review::MIN_TOTAL_CHARS ) {
+				throw new No_Usable_Reviews_Exception(
+					sprintf(
+						/* translators: 1: 使用できるレビューの合計文字数, 2: 最低取得文字数 */
+						esc_html__( '使用できるレビューの文字数が %1$d 字で、最低取得文字数（%2$d 字）に満たないため、記事を生成しませんでした。別の商品を試すか、時間をおいてレビューが増えてからもう一度お試しください。', GACHIREAI_TEXT_DOMAIN ),
+						$real_material_chars,
+						Ai_Review::MIN_TOTAL_CHARS
 					)
 				);
 			}
@@ -463,7 +482,7 @@ final class Article_Generator {
 		}
 		return __( 'EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。', GACHIREAI_TEXT_DOMAIN );
 	}
-	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0 ): \RuntimeException {
+	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0, int $short = 0 ): \RuntimeException {
 		if ( ! $this->has_threads() ) {
 			return new No_Usable_Reviews_Exception(
 				__( '選定した商品のレビューを収集できませんでした。レビュー取得設定の検索先（5ちゃんねるの板・Reddit のサブレディット）と YouTube の API キーを確認して、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN )
@@ -474,12 +493,28 @@ final class Article_Generator {
 				__( '対象商品のレビューが見つかりませんでした。商品名の表記を変えるか、時間をおいてもう一度お試しください。', GACHIREAI_TEXT_DOMAIN )
 			);
 		}
+		if ( 0 < $short && 0 === $excluded && 0 === $used ) {
+			return new No_Usable_Reviews_Exception(
+				sprintf(
+					/* translators: %d: 本文が短すぎて素材にできなかった投稿の件数 */
+					__( '対象商品の投稿 %d 件は、本文（コメント）が短すぎるため素材にできませんでした。別の商品を試すか、時間をおいてもう一度お試しください。', GACHIREAI_TEXT_DOMAIN ),
+					$short
+				)
+			);
+		}
 		if ( 0 < $excluded ) {
 			$message = sprintf(
 				/* translators: %d: Jev の判定で除外された投稿の件数 */
 				__( '対象商品の投稿 %d 件は、Jev の判定で除外されました（商品のレビューでない・別の商品・配送のみ・広告 等）。記事に使えるレビューがありません。', GACHIREAI_TEXT_DOMAIN ),
 				$excluded
 			);
+			if ( 0 < $short ) {
+				$message .= ' ' . sprintf(
+					/* translators: %d: 本文が短すぎて素材にできなかった投稿の件数 */
+					__( '本文が短すぎる %d 件は含みません。', GACHIREAI_TEXT_DOMAIN ),
+					$short
+				);
+			}
 			if ( 0 < $used ) {
 				$message .= ' ' . sprintf(
 					/* translators: %d: 直近の記事で使用済みの投稿の件数 */
@@ -501,8 +536,8 @@ final class Article_Generator {
 		);
 		return $force ? new \RuntimeException( $message ) : new Reuse_Interval_Exception( $message );
 	}
-	private function ai_reviews( Site_Profile $profile, array $product, int $existing ): array {
-		$shortfall = Ai_Review::count() - $existing;
+	private function ai_reviews( Site_Profile $profile, array $product, int $existing, int $target ): array {
+		$shortfall = $target - $existing;
 		if ( $shortfall <= 0 ) {
 			return array();
 		}
@@ -514,6 +549,7 @@ final class Article_Generator {
 		$picked    = array();
 		$excluded  = 0;
 		$used      = 0;
+		$short     = 0;
 		$threads   = $this->top_threads( $product_name );
 		foreach ( $threads as $thread ) {
 			if ( count( $picked ) >= $limit ) {
@@ -528,12 +564,17 @@ final class Article_Generator {
 				++$used;
 				continue;
 			}
+			if ( mb_strlen( $this->thread_text( $thread ) ) < Ai_Review::MIN_REVIEW_CHARS ) {
+				++$short;
+				continue;
+			}
 			$picked[] = $thread;
 		}
 		return array(
 			'picked'     => $picked,
 			'excluded'   => $excluded,
 			'used'       => $used,
+			'short'      => $short,
 			'candidates' => count( $threads ),
 		);
 	}
@@ -620,10 +661,12 @@ final class Article_Generator {
 	}
 	private function top_threads( string $product_name = '' ): array {
 		$lists = array();
-		$sources = array_merge(
-			array( Ec_Review_Collector::SOURCE, Reddit_Collector::SOURCE, Fivech_Collector::SOURCE, YouTube_Collector::SOURCE, Hacker_News_Collector::SOURCE, Mastodon_Collector::SOURCE ),
-			Source_Settings::PARTNER_SNS
-		);
+		$sources = gachireai_is_free_build()
+			? array( YouTube_Collector::SOURCE )
+			: array_merge(
+				array( Ec_Review_Collector::SOURCE, Reddit_Collector::SOURCE, Fivech_Collector::SOURCE, YouTube_Collector::SOURCE, Hacker_News_Collector::SOURCE, Mastodon_Collector::SOURCE ),
+				Source_Settings::PARTNER_SNS
+			);
 		foreach ( $sources as $source ) {
 			$lists[] = $this->threads_by_source( $source, $product_name );
 		}
@@ -721,7 +764,15 @@ final class Article_Generator {
 		if ( '' !== $text ) {
 			return $text;
 		}
-		return $this->thread_comments_text( (int) ( $thread['id'] ?? 0 ) );
+		$thread_id = (int) ( $thread['id'] ?? 0 );
+		if ( $thread_id > 0 && array_key_exists( $thread_id, $this->thread_text_cache ) ) {
+			return $this->thread_text_cache[ $thread_id ];
+		}
+		$text = $this->thread_comments_text( $thread_id );
+		if ( $thread_id > 0 ) {
+			$this->thread_text_cache[ $thread_id ] = $text;
+		}
+		return $text;
 	}
 	private function thread_comments_text( int $thread_id ): string {
 		global $wpdb;
@@ -1304,12 +1355,15 @@ final class Article_Generator {
 	}
 	private function article_type(): string {
 		$article = (array) $this->settings->get( 'article', array() );
-		$type = (string) ( $article['article_type'] ?? 'quote' );
+		$type    = (string) ( $article['article_type'] ?? '' );
 		$allowed = Status::capabilities()->allowed_article_types();
-		if ( in_array( $type, $allowed, true ) ) {
+		if ( '' !== $type && in_array( $type, $allowed, true ) ) {
 			return $type;
 		}
-		return 'quote';
+		if ( in_array( 'quote', $allowed, true ) ) {
+			return 'quote';
+		}
+		return (string) ( $allowed[0] ?? 'summary' );
 	}
 	private static function article_type_label( string $type ): string {
 		$labels = array(

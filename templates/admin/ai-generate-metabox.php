@@ -2,7 +2,7 @@
 <?php // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートの値は呼び出し側でエスケープ済み
 ?><div class="gachireai-ai-generate" data-gachireai-ai-generate-box>
 	<div class="gachireai-ai-generate__actions">
-		<button type="button" class="button button-primary" data-gachireai-ai-generate<?php echo wp_kses_post( ! empty( $model['ai_generate_is_disabled'] ) ? ' disabled="disabled" title="' . ( $model['ai_generate_blocked_reason'] ?? '' ) . '"' : '' ); ?>><span class="gachireai-icon gachireai-icon--<?php echo wp_kses_post( $model['ai_generate_icon'] ?? '' ); ?>"></span><?php echo wp_kses_post( $model['ai_generate_label'] ?? '' ); ?></button>
+		<button type="button" class="button button-primary" data-gachireai-ai-generate<?php echo wp_kses_post( ! empty( $model['ai_generate_is_disabled'] ) ? ' disabled="disabled" title="' . ( $model['ai_generate_blocked_reason'] ?? '' ) . '"' : '' ); ?>><span class="gachireai-icon gachireai-icon--<?php echo wp_kses_post( $model['ai_generate_icon'] ?? '' ); ?>"></span><span class="gachireai-ai-generate__label"><?php echo wp_kses_post( $model['ai_generate_label'] ?? '' ); ?></span><span class="gachireai-ai-generate__label-short"><?php echo wp_kses_post( $model['ai_generate_label_short'] ?? '' ); ?></span></button>
 	</div>
 	<dialog class="gachireai-ai-overlay" data-gachireai-ai-overlay data-gachireai-ai-overlay-total="<?php echo wp_kses_post( $model['ai_generate_total'] ?? '' ); ?>">
 		<div class="gachireai-ai-overlay__panel" role="status" aria-live="polite">
