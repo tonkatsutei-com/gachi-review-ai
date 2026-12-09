@@ -14,7 +14,7 @@ use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 use Tonkatsutei\Gachi_Review_AI\Sns\Sns_Review_Collector;
 final class Batch_Generator {
-	public const MAX_ATTEMPTS = 5;
+	public const MAX_ATTEMPTS = 10;
 	public const REVIEW_SOURCES = array( 'ec', 'x', 'instagram', 'facebook', 'youtube', 'reddit', 'fivech', 'hackernews', 'mastodon' );
 	private const RETRY_WAIT_SECONDS = 3;
 	public function run( int $user_id, bool $publish = false, string $draft_note = '' ): array {
@@ -28,6 +28,7 @@ final class Batch_Generator {
 		$ec            = '';
 		$query         = '';
 		$collected_map = array();
+		$skip_reasons = array();
 		while ( $attempt < self::MAX_ATTEMPTS ) {
 			$attempt++;
 			if ( self::client_aborted() ) {
@@ -49,14 +50,6 @@ final class Batch_Generator {
 				continue;
 			}
 			$tried_codes[] = $item_code;
-			try {
-				( new Article_Generator() )->assert_usable( $product );
-			} catch ( Skippable_Exception $e ) {
-				$this->skip_product( $product, $ec );
-				Article_Generator::record_skip( $product, $e->getMessage() );
-				$messages[] = $this->skip_message( $name, $e->getMessage() );
-				continue;
-			}
 			$collected_map = array();
 			if ( ! Ai_Review::is_only() ) {
 				$scope = ( new Site_Profile() )->get_scope();
@@ -122,6 +115,11 @@ final class Batch_Generator {
 					break;
 				} catch ( Skippable_Exception $e ) {
 					$skip_reason = $e->getMessage();
+					$skip_reasons[] = array(
+						'name'    => $name,
+						'message' => $e->getMessage(),
+						'kind'    => self::skip_kind( $e ),
+					);
 					break;
 				} catch ( \Throwable $e ) {
 					$error = $e->getMessage();
@@ -159,15 +157,11 @@ final class Batch_Generator {
 			break;
 		}  
 		if ( null === $result ) {
-			$messages[] = $this->message(
-				'error',
-				sprintf(
-					/* translators: %d: 試した商品の上限 */
-					__( '商品を %d 件まで試しましたが、記事を生成できませんでした。設定（レビュー取得元・再投稿間隔）を見直してください。', GACHIREAI_TEXT_DOMAIN ),
-					self::MAX_ATTEMPTS
-				)
-			);
-			return $this->result( false, 0, '', array(), false, $messages, $product, $ec, $query, $collected_map );
+			$failure    = $this->batch_failure_model( $skip_reasons, self::MAX_ATTEMPTS );
+			$messages[] = $this->message( 'error', esc_html( $failure['summary'] ) );
+			$outcome            = $this->result( false, 0, '', array(), false, $messages, $product, $ec, $query, $collected_map );
+			$outcome['failure'] = $failure;
+			return $outcome;
 		}
 		if ( self::client_aborted() ) {
 			return $this->result( true, $post_id, $post_title, $result, false, $messages, $product, $ec, $query, $collected_map );
@@ -405,6 +399,61 @@ final class Batch_Generator {
 	}
 	private static function elapsed_ms( float $started ): int {
 		return (int) round( ( microtime( true ) - $started ) * 1000 );
+	}
+	private static function skip_kind( Skippable_Exception $e ): string {
+		if ( $e instanceof Reuse_Interval_Exception ) {
+			return 'reuse';
+		}
+		if ( $e instanceof Product_Excluded_Exception ) {
+			return 'excluded';
+		}
+		return 'no_reviews';
+	}
+	private function batch_failure_model( array $reasons, int $max ): array {
+		$seen  = array();
+		$list  = array();
+		$kinds = array();
+		foreach ( $reasons as $reason ) {
+			$name = (string) ( $reason['name'] ?? '' );
+			$text = (string) ( $reason['message'] ?? '' );
+			$kind = (string) ( $reason['kind'] ?? 'no_reviews' );
+			$key = $name . "\0" . $text;
+			if ( isset( $seen[ $key ] ) ) {
+				continue;
+			}
+			$seen[ $key ] = true;
+			if ( '' === $name && '' === $text ) {
+				continue;
+			}
+			$list[]         = array( 'name' => $name, 'text' => $text );
+			$kinds[ $kind ] = true;
+			if ( 6 <= count( $list ) ) {
+				break;
+			}
+		}
+		$countermeasures = array();
+		foreach ( array_keys( $kinds ) as $kind ) {
+			$countermeasures[] = $this->countermeasure_for_kind( $kind );
+		}
+		return array(
+			'summary'         => sprintf(
+				/* translators: %d: 試した商品の上限 */
+				__( '商品を %d 件まで試しましたが、いずれも生成できませんでした。', GACHIREAI_TEXT_DOMAIN ),
+				$max
+			),
+			'reasons'         => $list,
+			'countermeasures' => $countermeasures,
+		);
+	}
+	private function countermeasure_for_kind( string $kind ): string {
+		switch ( $kind ) {
+			case 'reuse':
+				return __( '「記事生成投稿設定」の再投稿間隔を見直すか、別の商品を選んでください。', GACHIREAI_TEXT_DOMAIN );
+			case 'excluded':
+				return __( '商品台帳で「投稿対象外」の設定を解除してください。', GACHIREAI_TEXT_DOMAIN );
+			default:
+				return __( 'レビュー取得元の設定と、商品名・キーワードの表記を見直してください。', GACHIREAI_TEXT_DOMAIN );
+		}
 	}
 	private function message( string $type, string $text ): array {
 		$allowed = array( 'info', 'success', 'warning', 'error' );

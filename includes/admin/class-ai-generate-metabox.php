@@ -80,25 +80,41 @@ final class Ai_Generate_Metabox extends Screen {
 			false,
 			__( '公開は行わず、下書きのまま保存しました。', GACHIREAI_TEXT_DOMAIN )
 		);
-		$extra = array();
-		$error = '';
+		$extra   = array();
+		$failure = is_array( $outcome['failure'] ?? null ) ? $outcome['failure'] : null;
 		if ( 0 < (int) ( $outcome['post_id'] ?? 0 ) && '' !== (string) ( $outcome['edit_url'] ?? '' ) ) {
 			$extra['post_id'] = (int) $outcome['post_id'];
 			$extra['edit_url'] = esc_url_raw( (string) $outcome['edit_url'] );
-		} else {
-			$error = $this->first_error( (array) $outcome['messages'] );
-		}
-		if ( '' !== $error ) {
-			$extra['error'] = wp_specialchars_decode( $error, ENT_QUOTES );
+		} elseif ( null !== $failure ) {
+			$extra['open_result'] = true;
 		}
 		$this->send_form_html(
-			fn(): string => $this->render_template_string( 'admin/ai-generate-metabox', $this->model() ),
+			fn(): string => $this->render_template_string( 'admin/ai-generate-metabox', $this->model( $failure ) ),
 			$extra
 		);
 	}
-	private function model(): array {
+	private function model( ?array $failure = null ): array {
 		$total = Generate_Progress::STEP_TOTAL;
 		$ready = ( new Setup_Progress() )->all_complete();
+		$result_title                   = esc_html__( '記事を生成できませんでした', GACHIREAI_TEXT_DOMAIN );
+		$result_reasons_heading         = esc_html__( '理由', GACHIREAI_TEXT_DOMAIN );
+		$result_countermeasures_heading = esc_html__( '対策', GACHIREAI_TEXT_DOMAIN );
+		$result_close_label             = esc_html__( '閉じる', GACHIREAI_TEXT_DOMAIN );
+		$result_summary                 = '';
+		$result_reasons                 = array();
+		$result_countermeasures         = array();
+		if ( null !== $failure ) {
+			$result_summary = esc_html( (string) ( $failure['summary'] ?? '' ) );
+			foreach ( (array) ( $failure['reasons'] ?? array() ) as $reason ) {
+				$result_reasons[] = array(
+					'name' => esc_html( (string) ( $reason['name'] ?? '' ) ),
+					'text' => esc_html( (string) ( $reason['text'] ?? '' ) ),
+				);
+			}
+			foreach ( (array) ( $failure['countermeasures'] ?? array() ) as $measure ) {
+				$result_countermeasures[] = esc_html( (string) $measure );
+			}
+		}
 		$dots = array();
 		for ( $i = 1; $i <= $total; $i++ ) {
 			$dots[] = array( 'dot_index' => (string) $i );
@@ -116,15 +132,13 @@ final class Ai_Generate_Metabox extends Screen {
 			'ai_generate_retry_label'    => esc_html__( 'リトライ中', GACHIREAI_TEXT_DOMAIN ),
 			'ai_generate_abort_label'    => esc_html__( '中断', GACHIREAI_TEXT_DOMAIN ),
 			'ai_generate_dots'           => $dots,
+			'ai_generate_result_title'               => $result_title,
+			'ai_generate_result_summary'             => $result_summary,
+			'ai_generate_result_reasons_heading'     => $result_reasons_heading,
+			'ai_generate_result_reasons'             => $result_reasons,
+			'ai_generate_result_countermeasures_heading' => $result_countermeasures_heading,
+			'ai_generate_result_countermeasures'     => $result_countermeasures,
+			'ai_generate_result_close_label'         => $result_close_label,
 		);
 	}
-	private function first_error( array $messages ): string {
-		foreach ( $messages as $message ) {
-			if ( ! is_array( $message ) || 'error' !== (string) ( $message['msg_type'] ?? '' ) ) {
-				continue;
-			}
-			return (string) ( $message['msg_text'] ?? '' );
-		}
-		return '';
 	}
-}

@@ -244,7 +244,7 @@
 			</form>
 		</div>
 	</section>
-	<section class="gachireai-section">
+	<section class="gachireai-section" id="gachireai-section-restore">
 		<header class="gachireai-section__header">
 			<h2 class="gachireai-section__title"><?php echo wp_kses_post( $model['restore_title'] ?? '' ); ?></h2>
 			<p class="gachireai-section__desc"><?php echo wp_kses_post( $model['restore_description'] ?? '' ); ?></p>

@@ -13,6 +13,7 @@ use Tonkatsutei\Gachi_Review_AI\Settings;
 final class YouTube_Collector {
 	private const GROUP = 'youtube';
 	public const SOURCE = 'youtube';
+	public const PRODUCT_NAME_MAX = 255;
 	public const DEFAULT_SEARCH_TERMS = array( 'レビュー', '開封' );
 	public const DEFAULT_VIDEO_LIMIT = 5;
 	private const MAX_COMMENTS_PER_VIDEO = 50;
@@ -129,7 +130,7 @@ final class YouTube_Collector {
 						$result['errors'][] = $e->getMessage();
 						continue;
 					}
-					$saved = $this->save_thread( $video, (int) ( $comments['total'] ?? 0 ) );
+					$saved = $this->save_thread( $video, (int) ( $comments['total'] ?? 0 ), $name );
 					if ( $saved['id'] <= 0 ) {
 						continue;
 					}
@@ -176,7 +177,7 @@ final class YouTube_Collector {
 		$limit = (int) Source_Settings::setting( self::GROUP, 'limit', (string) self::DEFAULT_VIDEO_LIMIT );
 		return max( 1, min( self::DEFAULT_VIDEO_LIMIT, $limit ) );
 	}
-	private function save_thread( array $video, int $num_comments ): array {
+	private function save_thread( array $video, int $num_comments, string $product_name = '' ): array {
 		global $wpdb;
 		$external_id = (string) ( $video['video_id'] ?? '' );
 		if ( '' === $external_id ) {
@@ -186,7 +187,11 @@ final class YouTube_Collector {
 			);
 		}
 		$existing = $this->thread_id( $external_id );
+		$stored   = mb_substr( trim( $product_name ), 0, self::PRODUCT_NAME_MAX );
 		if ( $existing > 0 ) {
+			if ( '' !== $stored ) {
+				$this->update_product_name( $existing, $stored );
+			}
 			return array(
 				'id'  => $existing,
 				'new' => false,
@@ -203,6 +208,7 @@ final class YouTube_Collector {
 				'external_id'  => $external_id,
 				'community'    => mb_substr( (string) ( $video['channel'] ?? '' ), 0, 64 ),
 				'title'        => (string) ( $video['title'] ?? '' ),
+				'product_name' => $stored,
 				'url'          => $url,
 				'permalink'    => $url,
 				'score'        => 0,
@@ -210,7 +216,7 @@ final class YouTube_Collector {
 				'created_utc'  => max( 0, (int) ( $video['published_at'] ?? 0 ) ),
 				'collected_at' => (string) current_time( 'mysql' ),
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%s' )
 		);
 		if ( false === $inserted ) {
 			return array(
@@ -221,6 +227,20 @@ final class YouTube_Collector {
 		return array(
 			'id'  => (int) $wpdb->insert_id,
 			'new' => true,
+		);
+	}
+	private function update_product_name( int $thread_id, string $product_name ): void {
+		global $wpdb;
+		if ( $thread_id <= 0 || '' === $product_name ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- テーブル名は固定値。
+		$wpdb->update(
+			Activator::table( 'threads' ),
+			array( 'product_name' => $product_name ),
+			array( 'id' => $thread_id ),
+			array( '%s' ),
+			array( '%d' )
 		);
 	}
 	private function save_comments( string $video_id, int $thread_id, array $comments ): int {

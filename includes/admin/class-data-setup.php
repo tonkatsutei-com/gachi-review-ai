@@ -224,6 +224,9 @@ final class Data_Setup extends Screen {
 			$posted  = $this->posted( $group );
 			$current = (array) $settings->get( $group, array() );
 			$clean   = $this->sanitize( $posted, $current, $group );
+			if ( gachireai_is_free_build() && self::PARTNER_GROUP === $group ) {
+				$clean[ Source_Settings::PARTNER_GACHI_KEY ] = 'youtube';
+			}
 			if ( self::AI_REVIEW_GROUP === $group ) {
 				$min = (int) ( $clean[ Ai_Review::KEY_COUNT ] ?? Ai_Review::DEFAULT_COUNT );
 				$max = (int) ( $clean[ Ai_Review::KEY_PUBLISHED_MAX ] ?? Ai_Review::DEFAULT_PUBLISHED_MAX );
@@ -404,7 +407,7 @@ final class Data_Setup extends Screen {
 					array(
 						array(
 							'block_title'    => '',
-							'fields'         => $this->form( self::PARTNER_GROUP )->build_list( $partner, array( Source_Settings::PARTNER_GACHI_KEY ), self::PARTNER_GROUP ),
+							'fields'         => $this->form( self::PARTNER_GROUP )->build_list( array_merge( $partner, array( Source_Settings::PARTNER_GACHI_KEY => 'youtube' ) ), array( Source_Settings::PARTNER_GACHI_KEY ), self::PARTNER_GROUP ),
 							'block_buttons'  => array(),
 							'block_messages' => array(),
 						),
@@ -738,7 +741,9 @@ final class Data_Setup extends Screen {
 					'label'       => 'その他',
 					'type'        => 'checkbox_multi',
 					'options'     => array( 'youtube' => Source_Settings::source_label( 'youtube' ) ),
-					'description' => __( "チェックしたサイトを商品名で検索し、投稿をレビューとして集めます。", GACHIREAI_TEXT_DOMAIN ),
+					'locked'      => array( 'youtube' ),
+					'default'     => 'youtube',
+					'description' => __( "チェックしたサイトを商品名で検索し、投稿をレビューとして集めます。\n※有料版では Reddit、5ちゃんねる、Instagram など多数のサイトから取得できます。\n　無料版では YouTube のみのため、チェックは外せません。", GACHIREAI_TEXT_DOMAIN ),
 				),
 			);
 		}

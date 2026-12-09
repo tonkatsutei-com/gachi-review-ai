@@ -31,6 +31,9 @@ final class Maintenance extends Screen
 	private const BACKUP_SITES_FIELD = 'gachireai_backup_sites';
 	private const RESTORE_FILE_FIELD = 'gachireai_restore_file';
 	private const RESTORE_MAP_FIELD  = 'gachireai_restore_map';
+	private const RESTORE_SECTION_ANCHOR = 'gachireai-section-restore';
+	private const RESTORE_REASON_ARG = 'gachireai_restore_reason';
+	private string $upload_error_reason = '';
 	private const RESTORE_OVERWRITE_FIELD = 'gachireai_restore_overwrite';
 	private const BACKUP_COMMON_FIELD = 'gachireai_backup_common';
 	public const ACTION_RESET = 'gachireai_maintenance_reset';
@@ -108,7 +111,7 @@ final class Maintenance extends Screen
 		$this->require_manager(self::NONCE_UPLOAD);
 		$payload = $this->read_upload();
 		if (null === $payload) {
-			$this->redirect('upload_error');
+			$this->redirect('upload_error', array(self::RESTORE_REASON_ARG => $this->upload_error_reason), self::RESTORE_SECTION_ANCHOR);
 		}
 		delete_transient(self::PAYLOAD_TRANSIENT_PREFIX . get_current_user_id());
 		set_transient(
@@ -116,14 +119,14 @@ final class Maintenance extends Screen
 			$payload,
 			self::PAYLOAD_TTL
 		);
-		$this->redirect('mapping');
+		$this->redirect('mapping', array(), self::RESTORE_SECTION_ANCHOR);
 	}
 	public function handle_apply(): void
 	{
 		$this->require_manager(self::NONCE_APPLY);
 		$payload = $this->restore_payload();
 		if (null === $payload) {
-			$this->redirect('mapping_missing');
+			$this->redirect('mapping_missing', array(), self::RESTORE_SECTION_ANCHOR);
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は require_manager で検証済み。
 		$map = isset($_POST[self::RESTORE_MAP_FIELD]) && is_array($_POST[self::RESTORE_MAP_FIELD])
@@ -138,7 +141,8 @@ final class Maintenance extends Screen
 			array(
 				'applied' => (string) $result['applied'],
 				'skipped' => (string) $result['skipped'],
-			)
+			),
+			self::RESTORE_SECTION_ANCHOR
 		);
 	}
 	public function handle_reset(): void
@@ -1231,9 +1235,27 @@ final class Maintenance extends Screen
 			);
 		}
 		if ('upload_error' === $result) {
-			return array(
-				$this->message('error', esc_html__("バックアップファイルを読み込めませんでした。\n当プラグインのバックアップ JSON を選んでください。", GACHIREAI_TEXT_DOMAIN)),
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示のみ（state を変えない）。
+			$reason = isset($_GET[self::RESTORE_REASON_ARG]) ? sanitize_key(wp_unslash((string) $_GET[self::RESTORE_REASON_ARG])) : '';
+			$messages = array(
+				'no_file'       => esc_html__('バックアップファイルが選択されていません。JSON ファイルを選んでください。', GACHIREAI_TEXT_DOMAIN),
+				'upload_failed' => esc_html__('ファイルのアップロードに失敗しました。少し待って、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN),
+				'upload_err_3'  => esc_html__('アップロードが途中で中断されました。通信環境を確認して、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN),
+				'upload_err_4'  => esc_html__('ファイルが選択されていません。JSON ファイルを選んでください。', GACHIREAI_TEXT_DOMAIN),
+				'upload_err_6'  => esc_html__('サーバーの一時アップロードディレクトリ（upload_tmp_dir）が設定されていないか、存在しません。サーバー管理者に確認してください。', GACHIREAI_TEXT_DOMAIN),
+				'upload_err_7'  => esc_html__('サーバーに一時ファイルを書き込めませんでした（書き込み権限を確認してください）。', GACHIREAI_TEXT_DOMAIN),
+				'upload_err_8'  => esc_html__('PHP 拡張がアップロードを停止しました。', GACHIREAI_TEXT_DOMAIN),
+				'too_large'     => esc_html__('ファイルが大きすぎます（上限 5MB）。', GACHIREAI_TEXT_DOMAIN),
+				'no_temp'       => esc_html__('アップロードされたファイルを読み取れませんでした。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN),
+				'empty'         => esc_html__('アップロードされたファイルが空です。', GACHIREAI_TEXT_DOMAIN),
+				'invalid_json'  => esc_html__('JSON として読み取れませんでした。ファイルが壊れていないか確認してください。', GACHIREAI_TEXT_DOMAIN),
+				'wrong_plugin'  => esc_html__('当プラグイン（Gachi Review AI）のバックアップ JSON ではありません。', GACHIREAI_TEXT_DOMAIN),
+				'empty_sites'   => esc_html__('バックアップに対象サイトの設定が含まれていません。サイトを選んで取り直してください。', GACHIREAI_TEXT_DOMAIN),
 			);
+			$text = isset($messages[$reason])
+				? $messages[$reason]
+				: esc_html__('バックアップファイルを読み込めませんでした。JSON 形式と内容を確認してください。', GACHIREAI_TEXT_DOMAIN);
+			return array($this->message('error', $text));
 		}
 		if ('mapping_missing' === $result) {
 			return array(
@@ -1449,7 +1471,7 @@ final class Maintenance extends Screen
 			);
 		}
 		$destinations = array();
-		if (isset($sites['0'])) {
+		if (isset($sites['0']) && is_multisite()) {
 			$options = array(
 				array(
 					'value'    => esc_attr(self::MAP_NONE),
@@ -1701,32 +1723,44 @@ final class Maintenance extends Screen
 	}
 	private function read_upload(): ?array
 	{
+		$this->upload_error_reason = '';
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		if (! isset($_FILES[self::RESTORE_FILE_FIELD]) || ! is_array($_FILES[self::RESTORE_FILE_FIELD])) {
+			$this->upload_error_reason = 'no_file';
 			return null;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
-		$file = (array) $_FILES[self::RESTORE_FILE_FIELD];
-		if (UPLOAD_ERR_OK !== (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE)) {
+		$file  = (array) $_FILES[self::RESTORE_FILE_FIELD];
+		$error = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+		if (UPLOAD_ERR_OK !== $error) {
+			$this->upload_error_reason = (UPLOAD_ERR_INI_SIZE === $error || UPLOAD_ERR_FORM_SIZE === $error) ? 'too_large' : 'upload_err_' . $error;
 			return null;
 		}
 		$tmp = isset($file['tmp_name']) ? (string) $file['tmp_name'] : '';
-		if ('' === $tmp || ! is_uploaded_file($tmp)) {
+		if ('' === $tmp || ! is_readable($tmp)) {
+			$this->upload_error_reason = 'no_temp';
 			return null;
 		}
 		if (self::MAX_UPLOAD_BYTES < (int) ($file['size'] ?? 0)) {
+			$this->upload_error_reason = 'too_large';
 			return null;
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- アップロードの一時ファイル。
 		$raw = (string) file_get_contents($tmp);
 		if ('' === $raw) {
+			$this->upload_error_reason = 'empty';
 			return null;
 		}
 		$data = json_decode($raw, true);
 		if (! is_array($data)) {
+			$this->upload_error_reason = 'invalid_json';
 			return null;
 		}
-		return $this->validate_payload($data);
+		$payload = $this->validate_payload($data);
+		if (null === $payload) {
+			$this->upload_error_reason = (self::FORMAT !== (string) ($data['plugin'] ?? '')) ? 'wrong_plugin' : 'empty_sites';
+		}
+		return $payload;
 	}
 	private function validate_payload(array $data): ?array
 	{
@@ -1774,7 +1808,7 @@ final class Maintenance extends Screen
 			: array(get_current_blog_id());
 		sort($destinations);
 		$destinations = array_map('strval', $destinations);
-		if (isset($sites['0'])) {
+		if (isset($sites['0']) && is_multisite()) {
 			$destinations[] = '0';
 		}
 		$applied = 0;

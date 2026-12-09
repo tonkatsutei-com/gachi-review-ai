@@ -54,6 +54,7 @@ final class Plugin {
 	private function register_hooks(): void {
 		$free = gachireai_is_free_build();
 		add_action( 'admin_init', array( Activator::class, 'maybe_upgrade' ) );
+		add_action( 'init', array( Activator::class, 'maybe_upgrade' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_ec_to_scope' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_genre_parent' ) );
 		add_action( 'admin_init', array( Activator::class, 'migrate_review_source_defaults' ) );

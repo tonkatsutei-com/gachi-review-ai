@@ -21,4 +21,29 @@
 			<button type="button" class="button gachireai-ai-overlay__abort" data-gachireai-ai-overlay-abort><?php echo wp_kses_post( $model['ai_generate_abort_label'] ?? '' ); ?></button>
 		</div>
 	</dialog>
+	<dialog class="gachireai-ai-result" data-gachireai-ai-result>
+		<div class="gachireai-ai-result__panel">
+			<p class="gachireai-ai-result__title"><?php echo $model['ai_generate_result_title'] ?? ''; ?></p>
+			<?php if ( '' !== ( $model['ai_generate_result_summary'] ?? '' ) ) : ?>
+				<p class="gachireai-ai-result__summary"><?php echo $model['ai_generate_result_summary'] ?? ''; ?></p>
+			<?php endif; ?>
+			<?php if ( ! empty( $model['ai_generate_result_reasons'] ) ) : ?>
+				<p class="gachireai-ai-result__heading"><?php echo $model['ai_generate_result_reasons_heading'] ?? ''; ?></p>
+				<ul class="gachireai-ai-result__list">
+					<?php foreach ( $model['ai_generate_result_reasons'] as $reason ) : ?>
+						<li><strong><?php echo $reason['name'] ?? ''; ?></strong><?php if ( '' !== ( $reason['name'] ?? '' ) ) : ?>：<?php endif; ?><?php echo $reason['text'] ?? ''; ?></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<?php if ( ! empty( $model['ai_generate_result_countermeasures'] ) ) : ?>
+				<p class="gachireai-ai-result__heading"><?php echo $model['ai_generate_result_countermeasures_heading'] ?? ''; ?></p>
+				<ul class="gachireai-ai-result__list">
+					<?php foreach ( $model['ai_generate_result_countermeasures'] as $measure ) : ?>
+						<li><?php echo $measure; ?></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+			<button type="button" class="button button-primary gachireai-ai-result__close" data-gachireai-ai-result-close><?php echo $model['ai_generate_result_close_label'] ?? ''; ?></button>
+		</div>
+	</dialog>
 </div>

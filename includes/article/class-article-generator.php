@@ -44,7 +44,7 @@ final class Article_Generator {
 	private const PROMPT_TAG_LIMIT = 100;
 	private const AI_REVIEW_TYPES = array( 'summary', 'quote', 'experience', 'dialogue' );
 	private const TYPE_INSTRUCTIONS = array(
-		'summary' => '総評型: 複数のレビュー（複数ソースの投稿とコメント）を分析して共通点・相違点をまとめ、書く人の言葉で要約してください（元の投稿をそのまま引用しない）。長所・短所は「ul」ブロックの箇条書きにしてかまいません。**見出し（h2/h3）・本文とも、書き手自身が実際にその商品を使用した体験（例:「実際に使ってみた」「1ヶ月愛用した結果」）としては書かず、収集したレビューの分析・要約として書いてください（景品表示法の観点）。**',
+		'summary' => '総評型: 複数のレビュー（複数ソースの投稿とコメント）を分析して共通点・相違点をまとめ、書く人の言葉で要約してください（元の投稿をそのまま引用しない。引用（quote）ブロックは使わないでください）。長所・短所は「ul」ブロックの箇条書きにしてかまいません。**見出し（h2/h3）・本文とも、書き手自身が実際にその商品を使用した体験（例:「実際に使ってみた」「1ヶ月愛用した結果」）としては書かず、収集したレビューの分析・要約として書いてください（景品表示法の観点）。**',
 		'quote'   => '引用型: 複数のレビューから高評価と低評価の声を数件ずつ取り上げてください。引用は「quote」ブロック（{"type":"quote","review":n,"text":"日本語訳","original":"原文"}。review は引用元の【レビュー n】の番号、text は引用文の日本語訳）で入れ、見出し（h2）で「高評価の声」「低評価の声」のように分け、文末に「総評」の見出しと段落（p）を付けてください。**引用元が英語のときは原文を original にそのまま入れ**（翻訳を text、原文を original）、日本語のときは original を省略してください。引用文には出典（サイト名・記事タイトル）を含めず、引用の本文だけを書いてください（出典は自動で付きます）。「高評価の声」「低評価の声」の各項目は、書き出し（最初の語）・口調・文の長さ・触れる観点を互いに変え、「ただ」「ただし」「しかし」「でも」のような同じ接続詞で連続して始めないでください。書き出しの型（結論から／体験から／購入のきっかけから／意外な点から など）も項目ごとに重複させないでください（実際の口コミらしい自然さを出す）。',
 	);
 	private Settings $settings;
@@ -207,7 +207,7 @@ final class Article_Generator {
 				throw new No_Usable_Reviews_Exception(
 					sprintf(
 						/* translators: 1: 使用できるレビューの件数, 2: 最低掲載数 */
-						esc_html__( '使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。レビュー取得設定の検索先や商品名の表記を見直すか、「AI生成」で不足分を補充する設定に変更してください。', GACHIREAI_TEXT_DOMAIN ),
+						esc_html__( '使用できるレビューが %1$d 件で、最低掲載数（%2$d 件）に満たないため、記事を生成しませんでした。', GACHIREAI_TEXT_DOMAIN ),
 						count( $reviews ),
 						Ai_Review::count()
 					)
@@ -217,7 +217,7 @@ final class Article_Generator {
 				throw new No_Usable_Reviews_Exception(
 					sprintf(
 						/* translators: 1: 使用できるレビューの合計文字数, 2: 最低取得文字数 */
-						esc_html__( '使用できるレビューの文字数が %1$d 字で、最低取得文字数（%2$d 字）に満たないため、記事を生成しませんでした。別の商品を試すか、時間をおいてレビューが増えてからもう一度お試しください。', GACHIREAI_TEXT_DOMAIN ),
+						esc_html__( '使用できるレビューの文字数が %1$d 字で、最低取得文字数（%2$d 字）に満たないため、記事を生成しませんでした。', GACHIREAI_TEXT_DOMAIN ),
 						$real_material_chars,
 						Ai_Review::MIN_TOTAL_CHARS
 					)
@@ -428,10 +428,6 @@ final class Article_Generator {
 			);
 		}
 	}
-	public function assert_usable( array $product ): void {
-		$this->assert_not_excluded( $product );
-		$this->assert_postable( $product );
-	}
 	public static function record_skip( array $product, string $reason, int $elapsed_ms = 0, bool $force = false ): void {
 		$name = (string) ( $product['product_name'] ?? '' );
 		Event_Logger::record(
@@ -483,21 +479,26 @@ final class Article_Generator {
 		return __( 'EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0, int $short = 0 ): \RuntimeException {
+		if ( gachireai_is_free_build() && ! ( new YouTube_Collector() )->is_available() ) {
+			return new No_Usable_Reviews_Exception(
+				__( 'YouTube が利用できないため、レビューを収集できませんでした（API キーまたは接続テストが未設定）。', GACHIREAI_TEXT_DOMAIN )
+			);
+		}
 		if ( ! $this->has_threads() ) {
 			return new No_Usable_Reviews_Exception(
-				__( '選定した商品のレビューを収集できませんでした。レビュー取得設定の検索先（5ちゃんねるの板・Reddit のサブレディット）と YouTube の API キーを確認して、もう一度お試しください。', GACHIREAI_TEXT_DOMAIN )
+				__( '選定した商品のレビューを収集できませんでした。', GACHIREAI_TEXT_DOMAIN )
 			);
 		}
 		if ( 0 === $candidates ) {
 			return new No_Usable_Reviews_Exception(
-				__( '対象商品のレビューが見つかりませんでした。商品名の表記を変えるか、時間をおいてもう一度お試しください。', GACHIREAI_TEXT_DOMAIN )
+				__( '対象商品のレビューが見つかりませんでした。', GACHIREAI_TEXT_DOMAIN )
 			);
 		}
 		if ( 0 < $short && 0 === $excluded && 0 === $used ) {
 			return new No_Usable_Reviews_Exception(
 				sprintf(
 					/* translators: %d: 本文が短すぎて素材にできなかった投稿の件数 */
-					__( '対象商品の投稿 %d 件は、本文（コメント）が短すぎるため素材にできませんでした。別の商品を試すか、時間をおいてもう一度お試しください。', GACHIREAI_TEXT_DOMAIN ),
+					__( '対象商品の投稿 %d 件は、本文（コメント）が短すぎるため素材にできませんでした。', GACHIREAI_TEXT_DOMAIN ),
 					$short
 				)
 			);
@@ -677,6 +678,9 @@ final class Article_Generator {
 		$table = Activator::table( 'threads' );
 		$by_product = Ec_Review_Collector::SOURCE === $source || Source_Settings::is_sns( $source );
 		$stored     = $by_product ? Ec_Review_Collector::stored_product_name( $product_name ) : '';
+		if ( gachireai_is_free_build() && YouTube_Collector::SOURCE === $source ) {
+			$stored = mb_substr( trim( $product_name ), 0, YouTube_Collector::PRODUCT_NAME_MAX );
+		}
 		$where  = 'source = %s';
 		$params = array( $source );
 		if ( '' !== $stored ) {
@@ -819,7 +823,7 @@ final class Article_Generator {
 		$article = array(
 			'title'    => self::clean_text( $data['title'] ?? '' ),
 			'lead'     => self::clean_text( $data['lead'] ?? '' ),
-			'body'     => self::normalize_body( $data['body'] ?? array() ),
+			'body'     => 'summary' === $type ? array_values( array_filter( self::normalize_body( $data['body'] ?? array() ), static fn( $b ) => 'quote' !== ( is_array( $b ) ? (string) ( $b['type'] ?? '' ) : '' ) ) ) : self::normalize_body( $data['body'] ?? array() ),
 			'category' => self::clean_text( $data['category'] ?? '' ),
 			'tags'     => self::normalize_names( $data['tags'] ?? array() ),
 			'slug'     => self::clean_text( $data['slug'] ?? '' ),
