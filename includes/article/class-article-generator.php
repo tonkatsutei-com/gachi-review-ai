@@ -5,32 +5,29 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Positioner;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Renderer;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Providers;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Yahoo_Client;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Collector;
+use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Rewriter;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Ledger;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Fivech\Fivech_Collector;
-use Tonkatsutei\Gachi_Review_AI\Hacker_News\Hacker_News_Collector;
 use Tonkatsutei\Gachi_Review_AI\Icons;
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
-use Tonkatsutei\Gachi_Review_AI\Llm\Jev_Questions;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
-use Tonkatsutei\Gachi_Review_AI\Mastodon\Mastodon_Collector;
-use Tonkatsutei\Gachi_Review_AI\Reddit\Reddit_Collector;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
 final class Article_Generator {
 	private const KEYS = array( 'title', 'lead', 'body', 'category', 'tags', 'slug' );
@@ -55,15 +52,12 @@ final class Article_Generator {
 		$this->ledger   = $ledger ?? new Product_Ledger();
 	}
 	public function generate( ?array $product = null, ?array $collected = null, string $ec = '', string $query = '', bool $force = false, ?int $author_id = null, string $genre_id = '', bool $with_eyecatch = true ): array {
-		if ( function_exists( 'set_time_limit' ) ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			@set_time_limit( 180 );
-		}
 		$profile = new Site_Profile();
 		$user_id = get_current_user_id();
 		$started = microtime( true );
 		Manager::reset_retry_count();
 		Generate_Progress::start( $user_id, __( '記事を生成開始...', GACHIREAI_TEXT_DOMAIN ), Generate_Progress::STEP_PICK, Generate_Progress::STEP_TOTAL );
+		Time_Limit::begin( 180 );
 		try {
 			if ( null === $product ) {
 				$selector       = new Product_Selector( $this->settings );
@@ -286,6 +280,7 @@ final class Article_Generator {
 			throw $e;
 		} finally {
 			Generate_Progress::finish( $user_id );
+			Time_Limit::end();
 		}
 	}
 	private static function elapsed_ms( float $started ): int {
@@ -404,12 +399,12 @@ final class Article_Generator {
 		);
 		if ( array() !== $found ) {
 			if ( ! $this->ledger->can_post( $found['row'] ) ) {
-				throw new Reuse_Interval_Exception( $this->reuse_message() );
+				throw new Reuse_Interval_Exception( esc_html( $this->reuse_message() ) );
 			}
 			return;
 		}
 		if ( in_array( $name_key, $this->used_recent_sources()['product_names'], true ) ) {
-			throw new Reuse_Interval_Exception( $this->reuse_message() );
+			throw new Reuse_Interval_Exception( esc_html( $this->reuse_message() ) );
 		}
 	}
 	private function assert_not_excluded( array $product ): void {
@@ -479,7 +474,7 @@ final class Article_Generator {
 		return __( 'EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0, int $short = 0 ): \RuntimeException {
-		if ( gachireai_is_free_build() && ! ( new YouTube_Collector() )->is_available() ) {
+		if ( Features::capabilities()->is_free_distribution() && ! ( new YouTube_Collector() )->is_available() ) {
 			return new No_Usable_Reviews_Exception(
 				__( 'YouTube が利用できないため、レビューを収集できませんでした（API キーまたは接続テストが未設定）。', GACHIREAI_TEXT_DOMAIN )
 			);
@@ -505,8 +500,8 @@ final class Article_Generator {
 		}
 		if ( 0 < $excluded ) {
 			$message = sprintf(
-				/* translators: %d: Jev の判定で除外された投稿の件数 */
-				__( '対象商品の投稿 %d 件は、Jev の判定で除外されました（商品のレビューでない・別の商品・配送のみ・広告 等）。記事に使えるレビューがありません。', GACHIREAI_TEXT_DOMAIN ),
+				/* translators: %d: レビュー判定で除外された投稿の件数 */
+				__( '対象商品の投稿 %d 件は、レビュー判定で除外されました（商品のレビューでない・別の商品・配送のみ・広告 等）。記事に使えるレビューがありません。', GACHIREAI_TEXT_DOMAIN ),
 				$excluded
 			);
 			if ( 0 < $short ) {
@@ -542,7 +537,11 @@ final class Article_Generator {
 		if ( $shortfall <= 0 ) {
 			return array();
 		}
-		return ( new Ai_Review_Generator( $this->settings ) )->generate( $profile, $product, $shortfall );
+		$class = 'Tonkatsutei\\Gachi_Review_AI\\Article\\Ai_Review_Generator';
+		if ( ! class_exists( $class ) ) {
+			return array();
+		}
+		return ( new $class( $this->settings ) )->generate( $profile, $product, $shortfall );
 	}
 	private function pick_reviews( string $product_name, bool $force = false ): array {
 		$limit = Ai_Review::published_max();
@@ -556,7 +555,7 @@ final class Article_Generator {
 			if ( count( $picked ) >= $limit ) {
 				break;
 			}
-			if ( Jev_Questions::is_excluded( Jev_Questions::verdict_of( (string) ( $thread['judge'] ?? '' ) ) ) ) {
+			if ( Llm_Clients::judge_is_excluded( (string) ( $thread['judge'] ?? '' ) ) ) {
 				++$excluded;
 				continue;
 			}
@@ -662,10 +661,10 @@ final class Article_Generator {
 	}
 	private function top_threads( string $product_name = '' ): array {
 		$lists = array();
-		$sources = gachireai_is_free_build()
+		$sources = Features::capabilities()->is_free_distribution()
 			? array( YouTube_Collector::SOURCE )
 			: array_merge(
-				array( Ec_Review_Collector::SOURCE, Reddit_Collector::SOURCE, Fivech_Collector::SOURCE, YouTube_Collector::SOURCE, Hacker_News_Collector::SOURCE, Mastodon_Collector::SOURCE ),
+				array( Ec_Review_Clients::SOURCE, 'reddit', 'fivech', YouTube_Collector::SOURCE, 'hackernews', 'mastodon' ),
 				Source_Settings::PARTNER_SNS
 			);
 		foreach ( $sources as $source ) {
@@ -676,9 +675,9 @@ final class Article_Generator {
 	private function threads_by_source( string $source, string $product_name = '' ): array {
 		global $wpdb;
 		$table = Activator::table( 'threads' );
-		$by_product = Ec_Review_Collector::SOURCE === $source || Source_Settings::is_sns( $source );
-		$stored     = $by_product ? Ec_Review_Collector::stored_product_name( $product_name ) : '';
-		if ( gachireai_is_free_build() && YouTube_Collector::SOURCE === $source ) {
+		$by_product = Ec_Review_Clients::SOURCE === $source || Source_Settings::is_sns( $source );
+		$stored     = $by_product ? Ec_Review_Clients::stored_product_name( $product_name ) : '';
+		if ( Features::capabilities()->is_free_distribution() && YouTube_Collector::SOURCE === $source ) {
 			$stored = mb_substr( trim( $product_name ), 0, YouTube_Collector::PRODUCT_NAME_MAX );
 		}
 		$where  = 'source = %s';
@@ -747,11 +746,11 @@ final class Article_Generator {
 	}
 	private static function review_notes( array $thread ): string {
 		$notes   = array();
-		$answers = Jev_Questions::answers_of( (string) ( $thread['judge'] ?? '' ) );
-		if ( Jev_Questions::has_criticism( $answers ) ) {
+		$answers = Llm_Clients::judge_answers_of( (string) ( $thread['judge'] ?? '' ) );
+		if ( Llm_Clients::judge_has_criticism( $answers ) ) {
 			$notes[] = __( '欠点の指摘あり', GACHIREAI_TEXT_DOMAIN );
 		}
-		if ( Ec_Review_Collector::SOURCE === (string) ( $thread['source'] ?? '' ) ) {
+		if ( Ec_Review_Clients::SOURCE === (string) ( $thread['source'] ?? '' ) ) {
 			$rating = $thread['rating'] ?? null;
 			if ( is_numeric( $rating ) && 0 < (float) $rating ) {
 				$notes[] = sprintf(
@@ -879,7 +878,7 @@ final class Article_Generator {
 				sprintf(
 					/* translators: %s: 保存時のエラー内容 */
 					esc_html__( '記事の保存に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
-					$post_id->get_error_message()
+					esc_html( $post_id->get_error_message() )
 				)
 			);
 		}
@@ -1253,7 +1252,7 @@ final class Article_Generator {
 		foreach ( array_values( $reviews ) as $index => $thread ) {
 			$thread = (array) $thread;
 			$source = (string) ( $thread['source'] ?? '' );
-			if ( Ai_Review_Generator::SOURCE === $source ) {
+			if ( Ai_Review::SOURCE === $source ) {
 				$slug  = is_array( $affiliate_context ) ? (string) ( $affiliate_context['slug'] ?? '' ) : '';
 				$label = '' !== $slug ? Product_Selector::ec_label( $slug ) : '';
 				$url   = '' !== $review_page_url
@@ -1288,11 +1287,7 @@ final class Article_Generator {
 	private function ec_affiliate_context(): ?array {
 		$ec_group = (array) $this->settings->get( 'ec', array() );
 		$base_ec  = Product_Selector::normalize_ec( (string) ( $ec_group['ec'] ?? '' ) );
-		$classes  = array(
-			Product_Selector::EC_RAKUTEN => Rakuten_Client::class,
-			Product_Selector::EC_YAHOO   => Yahoo_Client::class,
-			Product_Selector::EC_AMAZON  => Amazon_Client::class,
-		);
+		$classes = Ec_Clients::map();
 		if ( ! isset( $classes[ $base_ec ] ) ) {
 			return null;
 		}
@@ -1304,7 +1299,7 @@ final class Article_Generator {
 	}
 	private static function source_url( string $source, array $thread, ?array $context ): string {
 		$url = self::thread_url( $thread );
-		if ( Ec_Review_Collector::SOURCE !== $source || '' === $url || null === $context ) {
+		if ( Ec_Review_Clients::SOURCE !== $source || '' === $url || null === $context ) {
 			return $url;
 		}
 		$class = (string) ( $context['class'] ?? '' );
@@ -1315,7 +1310,7 @@ final class Article_Generator {
 		return '' !== $affiliate ? $affiliate : $url;
 	}
 	private static function source_icon_url( string $source, ?array $affiliate_context = null ): string {
-		if ( Ec_Review_Collector::SOURCE === $source && is_array( $affiliate_context ) ) {
+		if ( Ec_Review_Clients::SOURCE === $source && is_array( $affiliate_context ) ) {
 			$slug = (string) ( $affiliate_context['slug'] ?? '' );
 			if ( '' !== $slug ) {
 				return Icons::ec( $slug );
@@ -1324,7 +1319,7 @@ final class Article_Generator {
 		return Icons::source( $source );
 	}
 	private static function source_label( string $source, string $community = '' ): string {
-		if ( Ec_Review_Collector::SOURCE === $source ) {
+		if ( Ec_Review_Clients::SOURCE === $source ) {
 			$community = trim( $community );
 			return '' !== $community ? $community : __( 'EC', GACHIREAI_TEXT_DOMAIN );
 		}
@@ -1360,7 +1355,7 @@ final class Article_Generator {
 	private function article_type(): string {
 		$article = (array) $this->settings->get( 'article', array() );
 		$type    = (string) ( $article['article_type'] ?? '' );
-		$allowed = Status::capabilities()->allowed_article_types();
+		$allowed = Features::capabilities()->allowed_article_types();
 		if ( '' !== $type && in_array( $type, $allowed, true ) ) {
 			return $type;
 		}
@@ -1472,10 +1467,10 @@ final class Article_Generator {
 	private static function source_context( array $thread ): string {
 		$source    = (string) ( $thread['source'] ?? '' );
 		$community = (string) ( $thread['community'] ?? '' );
-		if ( Ai_Review_Generator::SOURCE === $source ) {
+		if ( Ai_Review::SOURCE === $source ) {
 			return '';
 		}
-		if ( Ec_Review_Collector::SOURCE === $source ) {
+		if ( Ec_Review_Clients::SOURCE === $source ) {
 			$community = trim( $community );
 			return '' !== $community
 				? sprintf( '%sのレビュー', $community )
@@ -1485,15 +1480,19 @@ final class Article_Generator {
 			return Source_Settings::source_label( $source ) . ' の投稿';
 		}
 		if ( 'fivech' === $source ) {
-			return sprintf( '5ちゃんねるの「%s」板', $community );
+			return sprintf(
+				/* translators: 1: 取得元の表示名 2: 板名 */
+				__( '%1$sの「%2$s」板', GACHIREAI_TEXT_DOMAIN ),
+				Source_Settings::source_label( 'fivech' ),
+				$community
+			);
 		}
-		if ( 'hackernews' === $source ) {
-			return 'Hacker News の投稿';
+		if ( in_array( $source, array( 'hackernews', 'mastodon' ), true ) ) {
+			/* translators: %s: 取得元の表示名 */
+			return sprintf( __( '%s の投稿', GACHIREAI_TEXT_DOMAIN ), Source_Settings::source_label( $source ) );
 		}
-		if ( 'mastodon' === $source ) {
-			return 'Mastodon の投稿';
-		}
-		return 'Reddit の r/' . $community;
+		/* translators: %s: 取得元の表示名 */
+		return sprintf( __( '%1$s の r/%2$s', GACHIREAI_TEXT_DOMAIN ), Source_Settings::source_label( 'reddit' ), $community );
 	}
 	private static function terms_context(): string {
 		$lines = array();

@@ -5,12 +5,11 @@ namespace Tonkatsutei\Gachi_Review_AI\Ec;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Yahoo_Client;
 use Tonkatsutei\Gachi_Review_AI\Article\Reuse_Interval;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Llm\Product_Identifier;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
@@ -20,27 +19,28 @@ final class Product_Selector {
 	public const EC_YAHOO = 'yahoo';
 	private const SELECTION_DEFAULTS = array(
 		self::EC_RAKUTEN => Rakuten_Client::SORT_DEFAULT,
-		self::EC_YAHOO   => Yahoo_Client::SORT_DEFAULT,
-		self::EC_AMAZON  => Amazon_Client::SORT_DEFAULT,
+		self::EC_YAHOO   => '-score',
+		self::EC_AMAZON  => 'Relevance',
 	);
 	private const SELECTIONS = array(
 		self::EC_RAKUTEN => Rakuten_Client::SORTS,
-		self::EC_YAHOO   => Yahoo_Client::SORTS,
-		self::EC_AMAZON  => Amazon_Client::SORTS,
+		self::EC_YAHOO   => array( '-score', '+price', '-price', '-review_count' ),
+		self::EC_AMAZON  => array(
+			'Relevance',
+			'Price:LowToHigh',
+			'Price:HighToLow',
+			'AvgCustomerReviews',
+			'NewestArrivals',
+			'Featured',
+		),
 	);
 	private const STATUS_MATCHED = 'matched';
 	private const MATCHED_STATUSES = array(
 		Rakuten_Client::STATUS_MATCHED,
-		Yahoo_Client::STATUS_MATCHED,
-		Amazon_Client::STATUS_MATCHED,
 	);
 	private const ERROR_STATUSES = array(
 		Rakuten_Client::STATUS_MISSING_CONFIG,
 		Rakuten_Client::STATUS_API_ERROR,
-		Yahoo_Client::STATUS_MISSING_CONFIG,
-		Yahoo_Client::STATUS_API_ERROR,
-		Amazon_Client::STATUS_MISSING_CONFIG,
-		Amazon_Client::STATUS_API_ERROR,
 	);
 	public const STATUS_SELECTED = 'selected';
 	public const STATUS_NO_HIT = 'no_hit';
@@ -59,18 +59,18 @@ final class Product_Selector {
 	private const RAW_NAME_MAX = 60;
 	private Settings $settings;
 	private Rakuten_Client $rakuten;
-	private Yahoo_Client $yahoo;
-	private Amazon_Client $amazon;
+	private ?object $yahoo = null;
+	private ?object $amazon = null;
 	private ?Product_Ledger $ledger = null;
 	private ?Site_Profile $profile = null;
 	private ?Genre_Catalog $catalog = null;
-	public function __construct( ?Settings $settings = null, ?Rakuten_Client $rakuten = null, ?Yahoo_Client $yahoo = null, ?Product_Ledger $ledger = null, ?Site_Profile $profile = null, ?Amazon_Client $amazon = null ) {
+	public function __construct( ?Settings $settings = null, ?Rakuten_Client $rakuten = null, ?object $yahoo = null, ?Product_Ledger $ledger = null, ?Site_Profile $profile = null, ?object $amazon = null ) {
 		$this->settings = $settings ?? new Settings();
 		$this->rakuten  = $rakuten ?? new Rakuten_Client();
-		$this->yahoo    = $yahoo ?? new Yahoo_Client();
-		$this->amazon   = $amazon ?? new Amazon_Client();
 		$this->ledger   = $ledger;
 		$this->profile  = $profile;
+		$this->yahoo  = $yahoo ?? Ec_Clients::instance( self::EC_YAHOO );
+		$this->amazon = $amazon ?? Ec_Clients::instance( self::EC_AMAZON );
 	}
 	private function ledger(): Product_Ledger {
 		if ( null === $this->ledger ) {
@@ -86,7 +86,7 @@ final class Product_Selector {
 	}
 	public function ec(): string {
 		$ec = self::normalize_ec( (string) ( $this->group()['ec'] ?? self::EC_RAKUTEN ) );
-		return Status::capabilities()->can_use_ec( $ec ) ? $ec : self::EC_RAKUTEN;
+		return Features::capabilities()->can_use_ec( $ec ) ? $ec : self::EC_RAKUTEN;
 	}
 	public static function normalize_ec( string $ec ): string {
 		$known = array( self::EC_AMAZON, self::EC_RAKUTEN, self::EC_YAHOO );
@@ -110,9 +110,12 @@ final class Product_Selector {
 		return self::SELECTIONS[ $ec ] ?? array();
 	}
 	private static function amazon_uses_sorts( ?Settings $settings ): bool {
+		if ( ! Ec_Clients::has( self::EC_AMAZON ) ) {
+			return false;
+		}
 		$settings = $settings ?? new Settings();
 		$amazon   = (array) $settings->get( self::EC_AMAZON, array() );
-		return Amazon_Client::BACKEND_CREATORS === Amazon_Client::backend( $amazon );
+		return Ec_Clients::AMAZON_BACKEND_CREATORS === Ec_Clients::amazon_backend( $amazon );
 	}
 	public static function selection_default( string $ec, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
@@ -127,11 +130,14 @@ final class Product_Selector {
 	}
 	public static function sort_slug( string $ec, string $selection, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
+		if ( ! Ec_Clients::has( $ec ) ) {
+			return Rakuten_Client::sort_slug( $selection );
+		}
 		if ( self::EC_AMAZON === $ec ) {
-			return self::amazon_uses_sorts( $settings ) ? Amazon_Client::sort_slug( $selection ) : '';
+			return self::amazon_uses_sorts( $settings ) ? Ec_Clients::amazon_sort_slug( $selection ) : '';
 		}
 		return self::EC_YAHOO === $ec
-			? Yahoo_Client::sort_slug( $selection )
+			? Ec_Clients::yahoo_sort_slug( $selection )
 			: Rakuten_Client::sort_slug( $selection );
 	}
 	public static function selection_description( string $ec, ?Settings $settings = null ): string {
@@ -175,16 +181,19 @@ final class Product_Selector {
 	public static function availability_of( string $ec, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
 		$settings = $settings ?? new Settings();
+		if ( ! Ec_Clients::has( $ec ) ) {
+			return self::AVAILABILITY_MISSING_CONFIG;
+		}
 		if ( self::EC_AMAZON === $ec ) {
 			$amazon = (array) $settings->get( self::EC_AMAZON, array() );
-			if ( Amazon_Client::BACKEND_FREE_AMZN === Amazon_Client::backend( $amazon ) ) {
+			if ( Ec_Clients::AMAZON_BACKEND_FREE_AMZN === Ec_Clients::amazon_backend( $amazon ) ) {
 				return self::has_affiliate_credential( $ec, $settings )
 					? self::AVAILABILITY_READY
 					: self::AVAILABILITY_MISSING_AFFILIATE;
 			}
 			if (
-				'' === trim( (string) ( $amazon[ Amazon_Client::CLIENT_ID ] ?? '' ) )
-				|| '' === trim( (string) ( $amazon[ Amazon_Client::CLIENT_SECRET ] ?? '' ) )
+				'' === trim( (string) ( $amazon[ Ec_Clients::AMAZON_CLIENT_ID ] ?? '' ) )
+				|| '' === trim( (string) ( $amazon[ Ec_Clients::AMAZON_CLIENT_SECRET ] ?? '' ) )
 			) {
 				return self::AVAILABILITY_MISSING_CONFIG;
 			}
@@ -262,6 +271,9 @@ final class Product_Selector {
 		return '';
 	}
 	private static function selection_labels( string $ec, ?Settings $settings = null ): array {
+		if ( ! Ec_Clients::has( $ec ) ) {
+			$ec = self::EC_RAKUTEN;
+		}
 		if ( self::EC_AMAZON === self::normalize_ec( $ec ) ) {
 			if ( ! self::amazon_uses_sorts( $settings ) ) {
 				return array(
@@ -269,12 +281,12 @@ final class Product_Selector {
 				);
 			}
 			return array(
-				Amazon_Client::SORT_RELEVANCE  => __( 'おすすめ順', GACHIREAI_TEXT_DOMAIN ),
-				Amazon_Client::SORT_PRICE_ASC  => __( '価格の安い順', GACHIREAI_TEXT_DOMAIN ),
-				Amazon_Client::SORT_PRICE_DESC => __( '価格の高い順', GACHIREAI_TEXT_DOMAIN ),
-				Amazon_Client::SORT_RATING     => __( 'レビュー評価の高い順', GACHIREAI_TEXT_DOMAIN ),
-				Amazon_Client::SORT_NEWEST     => __( '新着順', GACHIREAI_TEXT_DOMAIN ),
-				Amazon_Client::SORT_FEATURED   => __( '注目順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_RELEVANCE  => __( 'おすすめ順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_PRICE_ASC  => __( '価格の安い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_PRICE_DESC => __( '価格の高い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_RATING     => __( 'レビュー評価の高い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_NEWEST     => __( '新着順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Clients::AMAZON_SORT_FEATURED   => __( '注目順', GACHIREAI_TEXT_DOMAIN ),
 			);
 		}
 		if ( self::EC_YAHOO === self::normalize_ec( $ec ) ) {
@@ -496,6 +508,9 @@ final class Product_Selector {
 		);
 	}
 	private function search_page( string $ec, string $query, string $sort, string $genre_id, int $hits, int $page ): array {
+		if ( ! Ec_Clients::has( $ec ) ) {
+			$ec = self::EC_RAKUTEN;
+		}
 		try {
 			if ( self::EC_AMAZON === $ec ) {
 				return $this->amazon->search_products( (array) $this->settings->get( self::EC_AMAZON, array() ), $query, $sort, $hits, $genre_id );

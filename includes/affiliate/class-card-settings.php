@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Card_Settings {
@@ -33,7 +33,7 @@ final class Card_Settings {
 			? (string) $raw[ self::KEY_PATTERN ]
 			: '';
 		$pattern = Box_Renderer::normalize_pattern( $pattern );
-		if ( ! Status::capabilities()->can_use_card_pattern( $pattern ) ) {
+		if ( ! Features::capabilities()->can_use_card_pattern( $pattern ) ) {
 			$pattern = Box_Renderer::DEFAULT_PATTERN;
 		}
 		return array(
@@ -47,7 +47,7 @@ final class Card_Settings {
 				? (string) $card[ self::KEY_PATTERN ]
 				: ''
 		);
-		if ( ! Status::capabilities()->can_use_card_pattern( $pattern ) ) {
+		if ( ! Features::capabilities()->can_use_card_pattern( $pattern ) ) {
 			$pattern = Box_Renderer::DEFAULT_PATTERN;
 		}
 		return $pattern;
@@ -115,12 +115,12 @@ final class Card_Settings {
 		return '1' === $value ? '1' : '0';
 	}
 	public static function enabled_ecs( Settings $settings ): array {
-		if ( gachireai_is_free_build() ) {
-			return array( Product_Selector::EC_RAKUTEN );
-		}
 		$toggles = self::toggles( $settings );
 		$enabled = array();
 		foreach ( self::ec_toggle_keys() as $ec => $key ) {
+			if ( ! Ec_Clients::has( (string) $ec ) ) {
+				continue;
+			}
 			if ( '0' !== $toggles[ $key ] ) {
 				$enabled[] = (string) $ec;
 			}

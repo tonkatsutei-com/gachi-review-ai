@@ -1,0 +1,113 @@
+
+.gachireai-license-id {
+	width: 15rem;
+}
+.gachireai-license-status {
+	margin-left: 0.5rem;
+	font-weight: 600;
+}
+.gachireai-license-status-note {
+	margin-left: 0.5rem;
+	font-weight: 600;
+}
+.gachireai-license-status-note--warning {
+	color: #b85e00;
+}
+.gachireai-license-status-note--error {
+	color: #c00000;
+}
+.gachireai-license-matrix {
+	border-collapse: collapse;
+}
+.gachireai-license-matrix th,
+.gachireai-license-matrix td {
+	vertical-align: middle;
+}
+.gachireai-license-matrix thead th:not(:first-child) {
+	text-align: center;
+}
+.gachireai-license-matrix__free {
+	background-color: #e6f0fc;
+}
+.gachireai-license-matrix__basic {
+	background-color: #edf7f1;
+}
+.gachireai-license-matrix__pro {
+	background-color: #f7ecf9;
+}
+.gachireai-license-matrix thead th {
+	border-bottom: 2px solid #c3c4c7;
+}
+.gachireai-license-matrix tbody th,
+.gachireai-license-matrix tbody td {
+	border-top: 1px solid #dcdcde;
+}
+.gachireai-license-matrix__badge {
+	display: inline-block;
+	margin-right: 6px;
+	padding: 1px 7px;
+	border-radius: 9px;
+	background-color: #2271b1;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	vertical-align: middle;
+}
+.gachireai-license-matrix__cell::before,
+.gachireai-license-matrix__mark::before {
+	display: inline-block;
+	width: 1.4em;
+	font-size: 1.2em;
+	font-weight: 800;
+	line-height: 1;
+	text-align: center;
+	-webkit-text-stroke: 0.4px currentColor;
+}
+.gachireai-license-matrix__cell--full::before,
+.gachireai-license-matrix__mark--full::before {
+	content: "○";
+	color: #00701a;
+}
+.gachireai-license-matrix__cell--partial::before,
+.gachireai-license-matrix__mark--partial::before {
+	content: "△";
+	color: #b85e00;
+}
+.gachireai-license-matrix__cell--none::before,
+.gachireai-license-matrix__mark--none::before {
+	content: "×";
+	color: #c00000;
+}
+.gachireai-license-matrix__legend-item {
+	white-space: nowrap;
+}
+.gachireai-license-matrix__legend-item + .gachireai-license-matrix__legend-item::before {
+	content: "／";
+	margin: 0 8px;
+	color: #646970;
+}
+.gachireai-license-matrix__legend,
+.gachireai-license-matrix__note {
+	margin: 10px 0 0;
+	font-size: 12px;
+	line-height: 1.6;
+	color: #50575e;
+}
+.gachireai-license-matrix__note {
+	margin-top: 4px;
+}
+.gachireai-site-create__checks {
+	display: flex;
+	flex-direction: column;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.gachireai-site-create__check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}

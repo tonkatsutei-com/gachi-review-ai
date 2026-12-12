@@ -33,7 +33,7 @@
 						<p class="submit">
 							<button type="submit" class="button button-primary"><?php echo wp_kses_post( $section['save_label'] ?? '' ); ?></button>
 							<?php if ( ! empty( $section['status_text'] ) ) : ?>
-								<span class="description gachireai-scraping-status"><?php echo wp_kses_post( $section['status_text'] ); ?></span>
+								<span class="description gachireai-source-status"><?php echo wp_kses_post( $section['status_text'] ); ?></span>
 							<?php endif; ?>
 						</p>
 						<?php if ( ! empty( $section['messages'] ) ) : ?>

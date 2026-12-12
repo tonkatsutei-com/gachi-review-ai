@@ -108,7 +108,10 @@ final class Price_Refresher {
 			return ( new Rakuten_Client() )->lookup( $item_code, $settings );
 		}
 		if ( Product_Selector::EC_YAHOO === $provider ) {
-			return ( new Yahoo_Client() )->lookup( $item_code, $settings );
+			$client = Ec_Clients::instance( Product_Selector::EC_YAHOO );
+			if ( null !== $client && method_exists( $client, 'lookup' ) ) {
+				return (array) $client->lookup( $item_code, $settings );
+			}
 		}
 		return array(
 			'status'  => self::STATUS_UNSUPPORTED,

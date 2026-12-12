@@ -7,9 +7,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Yahoo_Client;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Genre_Catalog {
 	public const STATUS_OK = 'ok';
@@ -37,21 +36,21 @@ final class Genre_Catalog {
 	);
 	private const ROOTS = array(
 		Product_Selector::EC_RAKUTEN => Rakuten_Client::GENRE_ROOT,
-		Product_Selector::EC_YAHOO   => Yahoo_Client::CATEGORY_ROOT,
+		Product_Selector::EC_YAHOO   => '1',
 		Product_Selector::EC_AMAZON  => '',
 	);
 	private Settings $settings;
 	private Rakuten_Client $rakuten;
-	private Yahoo_Client $yahoo;
+	private ?object $yahoo = null;
 	private Product_Selector $selector;
-	private ?Amazon_Category_Gateway $gateway = null;
-	private Amazon_Client $amazon;
-	public function __construct( ?Settings $settings = null, ?Rakuten_Client $rakuten = null, ?Yahoo_Client $yahoo = null, ?Product_Selector $selector = null, ?Amazon_Client $amazon = null ) {
+	private ?object $gateway = null;
+	private ?object $amazon = null;
+	public function __construct( ?Settings $settings = null, ?Rakuten_Client $rakuten = null, ?object $yahoo = null, ?Product_Selector $selector = null, ?object $amazon = null ) {
 		$this->settings = $settings ?? new Settings();
 		$this->rakuten  = $rakuten ?? new Rakuten_Client();
-		$this->yahoo    = $yahoo ?? new Yahoo_Client();
+		$this->yahoo  = $yahoo ?? Ec_Clients::instance( Product_Selector::EC_YAHOO );
+		$this->amazon = $amazon ?? Ec_Clients::instance( Product_Selector::EC_AMAZON );
 		$this->selector = $selector ?? new Product_Selector( $this->settings, $this->rakuten, $this->yahoo );
-		$this->amazon   = $amazon ?? new Amazon_Client();
 	}
 	public function ec(): string {
 		return $this->selector->ec();
@@ -164,6 +163,9 @@ final class Genre_Catalog {
 	public function known( string $ec, int $limit = 0 ): array {
 		global $wpdb;
 		$ec = Product_Selector::normalize_ec( $ec );
+		if ( ! Ec_Clients::has( $ec ) ) {
+			$ec = Product_Selector::EC_RAKUTEN;
+		}
 		if ( Product_Selector::EC_AMAZON === $ec ) {
 			$nodes = $this->amazon_nodes();
 			return $limit > 0 ? array_slice( $nodes, 0, $limit ) : $nodes;
@@ -252,6 +254,9 @@ final class Genre_Catalog {
 	public function children( string $ec, string $parent_id ): array {
 		global $wpdb;
 		$ec  = Product_Selector::normalize_ec( $ec );
+		if ( ! Ec_Clients::has( $ec ) ) {
+			$ec = Product_Selector::EC_RAKUTEN;
+		}
 		$nav = $this->nav_parent( $ec, $parent_id );
 		if ( Product_Selector::EC_AMAZON === $ec ) {
 			return $this->amazon_children( $nav );
@@ -277,6 +282,9 @@ final class Genre_Catalog {
 	}
 	public function find( string $ec, string $genre_id ): array {
 		$ec = Product_Selector::normalize_ec( $ec );
+		if ( ! Ec_Clients::has( $ec ) ) {
+			$ec = Product_Selector::EC_RAKUTEN;
+		}
 		if ( Product_Selector::EC_AMAZON === $ec ) {
 			return $this->amazon_find( $genre_id );
 		}
@@ -525,7 +533,7 @@ final class Genre_Catalog {
 		return $summary;
 	}
 	private function fetch( string $ec, string $parent_id ): array {
-		if ( Product_Selector::EC_YAHOO === $ec ) {
+		if ( Product_Selector::EC_YAHOO === $ec && null !== $this->yahoo ) {
 			return $this->yahoo->categories( (array) $this->settings->get( 'yahoo', array() ), $parent_id );
 		}
 		return $this->rakuten->genres( (array) $this->settings->get( 'rakuten', array() ), $parent_id );
@@ -597,7 +605,7 @@ final class Genre_Catalog {
 				);
 			}
 		}
-		if ( Amazon_Client::BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$settings = (array) $this->settings->get( 'amazon', array() );
 			$raw      = $this->amazon->browse_nodes( $settings, array( $genre_id ), 'ancestor' );
 			if ( array() !== $raw ) {
@@ -623,8 +631,9 @@ final class Genre_Catalog {
 			}
 			return array();
 		}
+		$gateway  = $this->gateway();
 		try {
-			$resolved = $this->gateway()->resolve( $genre_id );
+			$resolved = null !== $gateway ? $gateway->resolve( $genre_id ) : array();
 		} catch ( \RuntimeException $e ) {
 			$resolved = array();
 		}
@@ -646,28 +655,37 @@ final class Genre_Catalog {
 			return $nodes;
 		}
 		$nodes = array();
-		if ( Amazon_Client::BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$nodes = $this->amazon_direct_tree();
 		} else {
-			try {
-				$nodes = $this->gateway()->tree();
-			} catch ( \RuntimeException $e ) {
-				$nodes = array();
+			$gateway = $this->gateway();
+			if ( null !== $gateway ) {
+				try {
+					$nodes = $gateway->tree();
+				} catch ( \RuntimeException $e ) {
+					$nodes = array();
+				}
 			}
 		}
 		return $nodes;
 	}
 	private function amazon_backend(): string {
-		return Amazon_Client::backend( (array) $this->settings->get( 'amazon', array() ) );
+		if ( ! Ec_Clients::has( Product_Selector::EC_AMAZON ) ) {
+			return '';
+		}
+		return Ec_Clients::amazon_backend( (array) $this->settings->get( 'amazon', array() ) );
 	}
 	public function depth_limit( string $ec ): int {
 		if ( Product_Selector::EC_AMAZON !== Product_Selector::normalize_ec( $ec ) ) {
 			return 0;
 		}
-		if ( Amazon_Client::BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			return 0;
 		}
-		return Amazon_Category_Gateway::LEVEL_MAX;
+		if ( ! Amazon_Category_Clients::is_available() ) {
+			return 0;
+		}
+		return Amazon_Category_Clients::LEVEL_MAX;
 	}
 	private const AMAZON_EXCLUDED_NAMES = array(
 		'Arborist Merchandising Root',
@@ -739,9 +757,13 @@ final class Genre_Catalog {
 		if ( is_array( $cached ) ) {
 			return $cached;
 		}
-		$tree = array();
+		$tree    = array();
+		$gateway = $this->gateway();
+		if ( null === $gateway ) {
+			return array();
+		}
 		try {
-			foreach ( $this->gateway()->children( '', 1 ) as $level1 ) {
+			foreach ( $gateway->children( '', 1 ) as $level1 ) {
 				$tree[] = array(
 					'genre_id'  => (string) $level1['id'],
 					'name'      => (string) $level1['name'],
@@ -879,7 +901,7 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( Amazon_Client::BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$cached = get_transient( self::AMAZON_KIDS_CACHE_PREFIX . md5( $parent_id ) );
 			if ( is_array( $cached ) ) {
 				return $cached;
@@ -910,7 +932,7 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( Amazon_Client::BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$settings = (array) $this->settings->get( 'amazon', array() );
 			$children = array();
 			foreach ( $this->amazon->browse_nodes( $settings, array( $parent_id ), 'children' ) as $node ) {
@@ -923,12 +945,16 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( $child_level > Amazon_Category_Gateway::LEVEL_MAX ) {
+		if ( $child_level > Amazon_Category_Clients::LEVEL_MAX ) {
+			return array();
+		}
+		$gateway = $this->gateway();
+		if ( null === $gateway ) {
 			return array();
 		}
 		try {
 			$children = array();
-			foreach ( $this->gateway()->children( $parent_id, $child_level ) as $child ) {
+			foreach ( $gateway->children( $parent_id, $child_level ) as $child ) {
 				$children[] = array(
 					'genre_id' => (string) $child['id'],
 					'name'     => (string) $child['name'],
@@ -940,9 +966,9 @@ final class Genre_Catalog {
 			return array();
 		}
 	}
-	private function gateway(): Amazon_Category_Gateway {
+	private function gateway(): ?object {
 		if ( null === $this->gateway ) {
-			$this->gateway = new Amazon_Category_Gateway();
+			$this->gateway = Amazon_Category_Clients::instance();
 		}
 		return $this->gateway;
 	}

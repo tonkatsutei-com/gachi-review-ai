@@ -5,9 +5,9 @@ namespace Tonkatsutei\Gachi_Review_AI;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
 class Settings {
 	public const OPTION_KEY = 'gachireai_settings';
 	public const COMMON_GROUPS = array( 'rakuten', 'amazon', 'yahoo', 'llm', 'jev', 'image', 'youtube', 'mastodon' );
@@ -128,7 +128,7 @@ class Settings {
 		}
 		$list = array();
 		foreach ( $raw as $service ) {
-			if ( is_scalar( $service ) && Service_Catalog::exists( (string) $service ) ) {
+			if ( is_scalar( $service ) && Source_Clients::service_exists( (string) $service ) ) {
 				$list[] = (string) $service;
 			}
 		}
@@ -141,7 +141,7 @@ class Settings {
 		return ! in_array( $service, $this->scraping_overrides(), true );
 	}
 	public function set_scraping_override( string $service, bool $override ): void {
-		if ( ! Service_Catalog::exists( $service ) ) {
+		if ( ! Source_Clients::service_exists( $service ) ) {
 			return;
 		}
 		$list = $this->scraping_overrides();
@@ -320,7 +320,7 @@ class Settings {
 			? Image_Catalog::pattern_for_category( $value( $image, 'pattern', '' ), $style )
 			: '';
 		return array(
-			'provider'     => $value( $image, 'provider', 'cloudflare' ),
+			'provider'     => $value( $image, 'provider', Image_Catalog::default_provider() ),
 			'api_key'      => $value( $image, 'api_key', '' ),
 			'account_id'   => $value( $image, 'account_id', '' ),
 			'model'        => $value( $image, 'model', '' ),

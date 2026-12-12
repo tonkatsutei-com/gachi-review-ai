@@ -12,7 +12,7 @@
 <!-- wp:paragraph --><p>取得したデータを無期限に保存することはありません。収集から一定期間（既定 30 日）を過ぎたものは、順次削除しています。</p><!-- /wp:paragraph -->
 <!-- wp:paragraph --><p>当サイトの YouTube データの取り扱いは、YouTube 利用規約および YouTube API サービス利用規約に従います。</p><!-- /wp:paragraph -->
 <!-- wp:heading --><h2 class="wp-block-heading">レビューの収集について</h2><!-- /wp:heading -->
-<!-- wp:paragraph --><p>当サイトは、レビュー記事の参考情報として、各種サービスの公開情報（Reddit・5ちゃんねる・Hacker News・Mastodon 等）を、各サービスが提供する公式 API や公開データを通じて収集する場合があります。</p><!-- /wp:paragraph -->
+<!-- wp:paragraph --><p>当サイトは、レビュー記事の参考情報として、各種サービスの公開情報を、各サービスが提供する公式 API や公開データを通じて収集する場合があります。</p><!-- /wp:paragraph -->
 <!-- wp:paragraph --><p>取得したデータは、記事の作成・編集の参考としてのみ利用し、第三者へ提供することはありません。</p><!-- /wp:paragraph -->
 <!-- wp:paragraph --><p>取得したデータを無期限に保存することはありません。収集から一定期間（既定 30 日）を過ぎたものは、順次削除しています。</p><!-- /wp:paragraph -->
 <!-- wp:paragraph --><p>各データの取り扱いは、それぞれのサービスが定める利用規約に従います。</p><!-- /wp:paragraph -->

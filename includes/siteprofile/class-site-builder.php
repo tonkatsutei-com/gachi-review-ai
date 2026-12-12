@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\SiteProfile;
-use Tonkatsutei\Gachi_Review_AI\Admin\Maintenance;
+use Tonkatsutei\Gachi_Review_AI\Admin\Admin_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Ai_Review;
 use Tonkatsutei\Gachi_Review_AI\Article\Article_Generator;
@@ -12,11 +12,12 @@ use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Image\Favicon;
-use Tonkatsutei\Gachi_Review_AI\Image\Manager as Image_Manager;
+use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Profile as Image_Profile;
 use Tonkatsutei\Gachi_Review_AI\Image\Top_Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
 use Tonkatsutei\Gachi_Review_AI\Settings;
+use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -46,16 +47,12 @@ final class Site_Builder {
 		if ( array() === $this->available_ecs() ) {
 			$errors[] = __( 'メインECに使える EC がありません（ASP設定タブで接続テストに合格してください）。', GACHIREAI_TEXT_DOMAIN );
 		}
-		if ( ! Image_Manager::is_available( (array) $store->image(), $store ) ) {
-			$errors[] = __( '画像生成AIが使える状態ではありません（AI設定タブの画像生成AI）。', GACHIREAI_TEXT_DOMAIN );
+		if ( ! Image_Clients::manager_available( (array) $store->image(), $store ) ) {
+			$errors[] = __( '画像生成が使える状態ではありません（AI設定タブの画像生成）。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return $errors;
 	}
 	public function build( string $theme, string $ec_choice, string $type_choice, string $article_choice, array $maintenance = array(), ?callable $progress = null ): array {
-		if ( function_exists( 'set_time_limit' ) ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			@set_time_limit( self::TIME_LIMIT );
-		}
 		$theme = trim( $theme );
 		Event_Logger::record(
 			Event_Logger::TYPE_SYSTEM,
@@ -77,16 +74,19 @@ final class Site_Builder {
 				array( 'errors' => $errors )
 			);
 			throw new \RuntimeException(
-				implode(
-					"\n",
-					array_merge(
-						array( esc_html__( '設定に不備があるため中止しました（サイトは作成していません）。', GACHIREAI_TEXT_DOMAIN ) ),
-						array_map( static fn( string $error ): string => '・' . $error, $errors )
+				esc_html(
+					implode(
+						"\n",
+						array_merge(
+							array( esc_html__( '設定に不備があるため中止しました（サイトは作成していません）。', GACHIREAI_TEXT_DOMAIN ) ),
+							array_map( static fn( string $error ): string => '・' . $error, $errors )
+						)
 					)
 				)
 			);
 		}
 		$this->notify( $progress, __( '設定を確認しました。', GACHIREAI_TEXT_DOMAIN ), 1 );
+		Time_Limit::begin( self::TIME_LIMIT );
 		try {
 			$ec      = $this->resolve_ec( $ec_choice );
 			$type    = $this->resolve_type( $type_choice, $ec );
@@ -152,6 +152,8 @@ final class Site_Builder {
 				)
 			);
 			throw $e;
+		} finally {
+			Time_Limit::end();
 		}
 	}
 	private function build_in_site( string $theme, string $ec, string $type, string $article, array $profile_parts, int $user_id, array $maintenance = array(), ?callable $progress = null ): array {
@@ -243,7 +245,10 @@ final class Site_Builder {
 		}
 		if ( ! empty( $maintenance['theme_settings'] ) ) {
 			$this->notify( $progress, __( 'Cocoon の推奨設定を適用中...', GACHIREAI_TEXT_DOMAIN ), 6 );
-			( new Maintenance() )->apply_theme_settings();
+			$site_construction = Admin_Clients::site_construction();
+			if ( null !== $site_construction ) {
+				$site_construction->apply_theme_settings();
+			}
 		}
 		$this->notify( $progress, __( '最初の記事を生成・公開中...', GACHIREAI_TEXT_DOMAIN ), 7 );
 		$first_post = $this->generate_first_post( $user_id );
@@ -270,7 +275,10 @@ final class Site_Builder {
 		);
 	}
 	private function apply_maintenance( array $maintenance ): void {
-		$maintenance_api = new Maintenance();
+		$maintenance_api = Admin_Clients::site_construction();
+		if ( null === $maintenance_api ) {
+			return;
+		}
 		if ( ! empty( $maintenance['install_theme'] ) && ! $maintenance_api->is_cocoon_active() ) {
 			$maintenance_api->install_and_activate_theme();
 			$maintenance_api->update_theme_if_available();
@@ -341,7 +349,7 @@ final class Site_Builder {
 	private function generate_profile_parts( string $theme, string $type ): array {
 		$generator = new Site_Generator();
 		if ( ! $generator->is_available() ) {
-			throw new \RuntimeException( Site_Generator::unavailable_message() );
+			throw new \RuntimeException( esc_html( Site_Generator::unavailable_message() ) );
 		}
 		$context = array(
 			'site_type' => $type,
@@ -492,11 +500,10 @@ final class Site_Builder {
 	private function delete_sample_content(): void {
 		$posts = get_posts(
 			array(
-				'post_type'        => array( 'post', 'page' ),
-				'post_status'      => 'any',
-				'numberposts'      => -1,
-				'fields'           => 'ids',
-				'suppress_filters' => true,
+				'post_type'   => array( 'post', 'page' ),
+				'post_status' => 'any',
+				'numberposts' => -1,
+				'fields'      => 'ids',
 			)
 		);
 		$samples = array( 'hello-world', 'sample-page' );
@@ -517,7 +524,7 @@ final class Site_Builder {
 				sprintf(
 					/* translators: %s: エラーメッセージ */
 					esc_html__( '子サイトの作成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
-					$blog_id->get_error_message()
+					esc_html( $blog_id->get_error_message() )
 				)
 			);
 		}
@@ -582,7 +589,7 @@ final class Site_Builder {
 				sprintf(
 					/* translators: %s: EC 名 */
 					esc_html__( 'メインEC「%s」は接続テストに合格していないため使えません。', GACHIREAI_TEXT_DOMAIN ),
-					(string) ( self::ec_labels()[ $ec ] ?? $ec )
+					esc_html( (string) ( self::ec_labels()[ $ec ] ?? $ec ) )
 				)
 			);
 		}

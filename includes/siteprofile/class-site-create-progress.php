@@ -57,9 +57,13 @@ final class Site_Create_Progress {
 		}
 		$dir = rtrim( $basedir, '/\\' ) . '/' . self::DIRNAME;
 		if ( is_dir( $dir ) ) {
+			Generate_Progress::ensure_directory_guard( $dir );
 			return $dir;
 		}
 		$created = function_exists( 'wp_mkdir_p' ) ? (bool) wp_mkdir_p( $dir ) : false;
+		if ( $created ) {
+			Generate_Progress::ensure_directory_guard( $dir );
+		}
 		return $created ? $dir : '';
 	}
 }

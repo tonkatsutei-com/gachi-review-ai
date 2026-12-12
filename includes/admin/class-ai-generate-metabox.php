@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Article\Batch_Generator;
 use Tonkatsutei\Gachi_Review_AI\Article\Generate_Progress;
 use Tonkatsutei\Gachi_Review_AI\Setup_Progress;
+use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 final class Ai_Generate_Metabox extends Screen {
 	public const AJAX_ACTION = 'gachireai_generate_from_editor';
 	private const NONCE_ACTION = 'gachireai_generate_from_editor';
@@ -61,12 +62,10 @@ final class Ai_Generate_Metabox extends Screen {
 	}
 	public function ajax_generate(): void {
 		$this->guard_ajax( self::NONCE_ACTION );
-		if ( function_exists( 'set_time_limit' ) ) {
-			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			@set_time_limit( 300 );
-		}
+		Time_Limit::begin( 300 );
 		$progress = new Setup_Progress();
 		if ( ! $progress->all_complete() ) {
+			Time_Limit::end();
 			$this->send_form_html(
 				fn(): string => $this->render_template_string( 'admin/ai-generate-metabox', $this->model() ),
 				array(
@@ -88,6 +87,7 @@ final class Ai_Generate_Metabox extends Screen {
 		} elseif ( null !== $failure ) {
 			$extra['open_result'] = true;
 		}
+		Time_Limit::end();
 		$this->send_form_html(
 			fn(): string => $this->render_template_string( 'admin/ai-generate-metabox', $this->model( $failure ) ),
 			$extra

@@ -5,16 +5,26 @@ namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Box_Renderer {
 	public const DEFAULT_PATTERN = 'p01';
 	public const DISCLOSURE = '本記事にはアフィリエイトリンクが含まれます。商品の購入により、当サイトが報酬を受け取ることがあります。';
 	public static function patterns(): array {
 		$labels = array();
-		for ( $i = 1; $i <= 10; $i++ ) {
-			$labels[ sprintf( 'p%02d', $i ) ] = sprintf( '%02d', $i );
+		foreach ( self::pattern_keys() as $key ) {
+			$labels[ $key ] = substr( $key, 1 );
 		}
-		return $labels;
+		$allowed  = Features::capabilities()->allowed_card_patterns();
+		$filtered = array_intersect_key( $labels, array_flip( $allowed ) );
+		return array() === $filtered ? $labels : $filtered;
+	}
+	public static function pattern_keys(): array {
+		$keys = array();
+		for ( $i = 1; $i <= 10; $i++ ) {
+			$keys[] = sprintf( 'p%02d', $i );
+		}
+		return $keys;
 	}
 	public static function all_patterns(): array {
 		return self::patterns();
@@ -54,7 +64,6 @@ final class Box_Renderer {
 		}
 		$link = self::product_link( $item, $plain_links );
 		$buttons = array();
-		$free = gachireai_is_free_build();
 		foreach ( $searches as $search ) {
 			$url = trim( (string) ( $search['url'] ?? '' ) );
 			if ( '' === $url ) {
@@ -62,8 +71,7 @@ final class Box_Renderer {
 			}
 			$icon  = trim( (string) ( $search['icon'] ?? '' ) );
 			$label = (string) ( $search['label'] ?? '' );
-			if ( $free ) {
-				$icon  = '';
+			if ( '' === $icon ) {
 				/* translators: %s: EC の表示名（例: 楽天市場） */
 				$label = sprintf( __( '%sで検索', GACHIREAI_TEXT_DOMAIN ), $label );
 			}

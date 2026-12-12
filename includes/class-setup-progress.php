@@ -5,17 +5,16 @@ namespace Tonkatsutei\Gachi_Review_AI;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+use Tonkatsutei\Gachi_Review_AI\Admin\Admin_Clients;
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Article\Cron_Schedule;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Use;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Store;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
 final class Setup_Progress {
@@ -35,8 +34,8 @@ final class Setup_Progress {
 			$this->tab( Tabs::TAB_ASP, $this->asp_sections() ),
 			$this->tab( Tabs::TAB_LLM, $this->ai_sections() ),
 		);
-		if ( ! gachireai_is_free_build() ) {
-			$tabs[] = $this->tab( Tabs::TAB_SCRAPING, $this->scraping_sections() );
+		if ( Admin_Clients::is_available( Admin_Clients::ROLE_SCRAPING_SETTINGS ) ) {
+			$tabs[] = $this->tab( Tabs::TAB_SCRAPING, Admin_Clients::progress_scraping_sections() );
 		}
 		$tabs[] = $this->tab( Tabs::TAB_SITE, $this->site_sections() );
 		$tabs[] = $this->tab( Tabs::TAB_ARTICLE, $this->article_sections() );
@@ -98,7 +97,7 @@ final class Setup_Progress {
 		return $this->is_basis_complete();
 	}
 	public function can_auto_post(): bool {
-		return Status::capabilities()->can_auto_post();
+		return Features::capabilities()->can_auto_post();
 	}
 	private function ai_sections(): array {
 		$settings = $this->settings();
@@ -112,22 +111,14 @@ final class Setup_Progress {
 				Api_Affiliate::llm_section_key()
 			),
 		);
-		if ( ! gachireai_is_free_build() ) {
+		foreach ( Admin_Clients::progress_ai_rows( $settings ) as $row ) {
 			$sections[] = $this->section(
-				__( '判定AI', GACHIREAI_TEXT_DOMAIN ),
+				(string) ( $row['label'] ?? '' ),
 				'',
-				Connection_Status::is_verified( 'jev', $settings ),
-				$this->verified_note( 'jev', __( '未設定ではレビューが判定されません。', GACHIREAI_TEXT_DOMAIN ) ),
+				(bool) ( $row['saved'] ?? false ),
+				(string) ( $row['note'] ?? '' ),
 				1,
-				'jev'
-			);
-			$sections[] = $this->section(
-				__( '画像生成AI', GACHIREAI_TEXT_DOMAIN ),
-				'',
-				Connection_Status::is_verified( 'image', $settings ),
-				$this->verified_note( 'image', '' ),
-				1,
-				'image'
+				(string) ( $row['target'] ?? '' )
 			);
 		}
 		return $sections;
@@ -149,17 +140,20 @@ final class Setup_Progress {
 				'ec'
 			),
 		);
-		$free  = gachireai_is_free_build();
-		$slugs = $free
-			? array( Product_Selector::EC_RAKUTEN )
-			: array( Product_Selector::EC_RAKUTEN, Product_Selector::EC_AMAZON, Product_Selector::EC_YAHOO );
+		$slugs = array_values(
+			array_intersect(
+				array( Product_Selector::EC_RAKUTEN, Product_Selector::EC_AMAZON, Product_Selector::EC_YAHOO ),
+				array_keys( Ec_Clients::map() )
+			)
+		);
+		$single_ec = 1 === count( $slugs );
 		foreach ( $slugs as $index => $slug ) {
 			$sections[] = $this->section(
 				Product_Selector::ec_label( $slug ),
-				$free ? self::MARK_SINGLE : self::MARK_EC,
+				$single_ec ? self::MARK_SINGLE : self::MARK_EC,
 				Product_Selector::AVAILABILITY_READY === $this->availability_of( $slug ),
-				$free ? '' : ( 0 === $index ? __( '*2　一つ以上のECを設定すること。', GACHIREAI_TEXT_DOMAIN ) : '' ),
-				$free ? 1 : ( 0 === $index ? count( $slugs ) : 1 ),
+				$single_ec ? '' : ( 0 === $index ? __( '*2　一つ以上のECを設定すること。', GACHIREAI_TEXT_DOMAIN ) : '' ),
+				$single_ec ? 1 : ( 0 === $index ? count( $slugs ) : 1 ),
 				$slug
 			);
 		}
@@ -176,21 +170,6 @@ final class Setup_Progress {
 	}
 	private function availability_of( string $ec ): string {
 		return Product_Selector::availability_of( $ec, $this->settings() );
-	}
-	private function scraping_sections(): array {
-		$sections = array();
-		foreach ( Service_Catalog::ids() as $id ) {
-			$row        = Store::get( $id );
-			$sections[] = $this->section(
-				Service_Catalog::label( $id ),
-				'',
-				Store::is_verified( $id ),
-				'error' === (string) $row['status'] ? (string) $row['message'] : '',
-				1,
-				'scraping-' . $id
-			);
-		}
-		return $sections;
 	}
 	private function site_sections(): array {
 		$my             = $this->profile()->get_my_persona();
@@ -237,8 +216,8 @@ final class Setup_Progress {
 		$sections = array(
 			$this->section( __( '記事生成投稿設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, $this->is_article_complete(), '', 1, 'article_settings' ),
 		);
-		if ( ! gachireai_is_free_build() ) {
-			$sections[] = $this->section( __( '自動投稿設定', GACHIREAI_TEXT_DOMAIN ), '', $this->is_auto_post_saved(), '', 1, 'auto_post_settings' );
+		foreach ( Admin_Clients::progress_article_sections() as $section ) {
+			$sections[] = $section;
 		}
 		$sections[] = $this->section( __( 'アイキャッチ設定', GACHIREAI_TEXT_DOMAIN ), '', is_array( $this->settings()->get( 'image', array() ) ) && array() !== $this->settings()->get( 'image', array() ), '', 1, 'eyecatch' );
 		$sections[] = $this->section( __( '商品ボックス設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, true, '', 1, 'card_settings' );
@@ -251,16 +230,9 @@ final class Setup_Progress {
 		}
 		return '' !== (string) ( $article['article_type'] ?? '' );
 	}
-	private function is_auto_post_saved(): bool {
-		$article = $this->settings()->get( 'article', array() );
-		if ( ! is_array( $article ) ) {
-			return false;
-		}
-		return '' !== trim( (string) ( $article[ Cron_Schedule::KEY ] ?? '' ) );
-	}
 	private function review_sections(): array {
 		$sections = array();
-		if ( ! gachireai_is_free_build() ) {
+		if ( ! Features::capabilities()->is_free_distribution() ) {
 			$sections[] = $this->section(
 				__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
 				self::MARK_SINGLE,
@@ -270,7 +242,7 @@ final class Setup_Progress {
 				'ai_review'
 			);
 		}
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			$youtube_on = Source_Settings::can_collect( 'youtube' );
 			$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
 			$sections[] = $this->section(
@@ -292,9 +264,7 @@ final class Setup_Progress {
 			return $sections;
 		}
 		$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
-		$review_note = Status::is_free()
-			? __( '*3　FREE は AI 生成のみのため、実レビューの取得設定は不要です。', GACHIREAI_TEXT_DOMAIN )
-			: __( '*3　一つ以上を取得対象にすること。', GACHIREAI_TEXT_DOMAIN );
+		$review_note = Features::capabilities()->review_group_note();
 		foreach ( array( 'youtube', 'mastodon' ) as $group ) {
 			if ( Connection_Status::is_revoked( $group, $this->settings() ) ) {
 				$review_note .= ' ' . Connection_Status::revocation_message();
@@ -303,7 +273,7 @@ final class Setup_Progress {
 		$sections[] = $this->section(
 			__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
 			self::MARK_ANY,
-			Source_Settings::any_source_enabled() || Status::is_free(),
+			Source_Settings::any_source_enabled() || Features::capabilities()->is_free(),
 			$review_note,
 			1,
 			Source_Settings::PARTNER_GROUP

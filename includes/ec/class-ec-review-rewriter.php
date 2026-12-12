@@ -29,7 +29,7 @@ final class Ec_Review_Rewriter {
 		}
 		$targets = array();
 		foreach ( $reviews as $index => $review ) {
-			if ( ! is_array( $review ) || Ec_Review_Collector::SOURCE !== (string) ( $review['source'] ?? '' ) ) {
+			if ( ! is_array( $review ) || Ec_Review_Clients::SOURCE !== (string) ( $review['source'] ?? '' ) ) {
 				continue;
 			}
 			$text = $this->thread_text( $review );
@@ -45,7 +45,7 @@ final class Ec_Review_Rewriter {
 			return $reviews;
 		}
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$results = $this->rewrite( $mode, $product, $targets );
 		$indexes = array_keys( $targets );

@@ -24,7 +24,7 @@ final class Keyword_Proposer {
 	}
 	public function propose( array $scope, array $existing, int $want ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		if ( $want < 1 ) {
 			return array();

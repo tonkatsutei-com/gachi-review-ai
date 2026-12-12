@@ -22,7 +22,7 @@ final class YouTube_Client {
 		$api_key = trim( $api_key );
 		$query   = trim( $query );
 		if ( '' === $api_key ) {
-			throw new \RuntimeException( $this->missing_key_message() );
+			throw new \RuntimeException( esc_html( $this->missing_key_message() ) );
 		}
 		if ( '' === $query ) {
 			return array();
@@ -70,7 +70,7 @@ final class YouTube_Client {
 			'comments' => array(),
 		);
 		if ( '' === $api_key ) {
-			throw new \RuntimeException( $this->missing_key_message() );
+			throw new \RuntimeException( esc_html( $this->missing_key_message() ) );
 		}
 		if ( '' === $video_id ) {
 			return $empty;
@@ -201,7 +201,7 @@ final class YouTube_Client {
 	private function decode( $response, string $api_key ): array {
 		if ( is_wp_error( $response ) ) {
 			throw new \RuntimeException(
-				'YouTube へのリクエストに失敗しました: ' . $this->mask( $response->get_error_message(), $api_key )
+				esc_html( 'YouTube へのリクエストに失敗しました: ' . $this->mask( $response->get_error_message(), $api_key ) )
 			);
 		}
 		$raw  = (string) wp_remote_retrieve_body( $response );

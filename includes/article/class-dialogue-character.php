@@ -6,10 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Image\Manager as Image_Manager;
-use Tonkatsutei\Gachi_Review_AI\Image\Media;
-use Tonkatsutei\Gachi_Review_AI\Image\Processor;
-use Tonkatsutei\Gachi_Review_AI\Image\Prompt_Builder;
+use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager as Llm_Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
@@ -39,68 +36,26 @@ final class Dialogue_Character {
 		);
 		$fail_behavior = (string) $image['fail_behavior'];
 		if ( '' === $api_key ) {
-			$image_error = __( '画像生成AIの API キーが未設定です。', GACHIREAI_TEXT_DOMAIN );
+			$image_error = __( '画像生成の API キーが未設定です。', GACHIREAI_TEXT_DOMAIN );
 			if ( Settings::IMAGE_FAIL_ABORT === $fail_behavior ) {
-				throw new \RuntimeException( $image_error );
+				throw new \RuntimeException( esc_html( $image_error ) );
 			}
 			$result['image_error'] = $image_error;
 			$result['message']     = __( 'メンティーのキャラ設定を生成しました（画像は未生成）。', GACHIREAI_TEXT_DOMAIN );
 			return $result;
 		}
-		$builder  = new Prompt_Builder( $this->settings, $this->profile );
-		$prompt   = $builder->dialogue_mentee_prompt( $character );
-		$provider = Image_Manager::provider_for( $image, $api_key );
-		$started  = microtime( true );
 		try {
-			$generated = Image_Manager::generate(
-				$provider,
-				$prompt,
-				array(
-					'steps'           => (int) $image['steps'],
-					'aspect_ratio'    => '1:1',
-					'size'            => '1024x1024',
-					'quality'         => 'low',
-					'output_format'   => 'png',
-					'fallback_prompt' => $builder->safe_dialogue_mentee_prompt(),
-				)
+			$generated = Image_Clients::renderer(
+				'dialogue_mentee',
+				array( $this->settings, $this->profile, $character, self::SIZE ),
+				null
 			);
-			$processed = Processor::square( $generated['data'], self::SIZE );
-			$name  = $character['name'];
-			$title = '' !== $name
-				? sprintf(
-					/* translators: %s: メンティーの名前 */
-					__( '%s（メンティー）の画像', GACHIREAI_TEXT_DOMAIN ),
-					$name
-				)
-				: __( 'メンティーの画像', GACHIREAI_TEXT_DOMAIN );
-			$attachment_id = Media::store(
-				$processed,
-				'gachireai-dialogue-mentee-' . gmdate( 'Ymd-His' ) . '-' . wp_generate_password( 6, false, false ) . '.png',
-				$title,
-				$title,
-				array(
-					'_gachireai_image_kind'         => 'dialogue_mentee',
-					'_gachireai_image_prompt'       => $prompt,
-					'_gachireai_image_provider'     => (string) ( $image['provider'] ?? '' ),
-					'_gachireai_image_model'        => (string) ( $generated['model'] ?? '' ),
-					'_gachireai_image_generated_at' => time(),
-				)
-			);
-			$result['attachment_id'] = $attachment_id;
-			$result['url']           = (string) wp_get_attachment_image_url( $attachment_id, 'full' );
-			$result['message']       = __( 'メンティーを生成しました。', GACHIREAI_TEXT_DOMAIN );
-			Event_Logger::record(
-				Event_Logger::TYPE_SYSTEM,
-				Event_Logger::LEVEL_INFO,
-				__( '対話形式のメンティーを生成しました。', GACHIREAI_TEXT_DOMAIN ),
-				array(
-					'provider' => (string) ( $image['provider'] ?? '' ),
-					'model'    => (string) ( $generated['model'] ?? '' ),
-					'kind'     => 'dialogue_mentee',
-				),
-				0,
-				(int) round( ( microtime( true ) - $started ) * 1000 )
-			);
+			if ( ! is_array( $generated ) ) {
+				throw new \RuntimeException( __( 'この画像生成は利用できません。', GACHIREAI_TEXT_DOMAIN ) );
+			}
+			$result['attachment_id'] = (int) ( $generated['attachment_id'] ?? 0 );
+			$result['url']           = (string) ( $generated['url'] ?? '' );
+			$result['message']       = (string) ( $generated['message'] ?? '' );
 		} catch ( \Throwable $e ) {
 			$error_message = sprintf(
 				/* translators: %s: エラーメッセージ */
@@ -114,7 +69,11 @@ final class Dialogue_Character {
 					$error_message,
 					array( 'kind' => 'dialogue_mentee' )
 				);
-				throw new \RuntimeException( $error_message, 0, $e );
+				throw new \RuntimeException(
+					esc_html( $error_message ),
+					0,
+					$e
+				);
 			}
 			$result['image_error'] = $e->getMessage();
 			$result['message']     = __( 'メンティーのキャラ設定を生成しました（画像の生成に失敗しました）。', GACHIREAI_TEXT_DOMAIN );

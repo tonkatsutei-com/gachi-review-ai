@@ -21,7 +21,7 @@ final class Style_Proposer {
 	}
 	public function propose(): string {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$families  = Image_Catalog::families();
 		$family    = array() !== $families ? (string) array_rand( $families ) : '';
@@ -31,7 +31,7 @@ final class Style_Proposer {
 		$system = implode(
 			"\n",
 			array(
-				'あなたは画像生成AI向けの「画風」を決めるディレクターです。',
+				'あなたは画像生成向けの「画風」を決めるディレクターです。',
 				'サイト全体の画像で使う画風（どんなタッチ・技法・画材で描くか）の指定文を 1 つ提案します。',
 				'画風は「描き方のタッチ」です。被写体・構図・シーン（何を描くか）は書かないでください。',
 				'日本語で 60 文字以内。技法・画材・タッチを具体的に（例：水彩、油彩、フラットベクター、3Dレンダリング、アニメセル画、ペン画 など）。',
@@ -52,7 +52,7 @@ final class Style_Proposer {
 			return '';
 		}
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$system = implode(
 			"\n",
@@ -65,7 +65,7 @@ final class Style_Proposer {
 		try {
 			$en = $this->askLlm( $system, "Japanese art style:\n" . $text, 0.3, 200 );
 		} catch ( \Throwable $e ) {
-			throw new \RuntimeException( esc_html__( '画風の英語化に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
+			throw new \RuntimeException( esc_html__( '画風の英語化に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . esc_html( $e->getMessage() ) );
 		}
 		if ( '' === $en ) {
 			throw new \RuntimeException( esc_html__( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
@@ -85,7 +85,7 @@ final class Style_Proposer {
 			)
 		);
 		} catch ( \Throwable $e ) {
-			throw new \RuntimeException( esc_html__( 'LLM との通信に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . $e->getMessage() );
+			throw new \RuntimeException( esc_html__( 'LLM との通信に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . esc_html( $e->getMessage() ) );
 		}
 		$text = trim( (string) ( $result['content'] ?? '' ) );
 		$text = (string) preg_replace( '/^```[a-zA-Z]*\s*(.*?)\s*```$/s', '$1', $text );

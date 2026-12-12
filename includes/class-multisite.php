@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,12 +26,16 @@ final class Multisite {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_network' ) ) {
 			return;
 		}
+		$text = Features::capabilities()->multisite_notice_text();
+		if ( '' === $text ) {
+			return;
+		}
 		try {
 			$html = ( new Php_Renderer() )->render(
 				'admin/partials/notice',
 				array(
 					'type' => 'warning',
-					'text' => esc_html__( 'gachi-review-ai のマルチサイト機能は PRO ライセンスでのみ利用できます。現在のライセンスではメインサイトのみ動作します。PRO にすると、ネットワーク内のすべてのサイトで利用できます。', GACHIREAI_TEXT_DOMAIN ),
+					'text' => esc_html( $text ),
 				)
 			);
 		} catch ( \RuntimeException $e ) {
@@ -40,7 +44,7 @@ final class Multisite {
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	private static function allows_multisite(): bool {
-		return Status::capabilities()->can_use_multisite();
+		return Features::capabilities()->can_use_multisite();
 	}
 	public static function is_main_site(): bool {
 		return is_multisite() && self::main_site_id() === get_current_blog_id();

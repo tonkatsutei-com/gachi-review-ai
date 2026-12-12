@@ -70,6 +70,4 @@ if ( is_multisite() ) {
 } else {
 	$gachireai_cleanup_site();
 }
-delete_site_option( 'gachireai_license_key' );
-delete_site_option( 'gachireai_license_cache' );
 delete_site_option( 'gachireai_common_settings' );

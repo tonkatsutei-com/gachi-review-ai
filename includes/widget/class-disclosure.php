@@ -175,6 +175,7 @@ final class Disclosure {
 		if ( function_exists( 'delete_all_theme_caches' ) ) {
 			delete_all_theme_caches();
 		}
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache の公開フック。
 		do_action( 'litespeed_purge_all' );
 		if ( function_exists( 'rocket_clean_domain' ) ) {
 			rocket_clean_domain();

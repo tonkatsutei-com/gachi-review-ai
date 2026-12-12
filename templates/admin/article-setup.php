@@ -4,9 +4,7 @@
 	<?php echo gachireai_render( 'admin/partials/page-head', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/tabs', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/article-settings', $model ); ?>
-	<?php if ( ! empty( $model['auto_post_visible'] ) ) : ?>
-		<?php echo gachireai_render( 'admin/partials/auto-post-settings', $model ); ?>
-	<?php endif; ?>
+	<?php do_action( 'gachireai_article_settings_extra', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/form-sections', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/card-settings', $model ); ?>
 </div>

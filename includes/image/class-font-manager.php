@@ -188,10 +188,33 @@ final class Font_Manager {
 		$slug     = self::CUSTOM_PREFIX . $suffix;
 		$filename = $base . '-' . $suffix . '.' . $ext;
 		$dir      = self::dir();
-		$dest     = $dir['path'] . '/' . $filename;
-		if ( ! move_uploaded_file( $tmp, $dest ) ) { // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- アップロードされたフォントファイルの移動に必要
+		$file['name'] = $filename;
+		$upload_dir_filter = static function ( array $dirs ) use ( $dir ): array {
+			$dirs['path']   = (string) $dir['path'];
+			$dirs['url']    = (string) ( $dir['url'] ?? '' );
+			$dirs['subdir'] = '';
+			return $dirs;
+		};
+		add_filter( 'upload_dir', $upload_dir_filter );
+		if ( ! function_exists( 'wp_handle_upload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		$handled = wp_handle_upload(
+			$file,
+			array(
+				'test_form' => false,
+				'test_type' => false,
+				'mimes'     => array(
+					'ttf' => 'font/ttf',
+					'otf' => 'font/otf',
+				),
+			)
+		);
+		remove_filter( 'upload_dir', $upload_dir_filter );
+		if ( ! is_array( $handled ) || isset( $handled['error'] ) || empty( $handled['file'] ) ) {
 			throw new \RuntimeException( esc_html__( 'フォントファイルを保存できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
+		$dest = (string) $handled['file'];
 		$family_name = self::family_name( $dest );
 		$raw_label   = '' !== $family_name
 			? $family_name
@@ -204,7 +227,7 @@ final class Font_Manager {
 		$label = function_exists( 'mb_substr' ) ? mb_substr( $label, 0, 80 ) : substr( $label, 0, 80 );
 		$entry = array(
 			'label'  => $label,
-			'file'   => $filename,
+			'file'   => basename( $dest ),
 			'format' => 'otf' === $ext ? 'opentype' : 'truetype',
 		);
 		$custom          = self::custom_fonts();

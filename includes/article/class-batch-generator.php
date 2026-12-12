@@ -5,14 +5,14 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Collector;
+use Tonkatsutei\Gachi_Review_AI\Source_Clients;
+use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Ledger;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
-use Tonkatsutei\Gachi_Review_AI\Sns\Sns_Review_Collector;
 final class Batch_Generator {
 	public const MAX_ATTEMPTS = 10;
 	public const REVIEW_SOURCES = array( 'ec', 'x', 'instagram', 'facebook', 'youtube', 'reddit', 'fivech', 'hackernews', 'mastodon' );
@@ -60,10 +60,10 @@ final class Batch_Generator {
 					if ( ! Source_Settings::can_collect( $source ) ) {
 						continue;
 					}
-					if ( Ec_Review_Collector::SOURCE === $source && ! Ec_Review_Collector::is_available() ) {
+					if ( Ec_Review_Clients::SOURCE === $source && ! Ec_Review_Clients::is_available() ) {
 						continue;
 					}
-					if ( Source_Settings::is_sns( $source ) && ! Sns_Review_Collector::is_available() ) {
+					if ( Source_Settings::is_sns( $source ) && ! Source_Clients::sns_is_available() ) {
 						continue;
 					}
 					Generate_Progress::start( $user_id, $this->source_progress_label( $source, $ec ), Generate_Progress::STEP_COLLECT, Generate_Progress::STEP_TOTAL );
@@ -255,11 +255,11 @@ final class Batch_Generator {
 		}
 		$published     = false;
 		$publish_error = '';
-		if ( $post_id > 0 && $publish && ! self::client_aborted() ) {
+		if ( $post_id > 0 && $publish && ! self::client_aborted() && Publish_Clients::is_available() ) {
 			Generate_Progress::start( $user_id, __( '記事を公開中...', GACHIREAI_TEXT_DOMAIN ) );
 			for ( $pub_try = 0; $pub_try < 2; $pub_try++ ) {
 				try {
-					Auto_Post_Scheduler::publish( $post_id );
+					Publish_Clients::publish( $post_id );
 					$published = true;
 					break;
 				} catch ( \Throwable $e ) {
@@ -586,37 +586,23 @@ final class Batch_Generator {
 		return function_exists( 'connection_aborted' ) && 1 === connection_aborted();
 	}
 	private function source_label_text( string $source, string $ec ): string {
-		if ( Ec_Review_Collector::SOURCE === $source ) {
+		if ( Ec_Review_Clients::SOURCE === $source ) {
 			return Product_Selector::ec_label( Product_Selector::normalize_ec( $ec ) );
 		}
 		return Source_Settings::source_label( $source );
 	}
 	private function source_progress_label( string $source, string $ec ): string {
-		switch ( $source ) {
-			case Ec_Review_Collector::SOURCE:
-				return sprintf(
-					/* translators: %s: 基点EC の表示名（楽天市場 / Yahoo!ショッピング / Amazon） */
-					__( '%s のレビューを取得中...', GACHIREAI_TEXT_DOMAIN ),
-					Product_Selector::ec_label( Product_Selector::normalize_ec( $ec ) )
-				);
-			case 'x':
-			case 'instagram':
-			case 'facebook':
-				return sprintf(
-					/* translators: %s: SNS の表示名（X / Instagram / Facebook） */
-					__( '%s を取得中...', GACHIREAI_TEXT_DOMAIN ),
-					Source_Settings::source_label( $source )
-				);
-			case 'youtube':
-				return __( 'YouTube を取得中...', GACHIREAI_TEXT_DOMAIN );
-			case 'reddit':
-				return __( 'Reddit を取得中...', GACHIREAI_TEXT_DOMAIN );
-			case 'fivech':
-				return __( '5ちゃんねる を取得中...', GACHIREAI_TEXT_DOMAIN );
-			case 'hackernews':
-				return __( 'Hacker News を取得中...', GACHIREAI_TEXT_DOMAIN );
-			case 'mastodon':
-				return __( 'Mastodon を取得中...', GACHIREAI_TEXT_DOMAIN );
+		if ( Ec_Review_Clients::SOURCE === $source ) {
+			return sprintf(
+				/* translators: %s: 基点EC の表示名（楽天市場 / Yahoo!ショッピング / Amazon） */
+				__( '%s のレビューを取得中...', GACHIREAI_TEXT_DOMAIN ),
+				Product_Selector::ec_label( Product_Selector::normalize_ec( $ec ) )
+			);
+		}
+		$label = Source_Settings::source_label( $source );
+		if ( '' !== $label && $label !== $source ) {
+			/* translators: %s: 取得元の表示名 */
+			return sprintf( __( '%s を取得中...', GACHIREAI_TEXT_DOMAIN ), $label );
 		}
 		return __( 'レビューを取得中...', GACHIREAI_TEXT_DOMAIN );
 	}

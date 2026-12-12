@@ -10,7 +10,7 @@
 			<?php endforeach; ?>
 		<?php endif; ?>
 	</noscript>
-	<?php echo gachireai_render( 'admin/partials/license', $model ); ?>
+	<?php do_action( 'gachireai_dashboard_top', $model ); ?>
 	<section class="gachireai-section">
 		<header class="gachireai-section__header">
 			<h2 class="gachireai-section__title"><?php echo wp_kses_post( $model['progress_title'] ?? '' ); ?></h2>
@@ -57,5 +57,5 @@
 		</div>
 	</section>
 	<?php echo gachireai_render( 'admin/partials/logs', $model ); ?>
-	<?php echo gachireai_render( 'admin/partials/license-matrix', $model ); ?>
+	<?php do_action( 'gachireai_dashboard_bottom', $model ); ?>
 </div>

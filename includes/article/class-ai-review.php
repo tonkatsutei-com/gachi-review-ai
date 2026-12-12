@@ -5,10 +5,11 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Ai_Review {
 	public const GROUP = 'ai_review';
+	public const SOURCE = 'ai';
 	public const KEY_MODE = 'mode';
 	public const KEY_COUNT = 'count';
 	public const KEY_PUBLISHED_MAX = 'published_max';
@@ -37,20 +38,20 @@ final class Ai_Review {
 		return is_array( $values ) ? $values : array();
 	}
 	public static function mode(): string {
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			return self::MODE_OFF;
 		}
-		if ( Status::capabilities()->is_free() ) {
+		if ( Features::capabilities()->is_free() ) {
 			return self::MODE_ONLY;
 		}
 		$value = (string) ( self::values()[ self::KEY_MODE ] ?? '' );
 		return in_array( $value, self::MODE_VALUES, true ) ? $value : self::default_mode();
 	}
 	public static function default_mode(): string {
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			return self::MODE_OFF;
 		}
-		if ( Status::capabilities()->is_free() ) {
+		if ( Features::capabilities()->is_free() ) {
 			return self::MODE_ONLY;
 		}
 		return self::MODE_FILL;
@@ -65,7 +66,7 @@ final class Ai_Review {
 		return self::MODE_ONLY === self::mode();
 	}
 	public static function count(): int {
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			return self::DEFAULT_COUNT;
 		}
 		return self::read_count();
@@ -74,7 +75,7 @@ final class Ai_Review {
 		return self::MAX_COUNT;
 	}
 	public static function published_max(): int {
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			return self::DEFAULT_PUBLISHED_MAX;
 		}
 		$value = (string) ( self::values()[ self::KEY_PUBLISHED_MAX ] ?? '' );

@@ -5,9 +5,9 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 abstract class Screen {
@@ -59,7 +59,7 @@ abstract class Screen {
 		return array( $item );
 	}
 	final protected function scraping_switch_model( string $service_id, bool $use_common ): array {
-		if ( ! is_multisite() || ! Service_Catalog::exists( $service_id ) ) {
+		if ( ! Source_Clients::is_available() || ! is_multisite() || ! Source_Clients::service_exists( $service_id ) ) {
 			return array();
 		}
 		$key = 'scraping_' . $service_id;
@@ -94,7 +94,7 @@ abstract class Screen {
 		return array( $item );
 	}
 	final protected function apply_scraping_switch( string $service_id ): bool {
-		if ( ! is_multisite() || ! Service_Catalog::exists( $service_id ) ) {
+		if ( ! Source_Clients::is_available() || ! is_multisite() || ! Source_Clients::service_exists( $service_id ) ) {
 			return false;
 		}
 		$key = 'scraping_' . $service_id;
@@ -155,6 +155,10 @@ abstract class Screen {
 	}
 	final protected function has_pending_copy( string $key ): bool {
 		return isset( $this->pending_copies()[ $key ] );
+	}
+	public static function is_pending_copy( string $key ): bool {
+		$saved = get_transient( self::PENDING_COPY_PREFIX . get_current_user_id() );
+		return is_array( $saved ) && isset( $saved[ $key ] );
 	}
 	final protected function clear_pending_copy( string $key ): void {
 		$list = $this->pending_copies();

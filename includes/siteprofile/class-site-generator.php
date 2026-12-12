@@ -84,7 +84,7 @@ final class Site_Generator {
 	}
 	public function structure_from_free_text( string $free_text, array $scope = array(), array $persona = array() ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.persona' );
 		$data     = Manager::generate_json(
@@ -204,7 +204,7 @@ final class Site_Generator {
 	}
 	public function structure_target_persona( string $free_text, array $scope = array(), array $my_persona = array() ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.target' );
 		$data     = Manager::generate_json(
@@ -316,7 +316,7 @@ final class Site_Generator {
 	}
 	public function generate_site_elements( array $scope = array(), array $my_persona = array(), array $target_persona = array() ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.elements' );
 		$data     = Manager::generate_json(
@@ -344,7 +344,7 @@ final class Site_Generator {
 	}
 	public function generate_writing_sample( array $my_persona = array(), array $site_elements = array() ): string {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.sample' );
 		$data     = Manager::generate_json(
@@ -368,7 +368,7 @@ final class Site_Generator {
 	}
 	public function propose_themes( int $count = self::THEME_COUNT ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.theme' );
 		$data     = Manager::generate_json(
@@ -406,7 +406,7 @@ final class Site_Generator {
 	}
 	public function generate_slug( string $site_name, string $theme = '' ): string {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.slug' );
 		$data     = Manager::generate_json(
@@ -450,7 +450,7 @@ final class Site_Generator {
 			return '';
 		}
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'site.keywords' );
 		$data     = Manager::generate_json(

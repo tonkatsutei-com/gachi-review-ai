@@ -3,6 +3,6 @@
 ?><div class="wrap gachireai-admin">
 	<?php echo gachireai_render( 'admin/partials/page-head', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/tabs', $model ); ?>
-	<?php echo gachireai_render( 'admin/partials/license', $model ); ?>
+	<?php do_action( 'gachireai_common_dashboard_top', $model ); ?>
 	<?php echo gachireai_render( 'admin/partials/site-create', $model ); ?>
 </div>

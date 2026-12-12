@@ -14,7 +14,7 @@ final class Php_Renderer {
 			return $this->render_file( $path, $model );
 		}
 		throw new \RuntimeException(
-			sprintf( 'テンプレートが見つかりません: %s%s', $template, self::EXTENSION )
+			esc_html( sprintf( 'テンプレートが見つかりません: %s%s', $template, self::EXTENSION ) )
 		);
 	}
 	public function exists( string $template ): bool {
@@ -44,7 +44,7 @@ final class Php_Renderer {
 				ob_end_clean();
 			}
 			throw new \RuntimeException(
-				sprintf( 'テンプレートの描画に失敗しました: %s', $path ),
+				esc_html( sprintf( 'テンプレートの描画に失敗しました: %s', $path ) ),
 				0,
 				$e
 			);

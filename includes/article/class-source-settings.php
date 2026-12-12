@@ -6,8 +6,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Collector;
+use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Settings;
+use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 final class Source_Settings {
 	public const GROUP = 'source_common';
 	public const DEFAULT_PERIOD_DAYS = 30;
@@ -71,16 +72,13 @@ final class Source_Settings {
 	}
 	public static function source_label( string $source ): string {
 		$labels = array(
-			'x'          => 'X',
-			'instagram'  => 'Instagram',
-			'facebook'   => 'Facebook',
-			'youtube'    => __( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
-			'reddit'     => __( 'Reddit', GACHIREAI_TEXT_DOMAIN ),
-			'fivech'     => __( '5ちゃんねる', GACHIREAI_TEXT_DOMAIN ),
-			'hackernews' => __( 'Hacker News', GACHIREAI_TEXT_DOMAIN ),
-			'mastodon'   => __( 'Mastodon', GACHIREAI_TEXT_DOMAIN ),
+			'youtube' => __( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
 		);
-		return $labels[ $source ] ?? $source;
+		if ( isset( $labels[ $source ] ) ) {
+			return $labels[ $source ];
+		}
+		$label = Source_Clients::source_label( $source );
+		return '' !== $label ? $label : $source;
 	}
 	public static function is_sns( string $source ): bool {
 		return in_array( $source, self::PARTNER_SNS, true );
@@ -90,7 +88,7 @@ final class Source_Settings {
 			return __( '「レビュー設定」タブの「レビュー取得元」で「メインEC」にチェックを入れてください。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return sprintf(
-			/* translators: %s: 取得元の表示名（X / Instagram / Facebook / YouTube / Reddit / 5ちゃんねる / Hacker News / Mastodon） */
+			/* translators: %s: 取得元の表示名（YouTube 等） */
 			__( '「レビュー設定」タブの「レビュー取得元」で「%s」にチェックを入れてください。', GACHIREAI_TEXT_DOMAIN ),
 			self::source_label( $source )
 		);
@@ -207,7 +205,7 @@ final class Source_Settings {
 	}
 	public static function all_sources(): array {
 		return array_merge(
-			array( Ec_Review_Collector::SOURCE ),
+			array( Ec_Review_Clients::SOURCE ),
 			self::PARTNER_SNS,
 			self::DIRECT_SOURCES
 		);

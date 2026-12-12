@@ -24,7 +24,7 @@ final class Product_Identifier {
 	}
 	public function identify( string $title, string $selftext = '' ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider( $this->llm );
 		$data     = Manager::generate_json(
@@ -37,7 +37,7 @@ final class Product_Identifier {
 	}
 	public function extract_product( string $item_name, string $item_caption = '', string $item_detail = '' ): array {
 		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( self::unavailable_message() );
+			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
 		$provider = Manager::provider_for( $this->llm, 'product.extract' );
 		$data     = Manager::generate_json(
@@ -113,7 +113,7 @@ final class Product_Identifier {
 		return implode(
 			"\n",
 			array(
-				'あなたは Reddit の投稿から「レビュー対象の商品」を特定するアシスタントです。',
+				'あなたは投稿から「レビュー対象の商品」を特定するアシスタントです。',
 				'投稿が単一の商品のレビューかどうかを判定し、レビュー対象の商品を特定してください。',
 				'必ず次のキーだけを持つ JSON オブジェクトを返してください: ' . implode( ', ', self::KEYS ),
 				'is_product_review: 単一の商品のレビュー（使用感・評価）なら true。質問・雑談・比較（A vs B）・複数商品の紹介・商品と無関係なら false。',
@@ -134,7 +134,7 @@ final class Product_Identifier {
 		return implode(
 			"\n",
 			array(
-				'次の Reddit 投稿を分析してください。',
+				'次の投稿を分析してください。',
 				'',
 				'タイトル: ' . trim( $title ),
 				'',

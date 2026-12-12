@@ -5,29 +5,25 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Yahoo_Client;
 use Tonkatsutei\Gachi_Review_AI\Common\Store;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Image\Manager as Image_Manager;
-use Tonkatsutei\Gachi_Review_AI\Llm\Jev_Client;
 use Tonkatsutei\Gachi_Review_AI\Llm\Model_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Mastodon\Mastodon_Client;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Connection_Tester;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Service_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Scraping\Store as Scraping_Store;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Client;
 final class Common_Settings extends Screen {
 	public const ACTION_SAVE = 'gachireai_common_save';
-	private const NONCE_SAVE = 'gachireai_common_settings';
+	public const NONCE_SAVE = 'gachireai_common_settings';
 	public const SAVED_ARG = 'gachireai_common_saved';
 	public const TESTED_ARG = 'gachireai_common_tested';
 	private const TEST_TRANSIENT_PREFIX = 'gachireai_common_test_';
+	public const TEST_TRANSIENT_PREFIX_PUBLIC = self::TEST_TRANSIENT_PREFIX;
 	public function render(): void {
 		if ( ! current_user_can( 'manage_network' ) ) {
+			return;
+		}
+		if ( ! Admin_Clients::is_available( Admin_Clients::ROLE_LICENSE ) ) {
 			return;
 		}
 		$this->common_mode = true;
@@ -39,7 +35,7 @@ final class Common_Settings extends Screen {
 				$this->render_sections( $this->llm_sections() );
 				break;
 			case Common_Tabs::TAB_SCRAPING:
-				$this->render_sections( $this->scraping_sections(), Scraping_Legend::model() );
+				$this->render_sections( Admin_Clients::common_scraping_sections(), Admin_Clients::scraping_legend_model() );
 				break;
 			case Common_Tabs::TAB_REVIEW:
 				$this->render_sections( $this->review_sections() );
@@ -58,10 +54,10 @@ final class Common_Settings extends Screen {
 			'page_title' => esc_html( Common_Tabs::heading( Common_Tabs::TAB_DASHBOARD ) ),
 			'tabs'       => Common_Tabs::models( Common_Tabs::TAB_DASHBOARD ),
 			'license_visible' => true,
-		) + License_Settings::form_model() + ( new Site_Create() )->form_model();
+		) + Admin_Clients::license_form_model() + ( new Site_Create() )->form_model();
 		$model['license_form_action']     = esc_url( Common_Tabs::url( Common_Tabs::TAB_DASHBOARD ) );
 		$model['license_hidden_fields'][] = array(
-			'name'  => esc_attr( License_Settings::COMMON_FIELD ),
+			'name'  => esc_attr( Admin_Clients::LICENSE_COMMON_FIELD ),
 			'value' => '1',
 		);
 		$this->render_template( 'admin/common-dashboard', $model );
@@ -87,7 +83,7 @@ final class Common_Settings extends Screen {
 		$rakuten = (array) $store->get( 'rakuten', array() );
 		$amazon  = (array) $store->get( 'amazon', array() );
 		$yahoo   = (array) $store->get( 'yahoo', array() );
-		$amazon['backend'] = ! empty( $amazon['use_creators_api'] ) ? Amazon_Client::BACKEND_CREATORS : Amazon_Client::BACKEND_FREE_AMZN;
+		$amazon['backend'] = ! empty( $amazon['use_creators_api'] ) ? Ec_Clients::AMAZON_BACKEND_CREATORS : Ec_Clients::AMAZON_BACKEND_FREE_AMZN;
 		return array(
 			$this->section_model(
 				'rakuten',
@@ -132,9 +128,7 @@ final class Common_Settings extends Screen {
 			'api_key'  => (string) ( $entry['api_key'] ?? '' ),
 			'model'    => (string) ( $entry['model'] ?? '' ),
 		);
-		$jev   = $store->jev();
-		$image = $store->image();
-		return array(
+		$sections = array(
 			$this->section_model(
 				'llm',
 				__( '文章生成AI', GACHIREAI_TEXT_DOMAIN ),
@@ -144,61 +138,25 @@ final class Common_Settings extends Screen {
 				$llm,
 				$llm
 			),
-			$this->section_model(
-				'jev',
-				__( '判定AI', GACHIREAI_TEXT_DOMAIN ),
-				__( 'レビューを判定する判定AI（Jev）の API キーを設定します。判定AI（Jev）を使うと、収集したレビューを「採用・保留・要クリーニング・除外」に自動判定でき、記事に使う素材の品質を保てます（商品レビューが一部でも含まれる投稿は不要な部分だけを除去して活用します）。判定AI（Jev）は安価な有料サービスです（Jev（typesafe.ai）のアカウントと API キーが必要です）。必須ではありません（任意設定）。未設定でもレビューの収集・記事生成は行われ、判定だけがスキップされます。', GACHIREAI_TEXT_DOMAIN ),
-				$this->definitions_jev(),
-				'jev',
-				$jev,
-				$jev
-			),
-			$this->section_model(
-				'image',
-				__( '画像生成AI', GACHIREAI_TEXT_DOMAIN ),
-				__( 'ファビコン・プロフィール画像・アイキャッチなどの生成に使う画像生成AIの API キーを設定します。', GACHIREAI_TEXT_DOMAIN ),
-				$this->definitions_image(),
-				'image',
-				$image,
-				$image
-			),
 		);
-	}
-	private function scraping_sections(): array {
-		$store    = new Store();
-		$saved    = (array) $store->get( 'scraping.services', array() );
-		$sections = array();
-		foreach ( Service_Catalog::all() as $id => $definition ) {
-			$row     = (array) ( $saved[ $id ] ?? array() );
-			$current = array( 'api_key' => (string) ( $row['api_key'] ?? '' ) );
+		foreach ( Common_Extra_Clients::sections() as $extra ) {
 			$sections[] = $this->section_model(
-				'scraping_' . $id,
-				$definition['label'],
-				$definition['features'],
-				array(
-					'api_key' => array(
-						'label'       => __( 'APIキー', GACHIREAI_TEXT_DOMAIN ),
-						'type'        => 'text',
-						'max'         => 500,
-						'description' => __( 'スクレイピングサービスの API キーです。', GACHIREAI_TEXT_DOMAIN ),
-					),
-				),
-				'',
-				$current,
-				$current,
-				array(
-					'used_by' => Scraping_Legend::tags( $id ),
-					'url'     => esc_url( $definition['url'] ),
-				)
+				(string) ( $extra['id'] ?? '' ),
+				(string) ( $extra['label'] ?? '' ),
+				(string) ( $extra['description'] ?? '' ),
+				(array) ( $extra['definitions'] ?? array() ),
+				(string) ( $extra['group'] ?? '' ),
+				(array) ( $extra['values'] ?? array() ),
+				(array) ( $extra['display'] ?? array() ),
+				(array) ( $extra['extra'] ?? array() )
 			);
 		}
 		return $sections;
 	}
 	private function review_sections(): array {
 		$store = new Store();
-		$youtube  = (array) $store->get( 'youtube', array() );
-		$mastodon = (array) $store->get( 'mastodon', array() );
-		return array(
+		$youtube = (array) $store->get( 'youtube', array() );
+		$sections = array(
 			$this->section_model(
 				'youtube',
 				__( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
@@ -208,16 +166,19 @@ final class Common_Settings extends Screen {
 				$youtube,
 				$youtube
 			),
-			$this->section_model(
-				'mastodon',
-				__( 'Mastodon', GACHIREAI_TEXT_DOMAIN ),
-				__( 'Mastodon の接続設定です。', GACHIREAI_TEXT_DOMAIN ),
-				$this->definitions_mastodon(),
-				'mastodon',
-				$mastodon,
-				$mastodon
-			),
 		);
+		foreach ( Admin_Clients::common_review_sections() as $extra ) {
+			$sections[] = $this->section_model(
+				(string) ( $extra['id'] ?? '' ),
+				(string) ( $extra['label'] ?? '' ),
+				(string) ( $extra['description'] ?? '' ),
+				(array) ( $extra['definitions'] ?? array() ),
+				(string) ( $extra['group'] ?? '' ),
+				(array) ( $extra['values'] ?? array() ),
+				(array) ( $extra['display'] ?? array() )
+			);
+		}
+		return $sections;
 	}
 	private function section_model( string $section, string $title, string $description, array $definitions, string $prefix, array $values, array $current, array $extra = array() ): array {
 		$form      = new Form( $definitions );
@@ -246,8 +207,7 @@ final class Common_Settings extends Screen {
 	}
 	private function section_status( string $section ): string {
 		if ( str_starts_with( $section, 'scraping_' ) ) {
-			$row = Scraping_Store::get( substr( $section, strlen( 'scraping_' ) ) );
-			return 'error' === (string) $row['status'] ? (string) $row['message'] : '';
+			return Admin_Clients::common_scraping_status( $section );
 		}
 		if ( Connection_Status::is_revoked( $section, new Store() ) ) {
 			return Connection_Status::revocation_message();
@@ -345,7 +305,7 @@ final class Common_Settings extends Screen {
 				break;
 			case 'amazon':
 				$values = $this->prepare_amazon( $store );
-				$result = ( new Amazon_Client() )->test( $values );
+				$result = Ec_Clients::test( 'amazon', $values );
 				$type   = $this->apply_test( $result );
 				if ( 'error' !== $type ) {
 					$store->set( 'amazon', $values );
@@ -356,7 +316,7 @@ final class Common_Settings extends Screen {
 				$values = $this->prepare_simple( $store, 'yahoo', $this->definitions_yahoo() );
 				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は上で検証済み。
 				$posted = isset( $_POST['yahoo'] ) && is_array( $_POST['yahoo'] ) ? (array) wp_unslash( $_POST['yahoo'] ) : array();
-				$result = ( new Yahoo_Client() )->test( $values, $posted );
+				$result = Ec_Clients::test( 'yahoo', $values, $posted );
 				$type   = $this->apply_test( $result );
 				if ( 'error' !== $type ) {
 					$store->set( 'yahoo', $values );
@@ -372,23 +332,6 @@ final class Common_Settings extends Screen {
 					$this->record_verified_state( $store, 'llm', '' !== (string) ( $prepared['test']['api_key'] ?? '' ) );
 				}
 				break;
-			case 'jev':
-				$values = $this->prepare_simple( $store, 'jev', $this->definitions_jev() );
-				$result = ( new Jev_Client( (string) ( $values['api_key'] ?? '' ), (string) ( $values['model'] ?? '' ) ) )->test();
-				$type   = $this->apply_test( $result );
-				if ( 'error' !== $type ) {
-					$store->set( 'jev', $values );
-					$this->record_verified( $store, 'jev', $result );
-				}
-				break;
-			case 'image':
-				$prepared = $this->prepare_image( $store );
-				$type     = $this->test_image( $prepared['test'] );
-				if ( 'error' !== $type ) {
-					$store->set( 'image', $prepared['save'] );
-					$this->record_verified_state( $store, 'image', '' !== $store->image_api_key( $prepared['test'] ) );
-				}
-				break;
 			case 'youtube':
 				$values = $this->prepare_simple( $store, 'youtube', $this->definitions_youtube() );
 				$result = ( new YouTube_Client() )->test( (string) ( $values['api_key'] ?? '' ) );
@@ -398,29 +341,17 @@ final class Common_Settings extends Screen {
 					$this->record_verified( $store, 'youtube', $result );
 				}
 				break;
-			case 'mastodon':
-				$values = $this->prepare_simple( $store, 'mastodon', $this->definitions_mastodon() );
-				$result = ( new Mastodon_Client() )->test(
-					(string) ( $values['instance'] ?? '' ),
-					(string) ( $values['token'] ?? '' )
-				);
-				$type   = $this->apply_test( $result );
-				if ( 'error' !== $type ) {
-					$store->set( 'mastodon', $values );
-					$this->record_verified( $store, 'mastodon', $result );
-				}
-				break;
 			default:
-				if ( str_starts_with( $section, 'scraping_' ) ) {
-					$service  = substr( $section, strlen( 'scraping_' ) );
-					$prepared = $this->prepare_scraping( $store, $service );
-					$test     = Connection_Tester::test( $service, (string) ( $prepared['test']['api_key'] ?? '' ) );
-					$type     = ! empty( $test['ok'] ) ? 'success' : 'error';
-					$note     = (string) ( $test['message'] ?? '' );
-					if ( 'error' !== $type && null !== $prepared['save'] ) {
-						$store->set( 'scraping.services', $prepared['save'] );
-						$this->save_scraping_status( $store, $service, true, $note );
-					}
+				$delegated = Common_Extra_Clients::save( $section );
+				if ( null === $delegated ) {
+					$delegated = Admin_Clients::common_scraping_save( $section );
+				}
+				if ( null === $delegated ) {
+					$delegated = Admin_Clients::common_review_save( $section );
+				}
+				if ( null !== $delegated ) {
+					$type = (string) ( $delegated['type'] ?? 'saved' );
+					$note = (string) ( $delegated['note'] ?? '' );
 				}
 				break;
 		}
@@ -437,21 +368,6 @@ final class Common_Settings extends Screen {
 			Connection_Status::mark_unverified( $group, $store );
 		}
 	}
-	private function save_scraping_status( Store $store, string $service, bool $ok, string $message ): void {
-		if ( ! Service_Catalog::exists( $service ) ) {
-			return;
-		}
-		$rows             = (array) $store->get( 'scraping.services', array() );
-		$rows[ $service ] = array_replace(
-			(array) ( $rows[ $service ] ?? array() ),
-			array(
-				'status'    => $ok ? 'ok' : 'error',
-				'message'   => mb_substr( trim( $message ), 0, 300 ),
-				'tested_at' => (string) current_time( 'mysql' ),
-			)
-		);
-		$store->set( 'scraping.services', $rows );
-	}
 	private function prepare_simple( Store $store, string $group, array $definitions ): array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
 		$posted  = isset( $_POST[ $group ] ) && is_array( $_POST[ $group ] ) ? (array) wp_unslash( $_POST[ $group ] ) : array();
@@ -465,7 +381,7 @@ final class Common_Settings extends Screen {
 		$current = (array) $store->get( 'amazon', array() );
 		$clean   = ( new Form( $this->definitions_amazon() ) )->sanitize( $posted, $current );
 		if ( isset( $clean['backend'] ) ) {
-			if ( Amazon_Client::BACKEND_CREATORS === (string) $clean['backend'] ) {
+			if ( Ec_Clients::AMAZON_BACKEND_CREATORS === (string) $clean['backend'] ) {
 				$clean['use_creators_api']       = '1';
 				$clean['use_free_amzn_creators'] = '';
 			} else {
@@ -504,44 +420,6 @@ final class Common_Settings extends Screen {
 			),
 			'test' => $entries[ $provider ],
 		);
-	}
-	private function prepare_image( Store $store ): array {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
-		$posted  = isset( $_POST['image'] ) && is_array( $_POST['image'] ) ? (array) wp_unslash( $_POST['image'] ) : array();
-		$current = $store->image();
-		$clean   = ( new Form( $this->definitions_image() ) )->sanitize( $posted, $current );
-		return array(
-			'save' => array_replace( (array) $store->get( 'image', array() ), $clean ),
-			'test' => array_replace( $current, $clean ),
-		);
-	}
-	private function prepare_scraping( Store $store, string $service ): array {
-		if ( ! Service_Catalog::exists( $service ) ) {
-			return array( 'save' => null, 'test' => array( 'api_key' => '' ) );
-		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元で検証済み。
-		$posted  = isset( $_POST['api_key'] ) ? (string) wp_unslash( $_POST['api_key'] ) : '';
-		$rows    = (array) $store->get( 'scraping.services', array() );
-		$current = array( 'api_key' => (string) ( $rows[ $service ]['api_key'] ?? '' ) );
-		$clean = ( new Form( array( 'api_key' => array( 'type' => 'text', 'max' => 500 ) ) ) )->sanitize(
-			array( 'api_key' => $posted ),
-			$current
-		);
-		$rows[ $service ] = array_replace( (array) ( $rows[ $service ] ?? array() ), $clean );
-		return array( 'save' => $rows, 'test' => $clean );
-	}
-	private function test_image( array $values ): string {
-		try {
-			$provider = Image_Manager::provider( $values, (string) ( $values['api_key'] ?? '' ) );
-			$result   = Image_Manager::test( $provider );
-			if ( ! empty( $result['message'] ) ) {
-				$this->store_test_message( (string) $result['message'] );
-			}
-			return (string) ( $result['type'] ?? 'saved' );
-		} catch ( \Throwable $e ) {
-			$this->store_test_message( $e->getMessage() );
-			return 'error';
-		}
 	}
 	private function apply_test( array $result ): string {
 		if ( ! empty( $result['message'] ) ) {
@@ -619,24 +497,24 @@ final class Common_Settings extends Screen {
 				'label'   => __( 'API設定', GACHIREAI_TEXT_DOMAIN ),
 				'type'    => 'select',
 				'options' => array(
-					Amazon_Client::BACKEND_FREE_AMZN => __( 'Free AMZN Creators API', GACHIREAI_TEXT_DOMAIN ),
-					Amazon_Client::BACKEND_CREATORS  => __( 'Creators API（公式）', GACHIREAI_TEXT_DOMAIN ),
+					Ec_Clients::AMAZON_BACKEND_FREE_AMZN => __( 'Free AMZN Creators API', GACHIREAI_TEXT_DOMAIN ),
+					Ec_Clients::AMAZON_BACKEND_CREATORS  => __( 'Creators API（公式）', GACHIREAI_TEXT_DOMAIN ),
 				),
-				'default' => Amazon_Client::BACKEND_FREE_AMZN,
+				'default' => Ec_Clients::AMAZON_BACKEND_FREE_AMZN,
 			),
-			Amazon_Client::CLIENT_ID     => array(
+			Ec_Clients::AMAZON_CLIENT_ID     => array(
 				'label'       => __( 'Credential ID', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 300,
 				'description' => __( 'Creators API（公式）を使うときの Credential ID です。', GACHIREAI_TEXT_DOMAIN ),
 			),
-			Amazon_Client::CLIENT_SECRET => array(
+			Ec_Clients::AMAZON_CLIENT_SECRET => array(
 				'label'       => __( 'Credential Secret', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 500,
 				'description' => __( 'Creators API（公式）を使うときの Credential Secret です。', GACHIREAI_TEXT_DOMAIN ),
 			),
-			Amazon_Client::VERSION       => array(
+			Ec_Clients::AMAZON_VERSION       => array(
 				'label'       => __( 'Credential version', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 20,
@@ -665,7 +543,9 @@ final class Common_Settings extends Screen {
 				'max'         => 2000,
 				'rows'        => 4,
 				'description' => __( 'バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください（URL を自動で取り出します）。メインEC・検索ボタンに必要です。※正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN ),
-				'normalize'   => array( Yahoo_Client::class, 'extract_affiliate_url' ),
+				'normalize'   => static function ( $value ): string {
+					return Ec_Clients::yahoo_extract_affiliate_url( (string) $value );
+				},
 			),
 		);
 	}
@@ -693,60 +573,6 @@ final class Common_Settings extends Screen {
 			),
 		);
 	}
-	private function definitions_jev(): array {
-		return array(
-			'api_key' => array(
-				'label'       => __( 'APIキー', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 500,
-				'description' => __( '判定AI（Jev）は安価な有料サービスです（任意設定。Jev（typesafe.ai）で API キーを取得）。', GACHIREAI_TEXT_DOMAIN ),
-			),
-			'model'   => array(
-				'label'       => __( 'モデル', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 200,
-				'description' => __( '空欄なら既定モデル（jev-latest）を使います。', GACHIREAI_TEXT_DOMAIN ),
-			),
-		);
-	}
-	private function definitions_image(): array {
-		return array(
-			'provider'   => array(
-				'label'   => __( '使用するAI', GACHIREAI_TEXT_DOMAIN ),
-				'type'    => 'select',
-				'options' => Image_Catalog::provider_choices(),
-				'default' => Image_Catalog::CLOUDFLARE,
-			),
-			'account_id' => array(
-				'label'       => __( 'アカウントID', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 200,
-				'description' => __( 'Cloudflare Workers AI を使うときのアカウント ID です。', GACHIREAI_TEXT_DOMAIN ),
-			),
-			'api_key'    => array(
-				'label'       => __( 'APIキー', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 500,
-				'description' => __( '画像の生成に使う API キーです。', GACHIREAI_TEXT_DOMAIN ),
-			),
-			'model'      => array(
-				'label'       => __( 'モデル', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 200,
-				'description' => __( '空欄ならプロバイダーの既定モデルを使います。', GACHIREAI_TEXT_DOMAIN ),
-			),
-			'fail_behavior' => array(
-				'label'       => __( '生成に失敗した時', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'radio',
-				'options'     => array(
-					Settings::IMAGE_FAIL_ABORT    => __( '以降の処理を中断', GACHIREAI_TEXT_DOMAIN ),
-					Settings::IMAGE_FAIL_CONTINUE => __( '以降の処理を続行（手動で画像生成をやり直す）', GACHIREAI_TEXT_DOMAIN ),
-				),
-				'default'     => Settings::IMAGE_FAIL_ABORT,
-				'description' => __( '自動サイト生成・自動記事生成など、複数の処理を一連で実行している途中で画像生成に失敗したときの以降の動作です。', GACHIREAI_TEXT_DOMAIN ),
-			),
-		);
-	}
 	private function definitions_youtube(): array {
 		return array(
 			'api_key' => array(
@@ -754,23 +580,6 @@ final class Common_Settings extends Screen {
 				'type'        => 'text',
 				'max'         => 500,
 				'description' => __( 'YouTube Data API v3 の API キーです。', GACHIREAI_TEXT_DOMAIN ),
-			),
-		);
-	}
-	private function definitions_mastodon(): array {
-		return array(
-			'instance'     => array(
-				'label'       => __( 'インスタンス', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 200,
-				'placeholder' => 'mastodon.social',
-				'description' => __( '接続先のインスタンス（例: mastodon.social）です。', GACHIREAI_TEXT_DOMAIN ),
-			),
-			'token'        => array(
-				'label'       => __( 'アクセストークン', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'text',
-				'max'         => 500,
-				'description' => __( 'read:search スコープのユーザートークンです。', GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
 	}

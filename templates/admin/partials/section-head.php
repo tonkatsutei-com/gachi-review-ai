@@ -6,14 +6,14 @@
 		<?php if ( ! empty( $model['used_by'] ) ) : ?>
 			<div class="gachireai-section__desc gachireai-section__desc--row">
 				<p class="gachireai-section__desc-text"><?php echo wp_kses_post( $model['description'] ); ?></p>
-				<span class="gachireai-scraping-meta">
-					<span class="gachireai-scraping-tags">
+				<span class="gachireai-source-meta">
+					<span class="gachireai-source-tags">
 						<?php foreach ( $model['used_by'] as $tag ) : ?>
-							<span class="gachireai-scraping-tag gachireai-scraping-tag--<?php echo wp_kses_post( $tag['tag_key'] ?? '' ); ?>"><?php echo wp_kses_post( $tag['tag_label'] ?? '' ); ?></span>
+							<span class="gachireai-source-tag gachireai-source-tag--<?php echo wp_kses_post( $tag['tag_key'] ?? '' ); ?>"><?php echo wp_kses_post( $tag['tag_label'] ?? '' ); ?></span>
 						<?php endforeach; ?>
 					</span>
-					<?php if ( ! empty( $model['url'] ) ) : ?>
-						<a class="gachireai-scraping-link" href="<?php echo wp_kses_post( $model['url'] ); ?>" target="_blank" rel="noopener noreferrer">公式サイト</a>
+					<?php if ( ! empty( $model['url'] ) && ! empty( $model['url_label'] ) ) : ?>
+						<a class="gachireai-source-link" href="<?php echo wp_kses_post( $model['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo wp_kses_post( $model['url_label'] ); ?></a>
 					<?php endif; ?>
 				</span>
 			</div>

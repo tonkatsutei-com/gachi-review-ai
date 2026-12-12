@@ -26,7 +26,7 @@ final class Media {
 			throw new \RuntimeException( sprintf(
 				/* translators: %s: エラーメッセージ */
 				esc_html__( '画像をアップロードできませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
-				is_array( $upload ) ? (string) ( $upload['error'] ?? '' ) : ''
+				esc_html( is_array( $upload ) ? (string) ( $upload['error'] ?? '' ) : '' )
 			) );
 		}
 		$file = (string) ( $upload['file'] ?? '' );
@@ -47,7 +47,7 @@ final class Media {
 			throw new \RuntimeException( sprintf(
 				/* translators: %s: エラーメッセージ */
 				esc_html__( '画像をメディアへ登録できませんでした: %s', GACHIREAI_TEXT_DOMAIN ),
-				is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : ''
+				esc_html( is_wp_error( $attachment_id ) ? $attachment_id->get_error_message() : '' )
 			) );
 		}
 		$attachment_id = (int) $attachment_id;

@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Article\Cron_Schedule;
 final class Form {
 	private array $definitions;
 	public function __construct( array $definitions ) {
@@ -191,7 +190,7 @@ final class Form {
 			return $field;
 		}
 		if ( $is_cron ) {
-			$parts = Cron_Schedule::parts( $value );
+			$parts = self::cron_parts( $value );
 			$field['cron_minute_name'] = esc_attr( $name . '[minute]' );
 			$field['cron_hour_name']   = esc_attr( $name . '[hour]' );
 			$field['cron_minute']      = esc_attr( $parts['minute'] );
@@ -372,5 +371,27 @@ final class Form {
 			}
 		}
 		return implode( ',', $selected );
+	}
+	private static function cron_parts( string $value ): array {
+		if ( str_contains( $value, '|' ) ) {
+			$split = explode( '|', $value, 2 );
+			return array(
+				'minute' => $split[0],
+				'hour'   => $split[1] ?? '',
+			);
+		}
+		$fields = preg_split( '/\s+/u', trim( $value ) ) ?: array();
+		$fields = array_values(
+			array_filter(
+				$fields,
+				static function ( $field ): bool {
+					return '' !== $field;
+				}
+			)
+		);
+		return array(
+			'minute' => (string) ( $fields[0] ?? '' ),
+			'hour'   => (string) ( $fields[1] ?? '' ),
+		);
 	}
 }

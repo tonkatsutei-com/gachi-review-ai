@@ -40,8 +40,8 @@ foreach ( $gachireai_blog_ids as $gachireai_blog_id ) {
 		$gachireai_switched = true;
 	}
 	try {
-		if ( \Tonkatsutei\Gachi_Review_AI\Article\Auto_Post_Scheduler::MODE_SERVER === \Tonkatsutei\Gachi_Review_AI\Article\Auto_Post_Scheduler::cron_mode() ) {
-			\Tonkatsutei\Gachi_Review_AI\Article\Auto_Post_Scheduler::server_tick();
+		if ( \Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler::MODE_SERVER === \Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler::cron_mode() ) {
+			\Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler::server_tick();
 			$gachireai_run_wp_cron = true;
 		}
 	} finally {

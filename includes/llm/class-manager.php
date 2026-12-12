@@ -7,8 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
-use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Anthropic_Provider;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Cerebras_Provider;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Deepseek_Provider;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Google_Provider;
@@ -46,21 +45,16 @@ final class Manager {
 				return new Groq_Provider( $api_key, $model );
 			case Model_Catalog::CEREBRAS:
 				return new Cerebras_Provider( $api_key, $model );
-			case 'anthropic':
-				return new Anthropic_Provider( $api_key, $model );
 			case Model_Catalog::OPENAI:
 			default:
 				return new Openai_Provider( $api_key, $model );
 		}
 	}
 	public static function gateway_enabled(): bool {
-		if ( defined( 'GACHIREAI_FREE_BUILD' ) ) {
+		if ( ! Llm_Clients::gateway_configured() ) {
 			return false;
 		}
-		if ( ! Gateway_Client::is_configured() ) {
-			return false;
-		}
-		return Status::capabilities()->can_fetch_prompts();
+		return Features::capabilities()->can_fetch_prompts();
 	}
 	private const SERVER_ONLY_PROMPTS = array(
 		'article.system.experience',
@@ -77,10 +71,16 @@ final class Manager {
 		if ( self::is_server_only( $prompt_key ) ) {
 			if ( ! self::gateway_enabled() ) {
 				throw new \RuntimeException(
-					esc_html__( 'この機能は BASIC 以上のライセンスと LLM ゲートウェイの設定が必要です。', GACHIREAI_TEXT_DOMAIN )
+					esc_html( Features::capabilities()->gateway_requirement_note() )
 				);
 			}
-			return new Gateway_Provider( $settings, $prompt_key, $json );
+			$gateway = Llm_Clients::gateway_provider( $settings, $prompt_key, $json );
+			if ( null === $gateway ) {
+				throw new \RuntimeException(
+					esc_html( Features::capabilities()->gateway_requirement_note() )
+				);
+			}
+			return $gateway;
 		}
 		return self::provider( $settings );
 	}
@@ -114,7 +114,7 @@ final class Manager {
 			try {
 				return self::decode_json( (string) ( $retry['content'] ?? '' ) );
 			} catch ( \RuntimeException $inner ) {
-				throw new \RuntimeException( self::json_failure_message( $retry ) );
+				throw new \RuntimeException( esc_html( self::json_failure_message( $retry ) ) );
 			}
 		}
 	}

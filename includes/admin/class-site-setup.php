@@ -5,7 +5,7 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Amazon_Client;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Ledger;
@@ -15,11 +15,11 @@ use Tonkatsutei\Gachi_Review_AI\Image\Font_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Manager;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Preview;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Image\Manager as Image_Manager;
+use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Profile;
 use Tonkatsutei\Gachi_Review_AI\Image\Simple_Image;
 use Tonkatsutei\Gachi_Review_AI\Image\Top_Eyecatch;
-use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Policy\Features;
 use Tonkatsutei\Gachi_Review_AI\Llm\Keyword_Proposer;
 use Tonkatsutei\Gachi_Review_AI\Llm\Style_Proposer;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
@@ -180,9 +180,9 @@ final class Site_Setup extends Screen {
 				array(
 					'mixed'  => (array) $result['mixed'],
 					'values' => array(
-						self::PROFILE_KEY => $raw_persona,
-						self::SCOPE_KEY   => $raw_scope,
-						self::TARGET_KEY  => $raw_target,
+						self::PROFILE_KEY => null !== $raw_persona ? $this->sanitize_persona( $raw_persona ) : null,
+						self::SCOPE_KEY   => null !== $raw_scope ? $this->sanitize_scope( $raw_scope ) : null,
+						self::TARGET_KEY  => null !== $raw_target ? $this->sanitize_target_persona( $raw_target ) : null,
 					),
 				),
 				60
@@ -1117,16 +1117,16 @@ final class Site_Setup extends Screen {
 	}
 	private function image_available(): bool {
 		$settings = new Settings();
-		return Image_Manager::is_available( $settings->image(), $settings );
+		return Image_Clients::manager_available( $settings->image(), $settings );
 	}
 	private function image_generate_state(): array {
 		$settings     = new Settings();
 		$image        = $settings->image();
-		$effective    = Status::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$effective    = Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
 		$simple       = Image_Catalog::is_simple_style( $effective );
 		$available = $simple
 			? Simple_Image::is_available()
-			: ( $this->image_available() && Status::capabilities()->can_generate_image() );
+			: ( $this->image_available() && Features::capabilities()->can_generate_image() );
 		return array(
 			'simple'    => $simple,
 			'available' => $available,
@@ -1136,7 +1136,7 @@ final class Site_Setup extends Screen {
 				: __( 'AIで画像を生成します（［保存］で反映）', GACHIREAI_TEXT_DOMAIN ),
 			'title_bad' => $simple
 				? __( 'このサーバーでは GD が有効でないため生成できません。', GACHIREAI_TEXT_DOMAIN )
-				: __( '画像生成AIの設定を保存すると使えます。', GACHIREAI_TEXT_DOMAIN ),
+				: __( '画像生成の設定を保存すると使えます。', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
 	private function posted_array( string $key ): ?array {
@@ -2080,7 +2080,7 @@ final class Site_Setup extends Screen {
 		return array_merge( array( $this->site_image_style_picker_model( $overrides ) ), $text_fields );
 	}
 	private function site_image_style_picker_model( array $overrides = array() ): array {
-		$capabilities = Status::capabilities();
+		$capabilities = Features::capabilities();
 		$is_pro       = $capabilities->is_pro();
 		$settings     = new Settings();
 		$image        = $settings->image();
@@ -2100,9 +2100,8 @@ final class Site_Setup extends Screen {
 				$style_sub = $cat;
 			}
 		}
-		$free_build   = gachireai_is_free_build();
-		$free_license = ! $free_build && $capabilities->is_free();
-		$restriction  = $free_license ? __( 'FREEでは選択不可', GACHIREAI_TEXT_DOMAIN ) : '';
+		$free_build  = $capabilities->is_free_distribution();
+		$restriction = $capabilities->restricted_choice_label();
 		$family_options = array();
 		foreach ( Image_Catalog::families() as $slug => $label ) {
 			$slug = (string) $slug;
@@ -2123,9 +2122,7 @@ final class Site_Setup extends Screen {
 		}
 		if ( ! $free_build ) {
 			$custom_disabled = ! $is_pro;
-			$custom_label    = $custom_disabled
-				? __( '自由設定（PROライセンスのみ）', GACHIREAI_TEXT_DOMAIN )
-				: __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
+			$custom_label    = $capabilities->custom_style_label();
 			$family_options[] = array(
 				'value'    => esc_attr( Image_Catalog::STYLE_CUSTOM ),
 				'label'    => esc_html( $custom_label ),
@@ -2184,11 +2181,14 @@ final class Site_Setup extends Screen {
 	}
 	private function site_image_style_description( bool $is_pro ): string {
 		$base = __( 'サイト全体でトーン＆マナーを統一します。左の系統を選ぶと、右の画風の選択肢が切り替わります。', GACHIREAI_TEXT_DOMAIN );
-		if ( gachireai_is_free_build() ) {
+		if ( Features::capabilities()->is_free_distribution() ) {
 			return $base;
 		}
 		if ( ! $is_pro ) {
-			$base .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
+			$note = Features::capabilities()->custom_style_promo_note();
+			if ( '' !== $note ) {
+				$base .= ' ' . $note;
+			}
 		}
 		return $base;
 	}
@@ -2556,7 +2556,7 @@ final class Site_Setup extends Screen {
 		$family = (string) ( $clean['style_family'] ?? '' );
 		$style  = (string) ( $clean['style'] ?? '' );
 		$text   = (string) ( $clean['style_text'] ?? '' );
-		if ( Image_Catalog::STYLE_CUSTOM === $family && Status::capabilities()->is_pro() ) {
+		if ( Image_Catalog::STYLE_CUSTOM === $family && Features::capabilities()->is_pro() ) {
 			$previous_en  = (string) ( $current['style_text_en'] ?? '' );
 			$previous_src = (string) ( $current['style_text_src'] ?? '' );
 			$reuse = ( '' !== trim( $previous_en ) && $text === $previous_src );
@@ -2609,10 +2609,10 @@ final class Site_Setup extends Screen {
 	}
 	private function propose_style_button(): array {
 		$available = ( new Style_Proposer() )->is_available();
-		$is_pro    = Status::capabilities()->is_pro();
+		$is_pro    = Features::capabilities()->is_pro();
 		$disabled  = ! $available || ! $is_pro;
 		if ( ! $is_pro ) {
-			$title = __( '画風の自由設定は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
+			$title = Features::capabilities()->custom_style_unavailable_message();
 		} elseif ( ! $available ) {
 			$title = Style_Proposer::unavailable_message();
 		} else {
@@ -2638,12 +2638,12 @@ final class Site_Setup extends Screen {
 			'style_family' => Image_Catalog::STYLE_CUSTOM,
 			'style_text'   => $text,
 		);
-		if ( ! Status::capabilities()->is_pro() ) {
+		if ( ! Features::capabilities()->is_pro() ) {
 			$this->send_form_html(
 				fn(): string => $this->render_site_images_form(
 					array(),
 					$keep,
-					array( 'style' => array( $this->message( 'error', esc_html__( '画風の自由設定は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN ) ) ) )
+					array( 'style' => array( $this->message( 'error', esc_html( Features::capabilities()->custom_style_unavailable_message() ) ) ) )
 				)
 			);
 			return;
@@ -2672,13 +2672,16 @@ final class Site_Setup extends Screen {
 		);
 	}
 	private function site_image_style_family_definition(): array {
-		$capabilities = Status::capabilities();
+		$capabilities = Features::capabilities();
 		$is_pro       = $capabilities->is_pro();
 		$options = Image_Catalog::families();
 		$options[ Image_Catalog::STYLE_CUSTOM ] = __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
 		$description = __( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風を次の行で選べます。', GACHIREAI_TEXT_DOMAIN );
-		if ( ! gachireai_is_free_build() && ! $is_pro ) {
-			$description .= ' ' . __( '「自由設定」は PRO ライセンスでご利用いただけます。', GACHIREAI_TEXT_DOMAIN );
+		if ( ! $capabilities->is_free_distribution() && ! $is_pro ) {
+			$note = $capabilities->custom_style_promo_note();
+			if ( '' !== $note ) {
+				$description .= ' ' . $note;
+			}
 		}
 		$disabled = array();
 		foreach ( array_keys( Image_Catalog::families() ) as $slug ) {
@@ -2720,7 +2723,7 @@ final class Site_Setup extends Screen {
 		);
 	}
 	private function site_image_style_text_definition(): array {
-		$is_pro = Status::capabilities()->is_pro();
+		$is_pro = Features::capabilities()->is_pro();
 		return array(
 			'label'          => __( '画風の自由記述', GACHIREAI_TEXT_DOMAIN ),
 			'type'           => 'textarea',
@@ -2890,11 +2893,14 @@ final class Site_Setup extends Screen {
 		return Product_Selector::normalize_ec( (string) ( $values['ec'] ?? '' ) );
 	}
 	private function is_amazon_without_genre_search(): bool {
+		if ( ! Ec_Clients::has( Product_Selector::EC_AMAZON ) ) {
+			return false;
+		}
 		if ( Product_Selector::EC_AMAZON !== $this->saved_ec() ) {
 			return false;
 		}
 		$amazon = (array) ( new Settings() )->get( Product_Selector::EC_AMAZON, array() );
-		return Amazon_Client::BACKEND_FREE_AMZN === Amazon_Client::backend( $amazon );
+		return Ec_Clients::AMAZON_BACKEND_FREE_AMZN === Ec_Clients::amazon_backend( $amazon );
 	}
 	private function scope_values( array $scope ): array {
 		$scope[ self::SCOPE_EC_KEY ] = Product_Selector::ec_label( $this->saved_ec() );

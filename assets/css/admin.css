@@ -468,20 +468,6 @@ h3.gachireai-block__title {
 	color: #a7aaad;
 	cursor: not-allowed;
 }
-.gachireai-site-create__checks {
-	display: flex;
-	flex-direction: column;
-	flex-wrap: wrap;
-	gap: 6px;
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-.gachireai-site-create__check {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-}
 .gachireai-bold-red {
 	color: #c00000;
 	font-weight: bold;
@@ -1210,104 +1196,6 @@ h3.gachireai-block__title {
 	-webkit-mask-image: url('../img/ui/excluded.svg');
 	mask-image: url('../img/ui/excluded.svg');
 }
-.gachireai-license-id {
-	width: 15rem;
-}
-.gachireai-license-status {
-	margin-left: 0.5rem;
-	font-weight: 600;
-}
-.gachireai-license-status-note {
-	margin-left: 0.5rem;
-	font-weight: 600;
-}
-.gachireai-license-status-note--warning {
-	color: #b85e00;
-}
-.gachireai-license-status-note--error {
-	color: #c00000;
-}
-.gachireai-license-matrix {
-	border-collapse: collapse;
-}
-.gachireai-license-matrix th,
-.gachireai-license-matrix td {
-	vertical-align: middle;
-}
-.gachireai-license-matrix thead th:not(:first-child) {
-	text-align: center;
-}
-.gachireai-license-matrix__free {
-	background-color: #e6f0fc;
-}
-.gachireai-license-matrix__basic {
-	background-color: #edf7f1;
-}
-.gachireai-license-matrix__pro {
-	background-color: #f7ecf9;
-}
-.gachireai-license-matrix thead th {
-	border-bottom: 2px solid #c3c4c7;
-}
-.gachireai-license-matrix tbody th,
-.gachireai-license-matrix tbody td {
-	border-top: 1px solid #dcdcde;
-}
-.gachireai-license-matrix__badge {
-	display: inline-block;
-	margin-right: 6px;
-	padding: 1px 7px;
-	border-radius: 9px;
-	background-color: #2271b1;
-	color: #fff;
-	font-size: 11px;
-	font-weight: 600;
-	line-height: 1.6;
-	vertical-align: middle;
-}
-.gachireai-license-matrix__cell::before,
-.gachireai-license-matrix__mark::before {
-	display: inline-block;
-	width: 1.4em;
-	font-size: 1.2em;
-	font-weight: 800;
-	line-height: 1;
-	text-align: center;
-	-webkit-text-stroke: 0.4px currentColor;
-}
-.gachireai-license-matrix__cell--full::before,
-.gachireai-license-matrix__mark--full::before {
-	content: "○";
-	color: #00701a;
-}
-.gachireai-license-matrix__cell--partial::before,
-.gachireai-license-matrix__mark--partial::before {
-	content: "△";
-	color: #b85e00;
-}
-.gachireai-license-matrix__cell--none::before,
-.gachireai-license-matrix__mark--none::before {
-	content: "×";
-	color: #c00000;
-}
-.gachireai-license-matrix__legend-item {
-	white-space: nowrap;
-}
-.gachireai-license-matrix__legend-item + .gachireai-license-matrix__legend-item::before {
-	content: "／";
-	margin: 0 8px;
-	color: #646970;
-}
-.gachireai-license-matrix__legend,
-.gachireai-license-matrix__note {
-	margin: 10px 0 0;
-	font-size: 12px;
-	line-height: 1.6;
-	color: #50575e;
-}
-.gachireai-license-matrix__note {
-	margin-top: 4px;
-}
 .gachireai-dialogue {
 	margin-top: 20px;
 	padding-top: 14px;
@@ -1553,19 +1441,19 @@ h3.gachireai-block__title {
 	margin: 0;
 	white-space: pre-line;
 }
-.gachireai-scraping-meta {
+.gachireai-source-meta {
 	display: inline-flex;
 	align-items: center;
 	flex: 0 0 auto;
 	gap: 8px;
 	margin-left: auto;
 }
-.gachireai-scraping-tags {
+.gachireai-source-tags {
 	display: inline-flex;
 	gap: 4px;
 	vertical-align: middle;
 }
-.gachireai-scraping-tag {
+.gachireai-source-tag {
 	display: inline-block;
 	padding: 0 6px;
 	border-radius: 3px;
@@ -1576,26 +1464,26 @@ h3.gachireai-block__title {
 	letter-spacing: 0.02em;
 	vertical-align: middle;
 }
-.gachireai-scraping-tag--amzn {
+.gachireai-source-tag--amzn {
 	background: #e47911;
 }
-.gachireai-scraping-tag--ec {
+.gachireai-source-tag--ec {
 	background: #bf0000;
 }
-.gachireai-scraping-tag--sns {
+.gachireai-source-tag--sns {
 	background: #1da1f2;
 }
-.gachireai-scraping-link {
+.gachireai-source-link {
 	display: inline-block;
 	font-size: 12px;
 	font-weight: 400;
 	text-decoration: underline;
 	vertical-align: middle;
 }
-.gachireai-scraping-link::after {
+.gachireai-source-link::after {
 	content: " ↗";
 }
-.gachireai-scraping-legend {
+.gachireai-source-legend {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
@@ -1605,16 +1493,16 @@ h3.gachireai-block__title {
 	border: 1px solid #dcdcde;
 	border-radius: 4px;
 }
-.gachireai-scraping-legend__item {
+.gachireai-source-legend__item {
 	display: flex;
 	align-items: flex-start;
 	gap: 8px;
 }
-.gachireai-scraping-legend__item .gachireai-scraping-tag {
+.gachireai-source-legend__item .gachireai-source-tag {
 	flex: 0 0 auto;
 	margin-top: 1px;
 }
-.gachireai-scraping-legend__desc {
+.gachireai-source-legend__desc {
 	font-size: 12px;
 	line-height: 18px;
 	color: #50575e;

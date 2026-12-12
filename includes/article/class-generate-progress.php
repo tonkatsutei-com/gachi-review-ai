@@ -138,10 +138,37 @@ final class Generate_Progress {
 		}
 		$dir = rtrim( $basedir, '/\\' ) . '/' . self::DIRNAME;
 		if ( is_dir( $dir ) ) {
+			self::ensure_directory_guard( $dir );
 			return $dir;
 		}
 		$created = function_exists( 'wp_mkdir_p' ) ? (bool) wp_mkdir_p( $dir ) : false;
+		if ( $created ) {
+			self::ensure_directory_guard( $dir );
+		}
 		return $created ? $dir : '';
+	}
+	public static function ensure_directory_guard( string $dir ): void {
+		$htaccess = $dir . '/.htaccess';
+		if ( ! is_file( $htaccess ) ) {
+			$rules = "Options -Indexes\n"
+				. "# 進捗ファイル（.txt）は JS が静的取得するため許可し、実行ファイルだけを拒否する。\n"
+				. "<IfModule mod_authz_core.c>\n"
+				. "\t<FilesMatch \"\\.(php|phtml|php3|php4|php5|php7|phps)$\">\n"
+				. "\t\tRequire all denied\n"
+				. "\t</FilesMatch>\n"
+				. "</IfModule>\n"
+				. "<IfModule !mod_authz_core.c>\n"
+				. "\t<FilesMatch \"\\.(php|phtml|php3|php4|php5|php7|phps)$\">\n"
+				. "\t\tOrder allow,deny\n"
+				. "\t\tDeny from all\n"
+				. "\t</FilesMatch>\n"
+				. "</IfModule>\n";
+			@file_put_contents( $htaccess, $rules ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
+		$index = $dir . '/index.php';
+		if ( ! is_file( $index ) ) {
+			@file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
 	}
 	private static function sweep( string $dir ): void {
 		$files = glob( $dir . '/*.txt' );

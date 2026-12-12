@@ -40,7 +40,7 @@ final class Tabs {
 			case self::TAB_REVIEW:
 				return __( 'レビュー設定', GACHIREAI_TEXT_DOMAIN );
 			case self::TAB_SCRAPING:
-				return __( 'スクレイピング設定', GACHIREAI_TEXT_DOMAIN );
+				return Admin_Clients::scraping_tab_label();
 			case self::TAB_MAINTENANCE:
 				return __( 'メンテナンス', GACHIREAI_TEXT_DOMAIN );
 		}
@@ -49,7 +49,7 @@ final class Tabs {
 	public static function current(): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- 表示の切替のみ（state を変えない）。
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( (string) $_GET['tab'] ) ) : '';
-		if ( gachireai_is_free_build() && self::TAB_SCRAPING === $tab ) {
+		if ( ! Admin_Clients::is_available( Admin_Clients::ROLE_SCRAPING_SETTINGS ) && self::TAB_SCRAPING === $tab ) {
 			return self::TAB_DASHBOARD;
 		}
 		return in_array( $tab, self::slugs(), true ) ? $tab : self::TAB_DASHBOARD;
@@ -61,7 +61,7 @@ final class Tabs {
 	public static function models( string $current ): array {
 		$tabs = array();
 		foreach ( self::slugs() as $tab ) {
-			if ( gachireai_is_free_build() && self::TAB_SCRAPING === $tab ) {
+			if ( ! Admin_Clients::is_available( Admin_Clients::ROLE_SCRAPING_SETTINGS ) && self::TAB_SCRAPING === $tab ) {
 				continue;
 			}
 			$tabs[] = array(

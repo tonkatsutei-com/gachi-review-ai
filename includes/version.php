@@ -5,8 +5,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 if (!defined('GACHIREAI_APP_VERSION')) {
-    define('GACHIREAI_APP_VERSION', '1.5.18');
-}
-if (!defined('APP_VERSION')) {
-    define('APP_VERSION', GACHIREAI_APP_VERSION);
+    define('GACHIREAI_APP_VERSION', '1.5.27');
 }
