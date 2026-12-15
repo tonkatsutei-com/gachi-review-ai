@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Top_Eyecatch {
@@ -20,14 +20,14 @@ final class Top_Eyecatch {
 	}
 	public function is_available(): bool {
 		$image = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
+		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
 			return Simple_Image::is_available();
 		}
 		return Image_Clients::manager_available( $image, $this->settings );
 	}
 	public function generate( ?string $site_name = null, ?string $description = null ): array {
 		$image   = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
+		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
 			return $this->generate_simple( $image, $site_name, $description );
 		}
 		$result = Image_Clients::renderer(
@@ -47,7 +47,7 @@ final class Top_Eyecatch {
 		if ( '' === trim( $site_name ) ) {
 			$site_name = (string) get_bloginfo( 'name' );
 		}
-		$style = Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) ( $image['pattern_params'] ?? '' );
 		$processed = Simple_Image::eyecatch( $pattern, $param_seed );

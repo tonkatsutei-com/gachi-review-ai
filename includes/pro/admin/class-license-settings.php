@@ -104,6 +104,10 @@ final class License_Settings
 		}
 		return $models;
 	}
+	public static function dashboard_model(): array
+	{
+		return array('license_visible' => true) + self::form_model() + self::matrix_model();
+	}
 	public static function form_model(): array
 	{
 		$key  = Store::key();
@@ -144,6 +148,23 @@ final class License_Settings
 				),
 			),
 		) + self::form_model() + Screen::plugin_badge();
+	}
+	public static function render_restricted_site(): void
+	{
+		$model = self::license_only_model();
+		if (array() === $model) {
+			return;
+		}
+		try {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートが HTML を出力し、値は PHP 側でエスケープ済み。
+			echo (new Php_Renderer())->render('admin/license-only', $model);
+		} catch (\RuntimeException $e) {
+			wp_die(
+				esc_html($e->getMessage()),
+				esc_html__('gachi-review-ai', GACHIREAI_TEXT_DOMAIN),
+				array('response' => 500)
+			);
+		}
 	}
 	public static function enqueue_assets(): void
 	{

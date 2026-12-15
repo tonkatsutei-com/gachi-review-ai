@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Cerebras_Provider;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Deepseek_Provider;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Google_Provider;
@@ -54,30 +54,23 @@ final class Manager {
 		if ( ! Llm_Clients::gateway_configured() ) {
 			return false;
 		}
-		return Features::capabilities()->can_fetch_prompts();
+		return Rules::fetch_prompts_enabled();
 	}
-	private const SERVER_ONLY_PROMPTS = array(
-		'article.system.experience',
-		'article.system.dialogue',
-		'source_proposer.system',
-		'source_select.fivech',
-		'source_select.reddit',
-	);
 	public static function is_server_only( string $prompt_key ): bool {
-		return in_array( trim( $prompt_key ), self::SERVER_ONLY_PROMPTS, true );
+		return Rules::is_server_only_prompt( trim( $prompt_key ) );
 	}
 	public static function provider_for( array $settings, string $prompt_key, bool $json = true ): Provider {
 		$prompt_key = trim( $prompt_key );
 		if ( self::is_server_only( $prompt_key ) ) {
 			if ( ! self::gateway_enabled() ) {
 				throw new \RuntimeException(
-					esc_html( Features::capabilities()->gateway_requirement_note() )
+					esc_html( Rules::gateway_requirement_note() )
 				);
 			}
 			$gateway = Llm_Clients::gateway_provider( $settings, $prompt_key, $json );
 			if ( null === $gateway ) {
 				throw new \RuntimeException(
-					esc_html( Features::capabilities()->gateway_requirement_note() )
+					esc_html( Rules::gateway_requirement_note() )
 				);
 			}
 			return $gateway;

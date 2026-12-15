@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Eyecatch_Metabox extends Screen {
@@ -38,7 +38,7 @@ final class Eyecatch_Metabox extends Screen {
 		$available = Image_Clients::manager_available( $image, $settings );
 		$has_image = has_post_thumbnail( (int) $post->ID );
 		$image_url = $has_image ? (string) get_the_post_thumbnail_url( (int) $post->ID, 'medium' ) : '';
-		$effective = Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$effective = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
 		$is_simple = Image_Catalog::is_simple_style( $effective );
 		$this->render_template(
 			'admin/eyecatch-metabox',

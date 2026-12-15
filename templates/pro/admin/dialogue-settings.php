@@ -14,7 +14,7 @@
 			</div>
 		</div>
 	</fieldset>
-	<fieldset class="gachireai-dialogue__group"<?php echo wp_kses_post( ! empty( $model['dialogue_locked'] ) ? ' disabled' : '' ); ?>>
+	<fieldset class="gachireai-dialogue__group">
 		<legend class="gachireai-dialogue__legend">メンティー（ターゲットペルソナから生成）</legend>
 		<table class="form-table" role="presentation">
 			<tr>
@@ -48,7 +48,7 @@
 			</tr>
 		</table>
 		<p class="gachireai-image__actions">
-			<button type="submit" class="button" name="gachireai_generate_dialogue_mentee" value="1"<?php echo wp_kses_post( ! empty( $model['dialogue_locked'] ) ? ' disabled' : '' ); ?> data-gachireai-ajax="<?php echo wp_kses_post( $model['dialogue_generate_mentee_action'] ?? '' ); ?>"><?php echo gachireai_render( 'admin/partials/button-icon', $model ); ?><?php echo wp_kses_post( $model['dialogue_generate_mentee_label'] ?? '' ); ?></button>
+			<button type="submit" class="button" name="gachireai_generate_dialogue_mentee" value="1" data-gachireai-ajax="<?php echo wp_kses_post( $model['dialogue_generate_mentee_action'] ?? '' ); ?>"><?php echo gachireai_render( 'admin/partials/button-icon', $model ); ?><?php echo wp_kses_post( $model['dialogue_generate_mentee_label'] ?? '' ); ?></button>
 		</p>
 		<?php if ( ! empty( $model['dialogue_messages'] ) ) : ?>
 			<div class="gachireai-dialogue__messages">

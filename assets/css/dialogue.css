@@ -1,0 +1,51 @@
+
+.gachireai-dialogue-turn {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6rem;
+	margin: 1rem 0;
+}
+.gachireai-dialogue-turn--mentee {
+	flex-direction: row-reverse;
+}
+.gachireai-dialogue-turn__persona {
+	flex: none;
+	width: 3rem;
+}
+.gachireai-dialogue-persona {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.25rem;
+}
+.gachireai-dialogue-persona__avatar {
+	display: block;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
+	object-fit: cover;
+}
+.gachireai-dialogue-persona__name {
+	font-size: 0.72rem;
+	line-height: 1.3;
+	text-align: center;
+	word-break: break-word;
+	color: var(--gachireai-muted, #666);
+}
+.gachireai-dialogue-turn__bubble {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+.gachireai-dialogue-turn__bubble p {
+	margin: 0;
+	padding: 0.7rem 0.95rem;
+	border-radius: 0.9rem;
+	line-height: 1.7;
+	background: var(--wp--preset--color--accent-3, #eef2ff);
+}
+.gachireai-dialogue-turn--mentee .gachireai-dialogue-turn__bubble p {
+	background: var(--wp--preset--color--accent-1, #fdf2e9);
+}
+.gachireai-dialogue-turn__bubble p + p {
+	margin-top: 0.5rem;
+}

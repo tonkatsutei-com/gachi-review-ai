@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Tonkatsutei\Gachi_Review_AI\Article;
+namespace Tonkatsutei\Gachi_Review_AI\Pro\Article;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -49,7 +49,7 @@ final class Dialogue_Shortcode {
 		try {
 			return trim(
 				( new Php_Renderer() )->render(
-					'article/dialogue-persona',
+					'pro/article/dialogue-persona',
 					array(
 						'persona_speaker'   => esc_attr( $speaker ),
 						'persona_has_image' => '' !== $url,

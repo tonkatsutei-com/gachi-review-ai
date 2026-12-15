@@ -10,7 +10,7 @@ use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Provider_Exception;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 final class Jev_Judger {
@@ -62,7 +62,7 @@ final class Jev_Judger {
 			'capped'    => false,
 			'reason'    => '',
 		);
-		if ( ! Features::capabilities()->can_judge_reviews() ) {
+		if ( ! Status::capabilities()->can_judge_reviews() ) {
 			return $result;
 		}
 		if ( null === $this->client ) {

@@ -6,11 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 final class Source_Settings {
 	public const GROUP = 'source_common';
+	public const SOURCE_EC = 'ec';
+	public const PRODUCT_NAME_MAX = 255;
 	public const DEFAULT_PERIOD_DAYS = 30;
 	public const DEFAULT_RETENTION_DAYS = 30;
 	public const DEFAULT_CREDIT = 'quote';
@@ -71,14 +71,14 @@ final class Source_Settings {
 		return $options;
 	}
 	public static function source_label( string $source ): string {
-		$labels = array(
-			'youtube' => __( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
+		$labels = array_merge(
+			array( 'youtube' => __( 'YouTube', GACHIREAI_TEXT_DOMAIN ) ),
+			(array) apply_filters( 'gachireai_source_labels', array() )
 		);
-		if ( isset( $labels[ $source ] ) ) {
-			return $labels[ $source ];
-		}
-		$label = Source_Clients::source_label( $source );
-		return '' !== $label ? $label : $source;
+		return (string) ( $labels[ $source ] ?? $source );
+	}
+	public static function stored_product_name( string $product_name ): string {
+		return mb_substr( trim( $product_name ), 0, self::PRODUCT_NAME_MAX );
 	}
 	public static function is_sns( string $source ): bool {
 		return in_array( $source, self::PARTNER_SNS, true );
@@ -205,7 +205,7 @@ final class Source_Settings {
 	}
 	public static function all_sources(): array {
 		return array_merge(
-			array( Ec_Review_Clients::SOURCE ),
+			array( self::SOURCE_EC ),
 			self::PARTNER_SNS,
 			self::DIRECT_SOURCES
 		);

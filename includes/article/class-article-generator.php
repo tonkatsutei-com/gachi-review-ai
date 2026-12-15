@@ -5,22 +5,20 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Positioner;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Renderer;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Providers;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Rewriter;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Ledger;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Icons;
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -31,7 +29,7 @@ use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
 final class Article_Generator {
 	private const KEYS = array( 'title', 'lead', 'body', 'category', 'tags', 'slug' );
-	private const BODY_TYPES = array( 'h2', 'h3', 'p', 'ul', 'quote', 'dialogue' );
+	private const BODY_TYPES = array( 'h2', 'h3', 'p', 'ul' );
 	private const MAX_TOKENS = 8000;
 	private const MAX_COMMENTS = 10;
 	private const MAX_THREAD_TEXT = 2000;
@@ -39,10 +37,9 @@ final class Article_Generator {
 	private const MAX_CANDIDATE_THREADS = 60;
 	private const PROMPT_CATEGORY_LIMIT = 50;
 	private const PROMPT_TAG_LIMIT = 100;
-	private const AI_REVIEW_TYPES = array( 'summary', 'quote', 'experience', 'dialogue' );
+	private const AI_REVIEW_TYPES = array( 'summary' );
 	private const TYPE_INSTRUCTIONS = array(
 		'summary' => '総評型: 複数のレビュー（複数ソースの投稿とコメント）を分析して共通点・相違点をまとめ、書く人の言葉で要約してください（元の投稿をそのまま引用しない。引用（quote）ブロックは使わないでください）。長所・短所は「ul」ブロックの箇条書きにしてかまいません。**見出し（h2/h3）・本文とも、書き手自身が実際にその商品を使用した体験（例:「実際に使ってみた」「1ヶ月愛用した結果」）としては書かず、収集したレビューの分析・要約として書いてください（景品表示法の観点）。**',
-		'quote'   => '引用型: 複数のレビューから高評価と低評価の声を数件ずつ取り上げてください。引用は「quote」ブロック（{"type":"quote","review":n,"text":"日本語訳","original":"原文"}。review は引用元の【レビュー n】の番号、text は引用文の日本語訳）で入れ、見出し（h2）で「高評価の声」「低評価の声」のように分け、文末に「総評」の見出しと段落（p）を付けてください。**引用元が英語のときは原文を original にそのまま入れ**（翻訳を text、原文を original）、日本語のときは original を省略してください。引用文には出典（サイト名・記事タイトル）を含めず、引用の本文だけを書いてください（出典は自動で付きます）。「高評価の声」「低評価の声」の各項目は、書き出し（最初の語）・口調・文の長さ・触れる観点を互いに変え、「ただ」「ただし」「しかし」「でも」のような同じ接続詞で連続して始めないでください。書き出しの型（結論から／体験から／購入のきっかけから／意外な点から など）も項目ごとに重複させないでください（実際の口コミらしい自然さを出す）。',
 	);
 	private Settings $settings;
 	private Product_Ledger $ledger;
@@ -173,7 +170,7 @@ final class Article_Generator {
 				}
 			}
 			$ai_reviews = array();
-			if ( ! Ai_Review::is_off() && in_array( $this->article_type(), self::AI_REVIEW_TYPES, true ) ) {
+			if ( ! Ai_Review::is_off() && in_array( $this->article_type(), self::ai_review_types(), true ) ) {
 				Generate_Progress::update( $user_id, __( 'AIレビューを生成中...', GACHIREAI_TEXT_DOMAIN ), Generate_Progress::STEP_AI_REVIEW, Generate_Progress::STEP_TOTAL );
 				$ai_reviews = $this->ai_reviews( $profile, $product, count( $reviews ), Ai_Review::published_max() );
 				if ( array() !== $ai_reviews ) {
@@ -398,7 +395,7 @@ final class Article_Generator {
 			$name_key
 		);
 		if ( array() !== $found ) {
-			if ( ! $this->ledger->can_post( $found['row'] ) ) {
+			if ( ! $this->ledger->allows_post( $found['row'] ) ) {
 				throw new Reuse_Interval_Exception( esc_html( $this->reuse_message() ) );
 			}
 			return;
@@ -474,7 +471,7 @@ final class Article_Generator {
 		return __( 'EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0, int $short = 0 ): \RuntimeException {
-		if ( Features::capabilities()->is_free_distribution() && ! ( new YouTube_Collector() )->is_available() ) {
+		if ( Rules::youtube_only_flow() && ! ( new YouTube_Collector() )->is_available() ) {
 			return new No_Usable_Reviews_Exception(
 				__( 'YouTube が利用できないため、レビューを収集できませんでした（API キーまたは接続テストが未設定）。', GACHIREAI_TEXT_DOMAIN )
 			);
@@ -661,12 +658,7 @@ final class Article_Generator {
 	}
 	private function top_threads( string $product_name = '' ): array {
 		$lists = array();
-		$sources = Features::capabilities()->is_free_distribution()
-			? array( YouTube_Collector::SOURCE )
-			: array_merge(
-				array( Ec_Review_Clients::SOURCE, 'reddit', 'fivech', YouTube_Collector::SOURCE, 'hackernews', 'mastodon' ),
-				Source_Settings::PARTNER_SNS
-			);
+		$sources = Rules::collection_sources();
 		foreach ( $sources as $source ) {
 			$lists[] = $this->threads_by_source( $source, $product_name );
 		}
@@ -675,9 +667,9 @@ final class Article_Generator {
 	private function threads_by_source( string $source, string $product_name = '' ): array {
 		global $wpdb;
 		$table = Activator::table( 'threads' );
-		$by_product = Ec_Review_Clients::SOURCE === $source || Source_Settings::is_sns( $source );
-		$stored     = $by_product ? Ec_Review_Clients::stored_product_name( $product_name ) : '';
-		if ( Features::capabilities()->is_free_distribution() && YouTube_Collector::SOURCE === $source ) {
+		$by_product = Source_Settings::SOURCE_EC === $source || Source_Settings::is_sns( $source );
+		$stored     = $by_product ? Source_Settings::stored_product_name( $product_name ) : '';
+		if ( Rules::filter_youtube_by_product() && YouTube_Collector::SOURCE === $source ) {
 			$stored = mb_substr( trim( $product_name ), 0, YouTube_Collector::PRODUCT_NAME_MAX );
 		}
 		$where  = 'source = %s';
@@ -750,7 +742,7 @@ final class Article_Generator {
 		if ( Llm_Clients::judge_has_criticism( $answers ) ) {
 			$notes[] = __( '欠点の指摘あり', GACHIREAI_TEXT_DOMAIN );
 		}
-		if ( Ec_Review_Clients::SOURCE === (string) ( $thread['source'] ?? '' ) ) {
+		if ( Source_Settings::SOURCE_EC === (string) ( $thread['source'] ?? '' ) ) {
 			$rating = $thread['rating'] ?? null;
 			if ( is_numeric( $rating ) && 0 < (float) $rating ) {
 				$notes[] = sprintf(
@@ -813,16 +805,17 @@ final class Article_Generator {
 		$data     = Manager::generate_json(
 			$provider,
 			self::system_prompt( $type ),
-			self::user_prompt( $profile, $product, $material, $type, $this->dialogue_context() ),
+			self::user_prompt( $profile, $product, $material, $type, self::extra_prompt_context( $type ) ),
 			array(
 				'temperature' => 0.9,
 				'max_tokens'  => self::MAX_TOKENS,
 			)
 		);
+		$body = array_values( (array) apply_filters( 'gachireai_article_body_blocks', self::normalize_body( $data['body'] ?? array() ), $type ) );
 		$article = array(
 			'title'    => self::clean_text( $data['title'] ?? '' ),
 			'lead'     => self::clean_text( $data['lead'] ?? '' ),
-			'body'     => 'summary' === $type ? array_values( array_filter( self::normalize_body( $data['body'] ?? array() ), static fn( $b ) => 'quote' !== ( is_array( $b ) ? (string) ( $b['type'] ?? '' ) : '' ) ) ) : self::normalize_body( $data['body'] ?? array() ),
+			'body'     => $body,
 			'category' => self::clean_text( $data['category'] ?? '' ),
 			'tags'     => self::normalize_names( $data['tags'] ?? array() ),
 			'slug'     => self::clean_text( $data['slug'] ?? '' ),
@@ -1164,7 +1157,6 @@ final class Article_Generator {
 			return '';
 		}
 		$model = array( 'blocks' => array() );
-		$dialogue_article = 'dialogue' === $this->article_type();
 		foreach ( $blocks as $block ) {
 			$type = (string) ( $block['type'] ?? 'p' );
 			$attrs = '';
@@ -1173,19 +1165,8 @@ final class Article_Generator {
 			} elseif ( 'h3' === $type ) {
 				$attrs = '{"level":3}';
 			}
-			$review   = 0;
-			$cite_url = '';
-			$has_cite = false;
-			if ( 'quote' === $type ) {
-				$review = (int) ( $block['review'] ?? 0 );
-				$credit = ( $review > 0 && isset( $source_credits[ $review ] ) ) ? (array) $source_credits[ $review ] : array();
-				if ( array() !== $credit ) {
-					$has_cite = true;
-					$cite_url = (string) ( $credit['url'] ?? '' );
-				}
-			}
 			$block_source_reviews = array();
-			if ( in_array( $type, array( 'p', 'ul', 'dialogue' ), true ) ) {
+			if ( ! in_array( $type, array( 'h2', 'h3' ), true ) ) {
 				foreach ( (array) ( $block['reviews'] ?? array() ) as $number ) {
 					$number = (int) $number;
 					if ( $number > 0 && isset( $source_credits[ $number ] ) ) {
@@ -1194,58 +1175,21 @@ final class Article_Generator {
 				}
 				$block_source_reviews = array_values( array_unique( $block_source_reviews ) );
 			}
-			$dialogue_speaker = '';
-			$text             = (string) ( $block['text'] ?? '' );
-			if ( $dialogue_article ) {
-				if ( 'dialogue' === $type ) {
-					$dialogue_speaker = strtolower( trim( (string) ( $block['speaker'] ?? '' ) ) );
-					if ( ! in_array( $dialogue_speaker, array( 'mentor', 'mentee' ), true ) ) {
-						$dialogue_speaker = self::dialogue_speaker( $text );
-					}
-				} elseif ( 'p' === $type ) {
-					$dialogue_speaker = self::dialogue_speaker( $text );
-				}
-				if ( '' !== $dialogue_speaker ) {
-					$text = self::strip_dialogue_prefix( $text );
-				}
-			}
-			$original = (string) ( $block['original'] ?? '' );
-			$model['blocks'][] = array(
+			$text = (string) ( $block['text'] ?? '' );
+			$block_model = array(
 				'block_is_h2'           => 'h2' === $type,
 				'block_is_h3'           => 'h3' === $type,
 				'block_is_ul'           => 'ul' === $type,
-				'block_is_quote'        => 'quote' === $type,
-				'block_is_p'            => in_array( $type, array( 'p', 'dialogue' ), true ) && '' === $dialogue_speaker,
-				'block_is_dialogue'     => '' !== $dialogue_speaker,
-				'block_speaker'         => esc_attr( $dialogue_speaker ),
+				'block_is_p'            => 'p' === $type,
 				'block_attrs'           => $attrs,
 				'block_text'            => esc_html( $text ),
 				'block_items'           => array_map( 'esc_html', array_map( 'strval', (array) ( $block['items'] ?? array() ) ) ),
-				'block_has_original'    => '' !== $original,
-				'block_original'        => esc_html( $original ),
-				'block_original_label'  => esc_html__( '原文', GACHIREAI_TEXT_DOMAIN ),
-				'block_has_cite'        => $has_cite,
-				'block_cite_has_url'    => '' !== $cite_url,
-				'block_cite_url'        => esc_url( $cite_url ),
-				'block_review'          => $review,
 				'block_has_source_note' => array() !== $block_source_reviews,
 				'block_source_reviews'  => implode( ',', array_map( 'strval', $block_source_reviews ) ),
 			);
+			$model['blocks'][] = (array) apply_filters( 'gachireai_article_block_model', $block_model, $block, $this->article_type(), $source_credits );
 		}
 		return trim( ( new Php_Renderer() )->render( 'article/article-body', $model ) );
-	}
-	private static function dialogue_speaker( string $text ): string {
-		$text = ltrim( $text );
-		if ( 1 === preg_match( '/^メンター\s*[:：]/u', $text ) ) {
-			return 'mentor';
-		}
-		if ( 1 === preg_match( '/^メンティー\s*[:：]/u', $text ) ) {
-			return 'mentee';
-		}
-		return '';
-	}
-	private static function strip_dialogue_prefix( string $text ): string {
-		return trim( (string) preg_replace( '/^\s*メン(?:ター|ティー)\s*[:：]\s*/u', '', $text, 1 ) );
 	}
 	private static function source_credits_map( array $reviews, ?array $affiliate_context = null, string $review_page_url = '' ): array {
 		$credits = array();
@@ -1287,7 +1231,7 @@ final class Article_Generator {
 	private function ec_affiliate_context(): ?array {
 		$ec_group = (array) $this->settings->get( 'ec', array() );
 		$base_ec  = Product_Selector::normalize_ec( (string) ( $ec_group['ec'] ?? '' ) );
-		$classes = Ec_Clients::map();
+		$classes = Ec_Definition::client_classes();
 		if ( ! isset( $classes[ $base_ec ] ) ) {
 			return null;
 		}
@@ -1299,7 +1243,7 @@ final class Article_Generator {
 	}
 	private static function source_url( string $source, array $thread, ?array $context ): string {
 		$url = self::thread_url( $thread );
-		if ( Ec_Review_Clients::SOURCE !== $source || '' === $url || null === $context ) {
+		if ( Source_Settings::SOURCE_EC !== $source || '' === $url || null === $context ) {
 			return $url;
 		}
 		$class = (string) ( $context['class'] ?? '' );
@@ -1310,7 +1254,7 @@ final class Article_Generator {
 		return '' !== $affiliate ? $affiliate : $url;
 	}
 	private static function source_icon_url( string $source, ?array $affiliate_context = null ): string {
-		if ( Ec_Review_Clients::SOURCE === $source && is_array( $affiliate_context ) ) {
+		if ( Source_Settings::SOURCE_EC === $source && is_array( $affiliate_context ) ) {
 			$slug = (string) ( $affiliate_context['slug'] ?? '' );
 			if ( '' !== $slug ) {
 				return Icons::ec( $slug );
@@ -1319,7 +1263,7 @@ final class Article_Generator {
 		return Icons::source( $source );
 	}
 	private static function source_label( string $source, string $community = '' ): string {
-		if ( Ec_Review_Clients::SOURCE === $source ) {
+		if ( Source_Settings::SOURCE_EC === $source ) {
 			$community = trim( $community );
 			return '' !== $community ? $community : __( 'EC', GACHIREAI_TEXT_DOMAIN );
 		}
@@ -1355,49 +1299,28 @@ final class Article_Generator {
 	private function article_type(): string {
 		$article = (array) $this->settings->get( 'article', array() );
 		$type    = (string) ( $article['article_type'] ?? '' );
-		$allowed = Features::capabilities()->allowed_article_types();
+		$allowed = Rules::article_types();
 		if ( '' !== $type && in_array( $type, $allowed, true ) ) {
 			return $type;
 		}
-		if ( in_array( 'quote', $allowed, true ) ) {
-			return 'quote';
+		$default = Rules::default_article_type();
+		if ( '' !== $default && in_array( $default, $allowed, true ) ) {
+			return $default;
 		}
 		return (string) ( $allowed[0] ?? 'summary' );
 	}
 	private static function article_type_label( string $type ): string {
-		$labels = array(
-			'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
-			'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
-			'experience' => __( '体験談型', GACHIREAI_TEXT_DOMAIN ),
-			'dialogue'   => __( '対話型', GACHIREAI_TEXT_DOMAIN ),
-		);
-		return (string) ( $labels[ $type ] ?? $type );
+		$options = Rules::article_type_options();
+		return (string) ( $options[ $type ] ?? $type );
 	}
-	private function dialogue_context(): string {
-		$article  = (array) $this->settings->get( 'article', array() );
-		$dialogue = (array) ( $article['dialogue'] ?? array() );
-		$mentee   = (array) ( $dialogue['mentee'] ?? array() );
-		$name   = trim( (string) ( $mentee['name'] ?? '' ) );
-		$gender = trim( (string) ( $mentee['gender'] ?? '' ) );
-		$age    = trim( (string) ( $mentee['age'] ?? '' ) );
-		$tone   = trim( (string) ( $mentee['tone'] ?? '' ) );
-		if ( '' === $name && '' === $gender && '' === $age && '' === $tone ) {
-			return '';
-		}
-		$lines = array( '【対話の相手（メンティー）】' );
-		if ( '' !== $name ) {
-			$lines[] = '名前: ' . $name;
-		}
-		if ( '' !== $gender ) {
-			$lines[] = '性別: ' . $gender;
-		}
-		if ( '' !== $age ) {
-			$lines[] = '年齢: ' . $age;
-		}
-		if ( '' !== $tone ) {
-			$lines[] = '口調: ' . $tone;
-		}
-		return implode( "\n", $lines );
+	private static function extra_prompt_context( string $article_type ): string {
+		return (string) apply_filters( 'gachireai_article_prompt_context', '', $article_type );
+	}
+	private static function body_types(): array {
+		return array_values( (array) apply_filters( 'gachireai_article_body_types', self::BODY_TYPES ) );
+	}
+	private static function ai_review_types(): array {
+		return array_values( (array) apply_filters( 'gachireai_article_ai_review_types', self::AI_REVIEW_TYPES ) );
 	}
 	private static function thread_url( array $thread ): string {
 		foreach ( array( 'permalink', 'url' ) as $key ) {
@@ -1412,7 +1335,18 @@ final class Article_Generator {
 		if ( Manager::is_server_only( 'article.system.' . $article_type ) ) {
 			return '';
 		}
-		$instruction = self::TYPE_INSTRUCTIONS[ $article_type ] ?? self::TYPE_INSTRUCTIONS['summary'];
+		$default_instruction = self::TYPE_INSTRUCTIONS[ $article_type ] ?? self::TYPE_INSTRUCTIONS['summary'];
+		$instruction         = (string) apply_filters( 'gachireai_article_type_instruction', $default_instruction, $article_type );
+		$body_format_rule = (string) apply_filters(
+			'gachireai_article_body_format_rule',
+			'body の各ブロックは {"type": "...", "text": "..."} の形式。type は h2（大見出し）/ h3（小見出し）/ p（段落）のいずれか。',
+			$article_type
+		);
+		$review_ref_rule  = (string) apply_filters(
+			'gachireai_article_review_ref_rule',
+			'段落（p）と箇条書き（ul）には、そのブロックで参照したレビューの番号を "reviews"（【レビュー n】の番号の配列。例: {"type":"p","text":"…","reviews":[1,3]} / {"type":"ul","items":["…"],"reviews":[2]}）で示す。参照したレビューが無いブロックは reviews を省略する。',
+			$article_type
+		);
 		return implode(
 			"\n",
 			array(
@@ -1422,9 +1356,9 @@ final class Article_Generator {
 				'title: 記事タイトル（40 文字以内。商品名を含める）。',
 				'lead: 導入文（150〜300 文字）。読者の悩みに触れ、この記事で何が分かるのかを示す。',
 				'body: 記事本文（全体で 1800〜3500 文字。3000 文字前後を目安にする）。見出しと段落のブロック配列にする。',
-				'body の各ブロックは {"type": "...", "text": "..."} の形式。type は h2（大見出し）/ h3（小見出し）/ p（段落）/ quote（引用。{"type":"quote","review":n,"text":"日本語訳","original":"原文"} の形で review に引用元の【レビュー n】の番号を入れる。英語の引用は text に日本語訳・original に原文を入れ、日本語の引用は original を省略する）のいずれか。',
+				$body_format_rule,
 				'箇条書きは {"type": "ul", "items": ["項目1", "項目2"]} の形式にする。',
-				'段落（p）と箇条書き（ul）には、そのブロックで参照したレビューの番号を "reviews"（【レビュー n】の番号の配列。例: {"type":"p","text":"…","reviews":[1,3]} / {"type":"ul","items":["…"],"reviews":[2]}）で示す。参照したレビューが無いブロックは reviews を省略する。引用（quote）は review（単一）で示すため reviews は不要。',
+				$review_ref_rule,
 				'text と items には HTML タグ・Markdown 記号（# や * など）を入れず、テキストだけを入れる（改行も入れない）。',
 				'category: この記事のカテゴリー名を 1 つ（30 文字以内）。下の「既存のカテゴリー」に適切なものがあればその名前をそのまま使い、無ければ新しいカテゴリー名を提案する。',
 				'tags: この記事のタグ名を 2〜5 個の配列（各 30 文字以内）。商品名・ブランド・関連キーワードから作り、下の「既存のタグ」に同じ意味のものがあればその名前を優先する。',
@@ -1440,7 +1374,7 @@ final class Article_Generator {
 			)
 		);
 	}
-	private static function user_prompt( Site_Profile $profile, array $product, string $comments, string $article_type = 'summary', string $dialogue_context = '' ): string {
+	private static function user_prompt( Site_Profile $profile, array $product, string $comments, string $article_type = 'summary', string $extra_context = '' ): string {
 		$parts = array();
 		$site = Site_Generator::scope_context( $profile->get_scope() );
 		if ( '' !== $site ) {
@@ -1450,8 +1384,8 @@ final class Article_Generator {
 		if ( '' !== $writer ) {
 			$parts[] = $writer;
 		}
-		if ( 'dialogue' === $article_type && '' !== trim( $dialogue_context ) ) {
-			$parts[] = $dialogue_context;
+		if ( '' !== trim( $extra_context ) ) {
+			$parts[] = $extra_context;
 		}
 		$parts[] = self::product_context( $product );
 		$parts[] = self::terms_context();
@@ -1470,7 +1404,7 @@ final class Article_Generator {
 		if ( Ai_Review::SOURCE === $source ) {
 			return '';
 		}
-		if ( Ec_Review_Clients::SOURCE === $source ) {
+		if ( Source_Settings::SOURCE_EC === $source ) {
 			$community = trim( $community );
 			return '' !== $community
 				? sprintf( '%sのレビュー', $community )
@@ -1613,7 +1547,7 @@ final class Article_Generator {
 			return array();
 		}
 		$type = strtolower( trim( (string) ( $block['type'] ?? '' ) ) );
-		if ( ! in_array( $type, self::BODY_TYPES, true ) ) {
+		if ( ! in_array( $type, self::body_types(), true ) ) {
 			$type = 'p';
 		}
 		if ( 'ul' === $type ) {
@@ -1634,43 +1568,17 @@ final class Article_Generator {
 				'reviews' => self::review_numbers( $block['reviews'] ?? array() ),
 			);
 		}
-		if ( 'quote' === $type ) {
-			$text = self::clean_text( $block['text'] ?? '' );
-			return '' === $text ? array() : array(
-				'type'     => 'quote',
-				'text'     => $text,
-				'items'    => array(),
-				'review'   => (int) ( $block['review'] ?? 0 ),
-				'original' => self::quote_original( $block['original'] ?? '', $text ),
-			);
-		}
-		if ( 'dialogue' === $type ) {
-			$text    = self::clean_text( $block['text'] ?? '' );
-			$speaker = strtolower( trim( (string) ( $block['speaker'] ?? '' ) ) );
-			if ( '' === $text ) {
-				return array();
-			}
-			if ( ! in_array( $speaker, array( 'mentor', 'mentee' ), true ) ) {
-				$speaker = self::dialogue_speaker( $text );
-				if ( '' !== $speaker ) {
-					$text = self::strip_dialogue_prefix( $text );
-				}
-			}
-			return array(
-				'type'    => 'dialogue',
-				'text'    => $text,
-				'items'   => array(),
-				'speaker' => $speaker,
-				'reviews' => self::review_numbers( $block['reviews'] ?? array() ),
-			);
-		}
 		$text = self::clean_text( $block['text'] ?? '' );
-		return '' === $text ? array() : array(
+		if ( '' === $text ) {
+			return array();
+		}
+		$normalized = array(
 			'type'    => $type,
 			'text'    => $text,
 			'items'   => array(),
 			'reviews' => self::review_numbers( $block['reviews'] ?? array() ),
 		);
+		return (array) apply_filters( 'gachireai_article_normalized_block', $normalized, $block, $type );
 	}
 	private static function review_numbers( $value ): array {
 		if ( is_scalar( $value ) ) {
@@ -1690,18 +1598,5 @@ final class Article_Generator {
 			}
 		}
 		return $numbers;
-	}
-	private static function quote_original( $value, string $text ): string {
-		$original = self::clean_text( $value );
-		if ( '' === $original ) {
-			return '';
-		}
-		if ( 1 === preg_match( '/[\x{3040}-\x{30FF}\x{3400}-\x{9FFF}\x{F900}-\x{FAFF}]/u', $original ) ) {
-			return '';
-		}
-		if ( $original === $text ) {
-			return '';
-		}
-		return $original;
 	}
 }

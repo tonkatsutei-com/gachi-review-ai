@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -26,7 +26,7 @@ final class Multisite {
 		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_network' ) ) {
 			return;
 		}
-		$text = Features::capabilities()->multisite_notice_text();
+		$text = Rules::multisite_notice_text();
 		if ( '' === $text ) {
 			return;
 		}
@@ -44,7 +44,7 @@ final class Multisite {
 		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 	private static function allows_multisite(): bool {
-		return Features::capabilities()->can_use_multisite();
+		return Rules::multisite_enabled();
 	}
 	public static function is_main_site(): bool {
 		return is_multisite() && self::main_site_id() === get_current_blog_id();

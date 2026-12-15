@@ -1,34 +1,23 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Pro;
-use Tonkatsutei\Gachi_Review_AI\Admin\Admin_Clients;
-use Tonkatsutei\Gachi_Review_AI\Article\Dialogue_Character;
-use Tonkatsutei\Gachi_Review_AI\Article\Dialogue_Clients;
-use Tonkatsutei\Gachi_Review_AI\Article\Dialogue_Shortcode;
-use Tonkatsutei\Gachi_Review_AI\Admin\Api_Extra_Clients;
-use Tonkatsutei\Gachi_Review_AI\Admin\Common_Extra_Clients;
-use Tonkatsutei\Gachi_Review_AI\Admin\Common_Settings;
-use Tonkatsutei\Gachi_Review_AI\Admin\Site_Create;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Article\Publish_Clients;
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Ec\Amazon_Category_Clients;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Api_Affiliate_Extra;
-use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Ai_Settings_Progress;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Auto_Post_Settings;
-use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Common_Image_Settings;
-use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Common_Judge_Settings;
-use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Common_Mastodon_Settings;
+use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Dialogue_Settings;
+use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Extension_Points;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\License_Settings;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Plan_Notice;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Scraping_Legend;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Scraping_Settings;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
-use Tonkatsutei\Gachi_Review_AI\Pro\Ec\Amazon_Category_Gateway;
-use Tonkatsutei\Gachi_Review_AI\Pro\Ec\Ec_Review_Collector;
+use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Extension_Points as Affiliate_Extension_Points;
+use Tonkatsutei\Gachi_Review_AI\Pro\Article\Article_Types;
+use Tonkatsutei\Gachi_Review_AI\Pro\Article\Dialogue_Feature;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Catalog as Image_Catalog_Pro;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Manager as Image_Manager;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Renderer as Image_Renderer;
@@ -36,21 +25,7 @@ use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Gateway_Client as Llm_Gateway_Client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Gateway_Provider as Llm_Gateway_Provider;
 use Tonkatsutei\Gachi_Review_AI\Pro\Llm\judge_client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Jev_Judger;
-use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Amazon_Client;
-use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Yahoo_Client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Connection_Tester;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Providers;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Service_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Store;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Fivech\Fivech_Client;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Fivech\Fivech_Collector;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Hacker_News\Hacker_News_Collector;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Mastodon\Mastodon_Client;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Mastodon\Mastodon_Collector;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Reddit\Reddit_Collector;
-use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Sns\Sns_Review_Collector;
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Article\Retention_Cleaner;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\License\Store as License_Store;
@@ -65,72 +40,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Bootstrap {
 	public static function init(): void {
 		self::define_gateway_constants();
-		self::init_provider();
 		add_action( 'init', array( __CLASS__, 'load_textdomain' ) );
 		Plan_Notice::register();
 		add_action( 'wp_ajax_' . Plan_Notice::AJAX_ACTION, array( Plan_Notice::class, 'ajax_dismiss' ) );
-		Dialogue_Shortcode::register();
-		Dialogue_Clients::register( 'character', Dialogue_Character::class );
-		add_action( 'gachireai_admin_enqueue_pro_assets', array( License_Settings::class, 'enqueue_assets' ) );
+		Extension_Points::register();
+		Affiliate_Extension_Points::register();
+		Article_Types::register();
+		Dialogue_Feature::register();
+		Dialogue_Settings::register();
 		add_action( 'gachireai_dashboard_top', array( License_Settings::class, 'render_form' ) );
 		add_action( 'gachireai_dashboard_bottom', array( License_Settings::class, 'render_matrix' ) );
 		add_action( 'gachireai_common_dashboard_top', array( License_Settings::class, 'render_form' ) );
 		add_action( 'gachireai_common_settings_top', array( Scraping_Legend::class, 'render_common' ) );
-		add_action( 'gachireai_article_settings_extra', array( Auto_Post_Settings::class, 'render_section' ) );
-		add_action( 'gachireai_maintenance_extra', array( Site_Construction::class, 'render_section' ) );
-		add_filter(
-			'gachireai_backup_license',
-			static function () {
-				return array(
-					'key'   => License_Store::key(),
-					'cache' => License_Store::cache(),
-				);
-			}
-		);
-		add_action(
-			'gachireai_restore_license',
-			static function ( $payload ): void {
-				if ( ! is_array( $payload ) ) {
-					return;
-				}
-				$license = isset( $payload['license'] ) && is_array( $payload['license'] ) ? $payload['license'] : array();
-				if ( isset( $license['key'] ) && is_scalar( $license['key'] ) ) {
-					License_Store::save_key( (string) $license['key'] );
-				}
-				if ( isset( $license['cache'] ) && is_array( $license['cache'] ) ) {
-					License_Store::save_cache( $license['cache'] );
-				}
-			}
-		);
 		self::register_sibling_integrations();
-		Ec_Clients::register( 'yahoo', Yahoo_Client::class );
-		Ec_Clients::register( 'amazon', Amazon_Client::class );
-		Ec_Review_Clients::register( Ec_Review_Collector::class );
-		Amazon_Category_Clients::register( Amazon_Category_Gateway::class );
-		Source_Clients::register( 'service_catalog', Service_Catalog::class );
-		Source_Clients::register( 'store', Store::class );
-		Source_Clients::register( 'connection_tester', Connection_Tester::class );
-		Source_Clients::register( 'fivech_client', Fivech_Client::class );
-		Source_Clients::register( 'fivech_collector', Fivech_Collector::class );
-		Source_Clients::register( 'hackernews_collector', Hacker_News_Collector::class );
-		Source_Clients::register( 'mastodon_client', Mastodon_Client::class );
-		Source_Clients::register( 'mastodon_collector', Mastodon_Collector::class );
-		Source_Clients::register( 'reddit_collector', Reddit_Collector::class );
-		Source_Clients::register( 'sns_collector', Sns_Review_Collector::class );
-		Source_Clients::register( Source_Clients::ROLE_PROVIDERS, Providers::class );
 		Publish_Clients::register( 'publisher', Auto_Post_Scheduler::class );
-		Admin_Clients::register( Admin_Clients::ROLE_ARTICLE_EXTRA, Auto_Post_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_LICENSE, License_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_SCRAPING_SETTINGS, Scraping_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_SCRAPING_LEGEND, Scraping_Legend::class );
-		Admin_Clients::register( Admin_Clients::ROLE_SITE_CONSTRUCTION, Site_Construction::class );
-		Api_Extra_Clients::register( Api_Affiliate_Extra::class );
-		Common_Extra_Clients::register( Common_Judge_Settings::class );
-		Common_Extra_Clients::register( Common_Image_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_AI_PROGRESS, Ai_Settings_Progress::class );
-		Admin_Clients::register( Admin_Clients::ROLE_COMMON_REVIEW, Common_Mastodon_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_COMMON_SETTINGS, Common_Settings::class );
-		Admin_Clients::register( Admin_Clients::ROLE_SITE_CREATE, Site_Create::class );
+		foreach ( Api_Affiliate_Extra::ajax_actions() as $extra_key => $ajax_action ) {
+			add_action(
+				'wp_ajax_' . $ajax_action,
+				static function () use ( $extra_key ): void {
+					( new Api_Affiliate() )->ajax_save_extra( $extra_key );
+				}
+			);
+		}
 		Image_Clients::register( Image_Clients::ROLE_CATALOG, Image_Catalog_Pro::class );
 		Image_Clients::register( Image_Clients::ROLE_RENDERER, Image_Renderer::class );
 		Image_Clients::register( Image_Clients::ROLE_MANAGER, Image_Manager::class );
@@ -161,16 +92,6 @@ final class Bootstrap {
 			add_action( 'admin_post_' . Site_Construction::ACTION_THEME_SETTINGS, array( $site_construction, 'handle_theme_settings' ) );
 			add_action( 'admin_post_' . Scraping_Settings::ACTION_SAVE, array( new Scraping_Settings(), 'handle_save' ) );
 			Auto_Post_Settings::register_hooks();
-			add_action(
-				'gachireai_reset_extra',
-				static function (): void {
-					delete_option( 'gachireai_auto_post_last' );
-					delete_option( 'gachireai_auto_pipeline' );
-					if ( function_exists( 'wp_unschedule_hook' ) ) {
-						wp_unschedule_hook( 'gachireai_auto_post' );
-					}
-				}
-			);
 		}
 		Auto_Post_Scheduler::apply_cron_runtime();
 		add_action( 'admin_init', array( Activator::class, 'migrate_scraping_overrides' ) );
@@ -198,7 +119,7 @@ final class Bootstrap {
 		);
 	}
 	public static function init_provider(): void {
-		\Tonkatsutei\Gachi_Review_AI\Policy\Features::set_provider( Status::capabilities() );
+		\Tonkatsutei\Gachi_Review_AI\Pro\Policy\Bridge::register();
 	}
 	private static function register_sibling_integrations(): void {
 		$site    = (array) get_option( 'active_plugins', array() );
@@ -217,6 +138,31 @@ final class Bootstrap {
 		if ( ! $active( 'get-sns-reviews-api/get-sns-reviews-api.php' ) ) {
 			require_once GACHIREAI_PLUGIN_DIR . 'includes/pro/scraping/class-get-sns-reviews-api-client.php';
 			require_once GACHIREAI_PLUGIN_DIR . 'includes/pro/scraping/class-get-sns-reviews-api.php';
+		}
+	}
+	public static function backup_extra(): array {
+		return array(
+			'key'   => License_Store::key(),
+			'cache' => License_Store::cache(),
+		);
+	}
+	public static function restore_extra( $payload ): void {
+		if ( ! is_array( $payload ) ) {
+			return;
+		}
+		$license = isset( $payload['license'] ) && is_array( $payload['license'] ) ? $payload['license'] : array();
+		if ( isset( $license['key'] ) && is_scalar( $license['key'] ) ) {
+			License_Store::save_key( (string) $license['key'] );
+		}
+		if ( isset( $license['cache'] ) && is_array( $license['cache'] ) ) {
+			License_Store::save_cache( $license['cache'] );
+		}
+	}
+	public static function reset_extra(): void {
+		delete_option( 'gachireai_auto_post_last' );
+		delete_option( 'gachireai_auto_pipeline' );
+		if ( function_exists( 'wp_unschedule_hook' ) ) {
+			wp_unschedule_hook( 'gachireai_auto_post' );
 		}
 	}
 }

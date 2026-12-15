@@ -1,0 +1,51 @@
+
+.gachireai-quote {
+	--gachireai-quote-accent: var(--wp--preset--color--accent-4, #b3261e);
+	--gachireai-quote-line: var(--wp--preset--color--accent-3, #e5e7eb);
+	position: relative;
+	border-left: 0.25rem solid var(--gachireai-quote-accent);
+	padding: 3.25rem 0.75rem 0.5rem;
+}
+.gachireai-quote::before {
+	content: '';
+	position: absolute;
+	top: 1rem;
+	left: 1rem;
+	width: 5rem;
+	height: 3rem;
+	background-color: var(--gachireai-quote-accent);
+	-webkit-mask-image: url('../img/quote.svg');
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	mask-image: url('../img/quote.svg');
+	mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+	opacity: 0.3;
+	pointer-events: none;
+}
+.gachireai-quote cite {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.35rem;
+	font-style: normal;
+	font-size: 0.75rem;
+	color: var(--gachireai-quote-accent);
+	border-top: 1px solid var(--gachireai-quote-line);
+	padding-top: 6px;
+}
+.gachireai-quote__original {
+	font-style: italic;
+	font-size: 0.9rem;
+	opacity: 0.85;
+}
+.gachireai-quote__original-label {
+	margin-right: 0.4rem;
+	font-style: normal;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	opacity: 0.9;
+}

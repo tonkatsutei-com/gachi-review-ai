@@ -223,8 +223,7 @@
 		var rows  = ( master.form || document ).querySelectorAll( '[data-gachireai-disabled-by="' + group + '"]' );
 		for ( var i = 0; i < rows.length; i++ ) {
 			var row    = rows[ i ];
-			var locked = '1' === row.getAttribute( 'data-gachireai-locked' );
-			var off    = ! is_on || locked;
+			var off    = ! is_on;
 			var items  = row.querySelectorAll( 'input, select, textarea, button' );
 			for ( var j = 0; j < items.length; j++ ) {
 				items[ j ].disabled = off;
@@ -262,8 +261,7 @@
 		var rows       = document.querySelectorAll( '[data-gachireai-common-target="' + group + '"]' );
 		for ( var i = 0; i < rows.length; i++ ) {
 			var row    = rows[ i ];
-			var locked = '1' === row.getAttribute( 'data-gachireai-locked' );
-			var off    = use_common || locked;
+			var off    = use_common;
 			var items  = row.querySelectorAll( 'input, select, textarea, button' );
 			for ( var j = 0; j < items.length; j++ ) {
 				items[ j ].disabled = off;
@@ -560,6 +558,30 @@
 			buttons[ i ].disabled = false;
 		}
 	}
+	function clear_previous_result( button, form ) {
+		if ( ! button || ! form ) {
+			return;
+		}
+		var selector = '.gachireai-block__messages, .gachireai-section__messages, .gachireai-form__messages, .gachireai-field__messages, .gachireai-image__messages, .gachireai-font__messages, .gachireai-dialogue__messages';
+		var node     = button.parentNode;
+		while ( node && node !== form.parentNode ) {
+			if ( node.querySelectorAll ) {
+				var boxes = node.querySelectorAll( selector );
+				if ( boxes.length ) {
+					for ( var i = 0; i < boxes.length; i++ ) {
+						while ( boxes[ i ].firstChild ) {
+							boxes[ i ].removeChild( boxes[ i ].firstChild );
+						}
+					}
+					return;
+				}
+			}
+			if ( node === form ) {
+				return;
+			}
+			node = node.parentNode;
+		}
+	}
 	function submit_form( form, action, button ) {
 		var is_dashboard = ( action === dashboard.select || action === dashboard.reviews || action === dashboard.generate || action === dashboard.eyecatch || action === dashboard.bulk );
 		if ( is_dashboard ) {
@@ -584,6 +606,7 @@
 			button.disabled = true;
 			button.classList.add( 'gachireai-is-busy' );
 		}
+		clear_previous_result( button, form );
 		var locked = is_dashboard ? lock_actions( form ) : [];
 		var testing = null;
 		if ( button && button.hasAttribute( 'data-gachireai-testing' ) && config.i18n && config.i18n.testing ) {
@@ -729,6 +752,12 @@
 			data.append( 'gachireai_category_id', checked.value );
 		} else if ( is_pick_current ) {
 			data.append( 'gachireai_category_id', button.getAttribute( 'data-gachireai-category-current-id' ) || '' );
+		}
+		var previous = body.querySelectorAll( '.notice' );
+		for ( var i = 0; i < previous.length; i++ ) {
+			if ( previous[ i ].parentNode ) {
+				previous[ i ].parentNode.removeChild( previous[ i ] );
+			}
 		}
 		button.disabled = true;
 		button.classList.add( 'gachireai-is-busy' );

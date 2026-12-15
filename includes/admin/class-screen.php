@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -59,7 +58,8 @@ abstract class Screen {
 		return array( $item );
 	}
 	final protected function scraping_switch_model( string $service_id, bool $use_common ): array {
-		if ( ! Source_Clients::is_available() || ! is_multisite() || ! Source_Clients::service_exists( $service_id ) ) {
+		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( ! is_multisite() || ! in_array( $service_id, $services, true ) ) {
 			return array();
 		}
 		$key = 'scraping_' . $service_id;
@@ -94,7 +94,8 @@ abstract class Screen {
 		return array( $item );
 	}
 	final protected function apply_scraping_switch( string $service_id ): bool {
-		if ( ! Source_Clients::is_available() || ! is_multisite() || ! Source_Clients::service_exists( $service_id ) ) {
+		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( ! is_multisite() || ! in_array( $service_id, $services, true ) ) {
 			return false;
 		}
 		$key = 'scraping_' . $service_id;

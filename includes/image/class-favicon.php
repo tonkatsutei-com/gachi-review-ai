@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Favicon {
@@ -19,14 +19,14 @@ final class Favicon {
 	}
 	public function is_available(): bool {
 		$image = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
+		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
 			return Simple_Image::is_available();
 		}
 		return Image_Clients::manager_available( $image, $this->settings );
 	}
 	public function generate(): array {
 		$image   = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
+		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
 			return $this->generate_simple( $image );
 		}
 		$result = Image_Clients::renderer( 'favicon', array( $this->settings, $this->profile, self::SIZE ), null );
@@ -37,7 +37,7 @@ final class Favicon {
 	}
 	private function generate_simple( array $image ): array {
 		$site_name = (string) ( $this->profile->get_site_elements()['site_name'] ?? '' );
-		$style     = Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style     = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) ( $image['pattern_params'] ?? '' );
 		$avoid_icon = (string) get_option( 'gachireai_last_favicon_icon', '' );

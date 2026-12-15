@@ -144,7 +144,6 @@ final class Form {
 			'number_step'    => esc_attr( (string) ( $definition['step'] ?? 1 ) ),
 			'is_readonly'    => $is_readonly,
 			'field_disabled' => ! empty( $definition['field_disabled'] ),
-			'field_locked'   => ! empty( $definition['field_locked'] ),
 			'master_key'     => esc_attr( (string) ( $definition['master'] ?? '' ) ),
 			'disabled_by'    => esc_attr( (string) ( $definition['disabled_by'] ?? '' ) ),
 			'common_target'  => esc_attr( (string) ( $definition['common_target'] ?? '' ) ),
@@ -201,8 +200,7 @@ final class Form {
 			$field['checkboxes'] = $this->radio_choices(
 				$value,
 				(array) ( $definition['options'] ?? array() ),
-				(array) ( $definition['disabled'] ?? array() ),
-				(array) ( $definition['locked'] ?? array() )
+				(array) ( $definition['disabled'] ?? array() )
 			);
 			return $field;
 		}
@@ -210,8 +208,7 @@ final class Form {
 			$field['checkboxes'] = $this->multi_checkbox_choices(
 				$value,
 				(array) ( $definition['options'] ?? array() ),
-				(array) ( $definition['disabled'] ?? array() ),
-				(array) ( $definition['locked'] ?? array() )
+				(array) ( $definition['disabled'] ?? array() )
 			);
 			return $field;
 		}
@@ -339,9 +336,8 @@ final class Form {
 		}
 		return $choices;
 	}
-	private function multi_checkbox_choices( string $value, array $options, array $disabled = array(), array $locked = array() ): array {
+	private function multi_checkbox_choices( string $value, array $options, array $disabled = array() ): array {
 		$disabled = array_map( 'strval', $disabled );
-		$locked   = array_map( 'strval', $locked );
 		$selected = array();
 		foreach ( array_map( 'trim', explode( ',', $value ) ) as $item ) {
 			if ( '' !== $item ) {
@@ -351,13 +347,11 @@ final class Form {
 		$choices = array();
 		foreach ( $options as $option_value => $option_label ) {
 			$is_disabled = in_array( (string) $option_value, $disabled, true );
-			$is_locked   = in_array( (string) $option_value, $locked, true );
 			$choices[] = array(
 				'opt_value'    => esc_attr( (string) $option_value ),
 				'opt_label'    => esc_html( (string) $option_label ),
-				'opt_checked'  => $is_locked || in_array( (string) $option_value, $selected, true ),
+				'opt_checked'  => in_array( (string) $option_value, $selected, true ),
 				'opt_disabled' => $is_disabled,
-				'opt_locked'   => $is_locked,
 			);
 		}
 		return $choices;

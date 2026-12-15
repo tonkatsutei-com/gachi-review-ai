@@ -155,7 +155,7 @@ final class Product_Ledger {
 	public function is_excluded( array $row ): bool {
 		return 1 === (int) ( $row['excluded'] ?? 0 );
 	}
-	public function can_post( array $row ): bool {
+	public function allows_post( array $row ): bool {
 		$posted = trim( (string) ( $row['last_posted_at'] ?? '' ) );
 		if ( '' === $posted ) {
 			return true;

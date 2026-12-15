@@ -5,10 +5,8 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
@@ -31,6 +29,10 @@ final class Review_Collector {
 		$this->ec         = $ec;
 		$this->sns        = $sns;
 	}
+	public static function ec_collector(): ?object {
+		$collector = apply_filters( 'gachireai_ec_review_collector', null );
+		return is_object( $collector ) ? $collector : null;
+	}
 	public function collect( array $product, array $scope = array(), string $source = '', string $base_ec = '' ): array {
 		unset( $scope );
 		$started = (string) current_time( 'mysql' );
@@ -52,7 +54,7 @@ final class Review_Collector {
 					'ec'      => array(),
 					'youtube' => array(),
 				),
-				Source_Clients::initial_source_keys()
+				(array) apply_filters( 'gachireai_source_initial_keys', array() )
 			),
 			'errors'   => array(),
 			'skipped'  => false,
@@ -60,13 +62,17 @@ final class Review_Collector {
 		);
 		$is_generic = ! empty( $product['is_generic'] ) && '' === trim( (string) ( $product['jan_code'] ?? '' ) );
 		$all_sources = array_merge(
-			array( 'ec', 'youtube' ),
-			Source_Clients::direct_sources(),
-			Source_Clients::sns_ids()
+			array( Source_Settings::SOURCE_EC, 'youtube' ),
+			(array) apply_filters( 'gachireai_source_direct_sources', array() ),
+			(array) apply_filters( 'gachireai_source_sns_ids', array() )
 		);
 		$wanted      = '' === $source ? Source_Settings::collectable( $all_sources ) : array( $source );
-		$capabilities = Features::capabilities();
-		$wanted       = array_values( array_filter( $wanted, array( $capabilities, 'can_collect_source' ) ) );
+		$wanted = array_values(
+			array_filter(
+				$wanted,
+				static fn( string $source ): bool => Rules::source_allowed( $source )
+			)
+		);
 		if ( '' !== $source && ! Source_Settings::can_collect( $source ) ) {
 			$result['skipped'] = true;
 			$result['message'] = Source_Settings::switch_off_reason( $source );
@@ -74,7 +80,7 @@ final class Review_Collector {
 		}
 		if ( '' !== $source && array() === $wanted ) {
 			$result['skipped'] = true;
-			$result['message'] = Features::capabilities()->source_unavailable_note();
+			$result['message'] = Rules::source_unavailable_note();
 			return $result;
 		}
 		if ( '' === $source && array() === $wanted ) {
@@ -84,15 +90,15 @@ final class Review_Collector {
 		$youtube_wanted = in_array( 'youtube', $wanted, true );
 		$youtube        = $youtube_wanted ? ( $this->youtube ?? new YouTube_Collector() ) : $this->youtube;
 		$youtube_ready  = $youtube_wanted && null !== $youtube && $youtube->is_available();
-		$ec_collector = $this->ec ?? Ec_Review_Clients::instance();
-		$ec_wanted    = in_array( 'ec', $wanted, true );
+		$ec_collector = $this->ec ?? self::ec_collector();
+		$ec_wanted    = in_array( Source_Settings::SOURCE_EC, $wanted, true );
 		$ec_site      = Product_Selector::normalize_ec(
 			'' !== trim( $base_ec )
 				? $base_ec
 				: (string) ( ( (array) $this->settings->get( 'ec', array() ) )['ec'] ?? '' )
 		);
 		$ec_ready     = $ec_wanted && null !== $ec_collector && $ec_collector->is_available();
-		$result['sources']['ec']      = $ec_ready ? array( Product_Selector::ec_label( $ec_site ) ) : array();
+		$result['sources'][ Source_Settings::SOURCE_EC ] = $ec_ready ? array( Product_Selector::ec_label( $ec_site ) ) : array();
 		$result['sources']['youtube'] = $youtube_ready ? YouTube_Collector::search_terms( $name ) : array();
 		if ( $youtube_ready ) {
 			$result = $this->merge(
@@ -106,24 +112,26 @@ final class Review_Collector {
 				fn(): array => $ec_collector->collect( $product, $ec_site )
 			);
 		}
-		$result = Source_Clients::collect(
-			$result,
-			array(
-				'product'    => $product,
-				'wanted'     => $wanted,
-				'source'     => $source,
-				'is_generic' => $is_generic,
-				'settings'   => $this->settings,
-				'injected'   => array(
-					'reddit'     => $this->reddit,
-					'fivech'     => $this->fivech,
-					'hackernews' => $this->hackernews,
-					'mastodon'   => $this->mastodon,
-					'sns'        => $this->sns,
-				),
-				'merge'      => fn( array $r, callable $c ): array => $this->merge( $r, $c ),
-			)
+		$context = array(
+			'product'    => $product,
+			'wanted'     => $wanted,
+			'source'     => $source,
+			'is_generic' => $is_generic,
+			'settings'   => $this->settings,
+			'injected'   => array(
+				'reddit'     => $this->reddit,
+				'fivech'     => $this->fivech,
+				'hackernews' => $this->hackernews,
+				'mastodon'   => $this->mastodon,
+				'sns'        => $this->sns,
+			),
+			'merge'      => fn( array $r, callable $c ): array => $this->merge( $r, $c ),
 		);
+		foreach ( (array) apply_filters( 'gachireai_source_collectors', array() ) as $collector ) {
+			if ( is_callable( $collector ) ) {
+				$result = (array) call_user_func( $collector, $result, $context );
+			}
+		}
 		$result['judged'] = ! Llm_Clients::is_available( Llm_Clients::ROLE_JUDGE_CLIENT )
 			? array()
 			: Llm_Clients::judge_pending( $this->settings, $wanted, $started, $name );

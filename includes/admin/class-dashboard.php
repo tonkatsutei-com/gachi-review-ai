@@ -68,7 +68,6 @@ final class Dashboard extends Screen {
 		return array(
 			'page_title'        => esc_html__( 'ダッシュボード', GACHIREAI_TEXT_DOMAIN ),
 			'tabs'              => $this->tab_nav(),
-			'license_visible'   => Admin_Clients::is_available( Admin_Clients::ROLE_LICENSE ),
 			'js_notice'         => array(
 				$this->notice(
 					'error',
@@ -83,7 +82,7 @@ final class Dashboard extends Screen {
 			'progress_saved'    => esc_html__( '設定', GACHIREAI_TEXT_DOMAIN ),
 			'progress_note'     => esc_html__( '備考', GACHIREAI_TEXT_DOMAIN ),
 			'progress_tabs'     => $tabs,
-		) + $logs_model + ( Admin_Clients::license_form_model() + Admin_Clients::license_matrix_model() );
+		) + $logs_model + (array) apply_filters( 'gachireai_dashboard_extra_model', array() );
 	}
 	private static function section_footnote( string $mark ): string {
 		$footnotes = array(

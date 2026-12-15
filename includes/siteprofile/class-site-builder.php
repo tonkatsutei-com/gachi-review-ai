@@ -1,11 +1,10 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\SiteProfile;
-use Tonkatsutei\Gachi_Review_AI\Admin\Admin_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Ai_Review;
 use Tonkatsutei\Gachi_Review_AI\Article\Article_Generator;
-use Tonkatsutei\Gachi_Review_AI\Article\Dialogue_Character;
+use Tonkatsutei\Gachi_Review_AI\Pro\Article\Dialogue_Character;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
@@ -16,6 +15,7 @@ use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Profile as Image_Profile;
 use Tonkatsutei\Gachi_Review_AI\Image\Top_Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
+use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
@@ -245,10 +245,7 @@ final class Site_Builder {
 		}
 		if ( ! empty( $maintenance['theme_settings'] ) ) {
 			$this->notify( $progress, __( 'Cocoon の推奨設定を適用中...', GACHIREAI_TEXT_DOMAIN ), 6 );
-			$site_construction = Admin_Clients::site_construction();
-			if ( null !== $site_construction ) {
-				$site_construction->apply_theme_settings();
-			}
+			( new Site_Construction() )->apply_theme_settings();
 		}
 		$this->notify( $progress, __( '最初の記事を生成・公開中...', GACHIREAI_TEXT_DOMAIN ), 7 );
 		$first_post = $this->generate_first_post( $user_id );
@@ -275,10 +272,7 @@ final class Site_Builder {
 		);
 	}
 	private function apply_maintenance( array $maintenance ): void {
-		$maintenance_api = Admin_Clients::site_construction();
-		if ( null === $maintenance_api ) {
-			return;
-		}
+		$maintenance_api = new Site_Construction();
 		if ( ! empty( $maintenance['install_theme'] ) && ! $maintenance_api->is_cocoon_active() ) {
 			$maintenance_api->install_and_activate_theme();
 			$maintenance_api->update_theme_if_available();

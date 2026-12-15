@@ -10,14 +10,12 @@ use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Renderer;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Sample;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Providers;
-use Tonkatsutei\Gachi_Review_AI\Article\Dialogue_Clients;
 use Tonkatsutei\Gachi_Review_AI\Article\Reuse_Interval;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Article_Settings extends Screen {
 	private const ACTION_FIELD = 'gachireai_action';
 	private const ACTION_ARTICLE = 'save_article_settings';
@@ -36,7 +34,6 @@ final class Article_Settings extends Screen {
 	public const AJAX_ACTION_SAVE_EYECATCH = 'gachireai_save_image_eyecatch';
 	private const EYECATCH_GROUP = 'image';
 	private const SAVED_EYECATCH_ARG = 'gachireai_eyecatch_saved';
-	public const AJAX_ACTION_GENERATE_MENTEE = 'gachireai_generate_dialogue_mentee';
 	private array $style_preview_cache = array();
 	public function render(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -90,65 +87,12 @@ final class Article_Settings extends Screen {
 			)
 		);
 	}
-	public function ajax_generate_dialogue_mentee(): void {
-		$this->guard_ajax( self::NONCE_ACTION_ARTICLE );
-		if ( ! Features::capabilities()->can_use_dialogue() ) {
-			$this->send_form_html(
-				fn(): string => $this->render_article_form(
-					array(),
-					$this->article_display_values(),
-					array( $this->message( 'error', esc_html__( 'この機能は利用できません。', GACHIREAI_TEXT_DOMAIN ) ) )
-				)
-			);
-			return;
-		}
-		$errors = $this->article_save();
-		if ( array() !== $errors ) {
-			$messages = array();
-			foreach ( $errors as $error ) {
-				$messages[] = $this->message( 'error', esc_html( $error ) );
-			}
-			$this->send_form_html( fn(): string => $this->render_article_form( array(), $this->article_display_values(), $messages ) );
-			return;
-		}
-		$messages = array();
-		try {
-			$character = Dialogue_Clients::character();
-			if ( null === $character ) {
-				return;
-			}
-			$result = $character->generate_mentee();
-			$this->update_dialogue(
-				array(
-					'name'   => (string) ( $result['name'] ?? '' ),
-					'gender' => (string) ( $result['gender'] ?? '' ),
-					'age'    => (string) ( $result['age'] ?? '' ),
-					'tone'   => (string) ( $result['tone'] ?? '' ),
-					'image'  => (int) ( $result['attachment_id'] ?? 0 ),
-				)
-			);
-			$messages[] = $this->message( 'success', esc_html( (string) ( $result['message'] ?? '' ) ) );
-			if ( '' !== (string) ( $result['image_error'] ?? '' ) ) {
-				$messages[] = $this->message(
-					'warning',
-					esc_html(
-						sprintf(
-							/* translators: %s: エラーメッセージ */
-							__( '画像の生成に失敗しました: %s', GACHIREAI_TEXT_DOMAIN ),
-							mb_substr( (string) $result['image_error'], 0, 300 )
-						)
-					)
-				);
-			}
-		} catch ( \Throwable $e ) {
-			$messages[] = $this->message( 'error', esc_html( mb_substr( trim( $e->getMessage() ), 0, 300 ) ) );
-		}
-		$this->send_form_html( fn(): string => $this->render_article_form( array(), null, $messages ) );
+	public function save_article_settings(): array {
+		return $this->article_save();
 	}
-	public function render_article_form( array $messages = array(), ?array $values = null, array $dialogue_messages = array() ): string {
-		$model                      = $this->model();
-		$model['article_messages']  = $messages;
-		$model['dialogue_messages'] = $dialogue_messages;
+	public function render_article_form( array $messages = array(), ?array $values = null, array $extra = array() ): string {
+		$model                     = $this->model( $extra );
+		$model['article_messages'] = $messages;
 		if ( null !== $values ) {
 			$model['article_fields'] = $this->article_form()->build_list(
 				$values,
@@ -216,7 +160,7 @@ final class Article_Settings extends Screen {
 		$definitions = $this->eyecatch_definitions();
 		$values      = null === $values ? $this->eyecatch_values() : $values;
 		$field_keys = array_keys( $definitions );
-		if ( ! Features::capabilities()->can_generate_image() ) {
+		if ( ! Rules::image_generation_enabled() ) {
 			$field_keys = array_values( array_diff( $field_keys, array( 'prompt_llm' ) ) );
 		}
 		$fields      = $this->eyecatch_form()->build_list(
@@ -275,7 +219,7 @@ final class Article_Settings extends Screen {
 	private function eyecatch_definitions(): array {
 		$image  = ( new Settings() )->image();
 		$master = '1' === (string) ( $image['eyecatch'] ?? '' );
-		$is_ai = Features::capabilities()->can_generate_image();
+		$is_ai = Rules::image_generation_enabled();
 		$section_disabled  = false;
 		$generate_disabled = false;
 		$base_disabled     = ! $master;
@@ -287,9 +231,7 @@ final class Article_Settings extends Screen {
 				'options'     => array( '1' => __( '記事生成時にアイキャッチ画像を生成して設定する', GACHIREAI_TEXT_DOMAIN ) ),
 				'field_disabled' => $section_disabled,
 				'master'      => 'eyecatch',
-				'description' => Features::capabilities()->is_free_distribution()
-					? __( "OFF にすると、以下のアイキャッチの項目はすべて無効になります。", GACHIREAI_TEXT_DOMAIN )
-					: __( "画像生成が未設定のときは生成せず、記事生成の結果に警告を出します。\nOFF にすると、以下のアイキャッチの項目はすべて無効になります。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => Rules::eyecatch_description(),
 			),
 			'eyecatch_mode' => array(
 				'label'       => __( 'アイキャッチ画像', GACHIREAI_TEXT_DOMAIN ),
@@ -304,7 +246,6 @@ final class Article_Settings extends Screen {
 				'disabled'    => array(),
 				'field_disabled' => $base_disabled,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => $section_disabled,
 				'description' => __( "記事ごとに生成＝記事ごとに画像を生成します。\nトップページ用の画像で揃える＝サイト設定の「トップページ用アイキャッチ」を全記事で使います。\n選択した画像で揃える＝下で選んだ画像を全記事で使います。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			'eyecatch_image' => array(
@@ -318,7 +259,6 @@ final class Article_Settings extends Screen {
 				),
 				'field_disabled' => $base_disabled,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => $section_disabled,
 				'description' => __( "「選択した画像で揃える」を選択した場合に使う画像です。\nメディアライブラリから選びます。\nここで選択した画像を全記事で使います。", GACHIREAI_TEXT_DOMAIN ),
 			),
 			'text_overlay' => array(
@@ -327,7 +267,6 @@ final class Article_Settings extends Screen {
 				'options'     => array( '1' => __( '記事タイトル・商品名・サイト名を画像に重ねる', GACHIREAI_TEXT_DOMAIN ) ),
 				'field_disabled' => $gen_disabled,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => $section_disabled || $generate_disabled,
 				'description' => '',
 			),
 			'text_side'    => array(
@@ -340,10 +279,7 @@ final class Article_Settings extends Screen {
 				'default'     => 'left',
 				'field_disabled' => $gen_disabled,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => $section_disabled || $generate_disabled,
-				'description' => Features::capabilities()->is_free_distribution()
-					? __( 'アイキャッチに文字入れする場合の位置です。', GACHIREAI_TEXT_DOMAIN )
-					: __( 'アイキャッチに文字入れする場合の位置です。<br>シンプル以外では、生成プロンプト（AIへの指示文）で、この側に文字入れ用の余白を作るよう指示します。', GACHIREAI_TEXT_DOMAIN ),
+				'description' => Rules::text_side_description(),
 			),
 			'prompt_llm'   => array(
 				'label'       => __( 'プロンプトの英語化', GACHIREAI_TEXT_DOMAIN ),
@@ -351,7 +287,6 @@ final class Article_Settings extends Screen {
 				'options'     => array( '1' => __( '既存の LLM で画像プロンプトを英語化する', GACHIREAI_TEXT_DOMAIN ) ),
 				'field_disabled' => $gen_disabled || ! $is_ai,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => ! $is_ai,
 				'description' => __( 'AIに作画内容を正確に伝えるために指示内容を英語で作ります（AI 生成のときだけ使います）。', GACHIREAI_TEXT_DOMAIN ),
 			),
 			'show_eyecatch' => array(
@@ -360,7 +295,6 @@ final class Article_Settings extends Screen {
 				'options'     => array( '1' => __( '表示する', GACHIREAI_TEXT_DOMAIN ) ),
 				'field_disabled' => $base_disabled,
 				'disabled_by' => 'eyecatch',
-				'field_locked' => $section_disabled,
 				'description' => __( "記事本文の先頭にアイキャッチ画像を表示します。\nテーマによってはアイキャッチ画像を表示する機能がある場合があります。\nその場合は、重複しないようどちらか一方だけをONにしてください。\n例: Cocoon", GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
@@ -374,9 +308,7 @@ final class Article_Settings extends Screen {
 			'article_type'        => (string) ( $sanitized['article_type'] ?? '' ),
 			'reuse_interval_days' => (string) ( $sanitized['reuse_interval_days'] ?? Reuse_Interval::DEFAULT_DAYS ),
 		);
-		$clean['dialogue'] = array_key_exists( 'dialogue', $posted )
-			? $this->sanitize_dialogue( $posted['dialogue'] )
-			: (array) ( $current['dialogue'] ?? array() );
+		$clean = (array) apply_filters( 'gachireai_article_settings_save', $clean, $posted, $current );
 		$merged = array_merge( $current, $clean );
 		unset( $merged['post_times'] );
 		$settings->set( self::ARTICLE_GROUP, $merged );
@@ -406,56 +338,6 @@ final class Article_Settings extends Screen {
 		}
 		return $values;
 	}
-	private function sanitize_dialogue( $raw ): array {
-		$raw    = is_array( $raw ) ? $raw : array();
-		$mentee = is_array( $raw['mentee'] ?? null ) ? $raw['mentee'] : array();
-		return array(
-			'mentee' => array(
-				'name'   => sanitize_text_field( (string) ( $mentee['name'] ?? '' ) ),
-				'gender' => sanitize_text_field( (string) ( $mentee['gender'] ?? '' ) ),
-				'age'    => sanitize_text_field( (string) ( $mentee['age'] ?? '' ) ),
-				'tone'   => sanitize_text_field( (string) ( $mentee['tone'] ?? '' ) ),
-				'image'  => absint( $mentee['image'] ?? 0 ),
-			),
-		);
-	}
-	private function update_dialogue( array $mentee = array() ): void {
-		$settings = new Settings();
-		$current  = (array) $settings->get( self::ARTICLE_GROUP, array() );
-		$dialogue = is_array( $current['dialogue'] ?? null ) ? $current['dialogue'] : array();
-		if ( array() !== $mentee ) {
-			$existing           = is_array( $dialogue['mentee'] ?? null ) ? $dialogue['mentee'] : array();
-			$dialogue['mentee'] = array_merge( $existing, $mentee );
-		}
-		$current['dialogue'] = $dialogue;
-		$settings->set( self::ARTICLE_GROUP, $current );
-	}
-	private function dialogue_form_fields(): array {
-		$article  = (array) ( new Settings() )->get( self::ARTICLE_GROUP, array() );
-		$dialogue = is_array( $article['dialogue'] ?? null ) ? $article['dialogue'] : array();
-		$mentee   = is_array( $dialogue['mentee'] ?? null ) ? $dialogue['mentee'] : array();
-		$caps     = Features::capabilities();
-		$my        = ( new Site_Profile() )->get_my_persona();
-		$mentor_id = absint( $my['photo'] ?? 0 );
-		$mentee_id = absint( $mentee['image'] ?? 0 );
-		return array(
-			'dialogue_locked'                 => ! $caps->can_use_dialogue(),
-			'dialogue_note'                   => $caps->can_use_dialogue()
-				? esc_html__( 'メンターはプロフィール画像をそのまま使い、メンティーはターゲットペルソナを元に生成します。', GACHIREAI_TEXT_DOMAIN )
-				: esc_html( $caps->dialogue_unavailable_note() ),
-			'dialogue_mentor_image_url'       => $mentor_id > 0 ? esc_url( (string) wp_get_attachment_image_url( $mentor_id, 'medium' ) ) : '',
-			'dialogue_mentee_name'            => esc_attr( (string) ( $mentee['name'] ?? '' ) ),
-			'dialogue_mentee_gender'          => esc_attr( (string) ( $mentee['gender'] ?? '' ) ),
-			'dialogue_mentee_age'             => esc_attr( (string) ( $mentee['age'] ?? '' ) ),
-			'dialogue_mentee_tone'            => esc_attr( (string) ( $mentee['tone'] ?? '' ) ),
-			'dialogue_mentee_image_id'        => $mentee_id,
-			'dialogue_mentee_image_url'       => $mentee_id > 0 ? esc_url( (string) wp_get_attachment_image_url( $mentee_id, 'medium' ) ) : '',
-			'dialogue_generate_mentee_action' => esc_attr( self::AJAX_ACTION_GENERATE_MENTEE ),
-			'dialogue_generate_mentee_label'  => esc_html__( 'AI生成', GACHIREAI_TEXT_DOMAIN ),
-			'button_icon'                     => 'robot',
-			'dialogue_messages'               => array(),
-		);
-	}
 	private function error_article_transient_key(): string {
 		return self::ERROR_ARTICLE_TRANSIENT_PREFIX . get_current_user_id();
 	}
@@ -467,25 +349,16 @@ final class Article_Settings extends Screen {
 			'article_type' => array(
 				'label'       => __( '記事タイプ', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'radio',
-				'options'     => Features::capabilities()->is_free_distribution()
-					? array(
-						'summary' => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
-					)
-					: array(
-						'quote'      => __( '引用型', GACHIREAI_TEXT_DOMAIN ),
-						'summary'    => __( '総評型', GACHIREAI_TEXT_DOMAIN ),
-						'experience' => __( '体験談型', GACHIREAI_TEXT_DOMAIN ),
-						'dialogue'   => __( '対話型', GACHIREAI_TEXT_DOMAIN ),
-					),
+				'options'     => Rules::article_type_options(),
 				'disabled'    => array_values(
 					array_diff(
-						array( 'summary', 'quote', 'experience', 'dialogue' ),
-						Features::capabilities()->allowed_article_types()
+						array_keys( Rules::article_type_options() ),
+						Rules::article_types()
 					)
 				),
-				'default'     => Features::capabilities()->is_free_distribution() ? 'summary' : 'quote',
+				'default'     => Rules::default_article_type(),
 				'driver'      => 'article_type',
-				'description' => Features::capabilities()->article_types_description(),
+				'description' => Rules::article_types_description(),
 			),
 		);
 		$definitions['reuse_interval_days'] = array(
@@ -661,10 +534,9 @@ final class Article_Settings extends Screen {
 			array(
 				'label' => esc_html__( '検索ボタン', GACHIREAI_TEXT_DOMAIN ),
 				'keys'  => array_values(
-					array_filter(
+					array_intersect_key(
 						Card_Settings::ec_toggle_keys(),
-						static fn( string $key, string $ec ): bool => Ec_Clients::has( $ec ),
-						ARRAY_FILTER_USE_BOTH
+						Ec_Definition::client_classes()
 					)
 				),
 				'note'  => $this->card_reward_note(),
@@ -697,7 +569,7 @@ final class Article_Settings extends Screen {
 		return $rows;
 	}
 	private function card_reward_note(): string {
-		return Features::capabilities()->card_reward_note();
+		return Rules::card_reward_note();
 	}
 	private function toggle_checks( array $keys ): array {
 		$fields = $this->card_form()->build_list(
@@ -744,10 +616,11 @@ final class Article_Settings extends Screen {
 		$previews = $this->style_previews();
 		$selected = Card_Settings::pattern( new Settings() );
 		$styles   = array();
-		$allowed  = Features::capabilities()->allowed_card_patterns();
+		$allowed = Rules::card_patterns();
+		$choices = Rules::card_pattern_choices();
 		foreach ( Box_Renderer::patterns() as $value => $style_label ) {
 			$value = (string) $value;
-			if ( Features::capabilities()->is_free_distribution() && Box_Renderer::DEFAULT_PATTERN !== $value ) {
+			if ( ! in_array( $value, $choices, true ) ) {
 				continue;
 			}
 			$disabled = ! in_array( $value, $allowed, true );
@@ -775,10 +648,10 @@ final class Article_Settings extends Screen {
 			'preview' => (string) ( $previews[ $selected ] ?? '' ),
 		);
 	}
-	private function model(): array {
+	private function model( array $extra = array() ): array {
 		$notices = array();
 		$card_current = $this->card_current();
-		return array(
+		$model = array(
 			'page_title'             => esc_html__( '記事設定', GACHIREAI_TEXT_DOMAIN ),
 			'notices'                => $notices,
 			'tabs'                   => $this->tab_nav(),
@@ -815,13 +688,14 @@ final class Article_Settings extends Screen {
 			'card_anchor'            => esc_attr( 'card_settings' ),
 			'card_intro'             => esc_html__( '記事に挿入する商品ボックス（アフィリエイトカード）を設定します。', GACHIREAI_TEXT_DOMAIN )
 				. '<br>' . esc_html__( '表示位置は複数選べ、この設定は生成済みの記事にも反映されます。', GACHIREAI_TEXT_DOMAIN )
-				. ( '' !== Features::capabilities()->card_pattern_note()
-					? '<br>' . esc_html( Features::capabilities()->card_pattern_note() )
+				. ( '' !== Rules::card_pattern_note()
+					? '<br>' . esc_html( Rules::card_pattern_note() )
 					: '' ),
 			'card_pattern_name'      => esc_attr( Card_Settings::GROUP_KEY . '[' . Card_Settings::KEY_PATTERN . ']' ),
 			'card_preview_classes'   => esc_attr( Card_Settings::preview_classes( new Settings() ) ),
 			'card_style_title'       => esc_html__( 'スタイル', GACHIREAI_TEXT_DOMAIN ),
-			'card_style_summary'     => esc_html( sprintf( __( 'スタイルを選ぶ（%d 種）', GACHIREAI_TEXT_DOMAIN ), count( Features::capabilities()->allowed_card_patterns() ) ) ),
+			/* translators: %d: 選べるカードスタイルの数（例: 12） */
+			'card_style_summary'     => esc_html( sprintf( __( 'スタイルを選ぶ（%d 種）', GACHIREAI_TEXT_DOMAIN ), count( Rules::card_patterns() ) ) ),
 			'card_style_note'        => '',
 			'card_positions'         => $this->card_positions_fields(),
 			'card_grid'              => $this->card_grid(),
@@ -832,7 +706,9 @@ final class Article_Settings extends Screen {
 			'card_messages'          => array(),
 			'card_submit_label'      => esc_html__( '保存', GACHIREAI_TEXT_DOMAIN ),
 			'card_submit_action'     => esc_attr( self::AJAX_ACTION_SAVE_CARD ),
-		) + $this->eyecatch_form_fields() + $this->dialogue_form_fields();
+		) + $this->eyecatch_form_fields();
+		$model['article_extra_sections'] = (string) apply_filters( 'gachireai_article_settings_sections', '', $model );
+		return (array) apply_filters( 'gachireai_article_settings_model', $model, $extra );
 	}
 	private function posted_array( string $key ): ?array {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し側で検証済み。

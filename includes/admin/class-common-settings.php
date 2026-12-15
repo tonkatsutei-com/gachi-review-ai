@@ -6,10 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
 use Tonkatsutei\Gachi_Review_AI\Common\Store;
 use Tonkatsutei\Gachi_Review_AI\Llm\Model_Catalog;
+use Tonkatsutei\Gachi_Review_AI\Pro\Admin\License_Settings;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Client;
 final class Common_Settings extends Screen {
@@ -23,9 +24,6 @@ final class Common_Settings extends Screen {
 		if ( ! current_user_can( 'manage_network' ) ) {
 			return;
 		}
-		if ( ! Admin_Clients::is_available( Admin_Clients::ROLE_LICENSE ) ) {
-			return;
-		}
 		$this->common_mode = true;
 		switch ( Common_Tabs::current() ) {
 			case Common_Tabs::TAB_ASP:
@@ -35,7 +33,10 @@ final class Common_Settings extends Screen {
 				$this->render_sections( $this->llm_sections() );
 				break;
 			case Common_Tabs::TAB_SCRAPING:
-				$this->render_sections( Admin_Clients::common_scraping_sections(), Admin_Clients::scraping_legend_model() );
+				$this->render_sections(
+					(array) apply_filters( 'gachireai_common_scraping_sections', array() ),
+					(array) apply_filters( 'gachireai_scraping_legend_model', array() )
+				);
 				break;
 			case Common_Tabs::TAB_REVIEW:
 				$this->render_sections( $this->review_sections() );
@@ -54,10 +55,10 @@ final class Common_Settings extends Screen {
 			'page_title' => esc_html( Common_Tabs::heading( Common_Tabs::TAB_DASHBOARD ) ),
 			'tabs'       => Common_Tabs::models( Common_Tabs::TAB_DASHBOARD ),
 			'license_visible' => true,
-		) + Admin_Clients::license_form_model() + ( new Site_Create() )->form_model();
+		) + License_Settings::form_model() + ( new Site_Create() )->form_model();
 		$model['license_form_action']     = esc_url( Common_Tabs::url( Common_Tabs::TAB_DASHBOARD ) );
 		$model['license_hidden_fields'][] = array(
-			'name'  => esc_attr( Admin_Clients::LICENSE_COMMON_FIELD ),
+			'name'  => esc_attr( License_Settings::COMMON_FIELD ),
 			'value' => '1',
 		);
 		$this->render_template( 'admin/common-dashboard', $model );
@@ -83,7 +84,7 @@ final class Common_Settings extends Screen {
 		$rakuten = (array) $store->get( 'rakuten', array() );
 		$amazon  = (array) $store->get( 'amazon', array() );
 		$yahoo   = (array) $store->get( 'yahoo', array() );
-		$amazon['backend'] = ! empty( $amazon['use_creators_api'] ) ? Ec_Clients::AMAZON_BACKEND_CREATORS : Ec_Clients::AMAZON_BACKEND_FREE_AMZN;
+		$amazon['backend'] = ! empty( $amazon['use_creators_api'] ) ? Ec_Definition::AMAZON_BACKEND_CREATORS : Ec_Definition::AMAZON_BACKEND_FREE_AMZN;
 		return array(
 			$this->section_model(
 				'rakuten',
@@ -139,7 +140,7 @@ final class Common_Settings extends Screen {
 				$llm
 			),
 		);
-		foreach ( Common_Extra_Clients::sections() as $extra ) {
+		foreach ( (array) apply_filters( 'gachireai_common_extra_sections', array() ) as $extra ) {
 			$sections[] = $this->section_model(
 				(string) ( $extra['id'] ?? '' ),
 				(string) ( $extra['label'] ?? '' ),
@@ -167,7 +168,7 @@ final class Common_Settings extends Screen {
 				$youtube
 			),
 		);
-		foreach ( Admin_Clients::common_review_sections() as $extra ) {
+		foreach ( (array) apply_filters( 'gachireai_common_review_sections', array() ) as $extra ) {
 			$sections[] = $this->section_model(
 				(string) ( $extra['id'] ?? '' ),
 				(string) ( $extra['label'] ?? '' ),
@@ -207,7 +208,7 @@ final class Common_Settings extends Screen {
 	}
 	private function section_status( string $section ): string {
 		if ( str_starts_with( $section, 'scraping_' ) ) {
-			return Admin_Clients::common_scraping_status( $section );
+			return (string) apply_filters( 'gachireai_common_section_status', '', $section );
 		}
 		if ( Connection_Status::is_revoked( $section, new Store() ) ) {
 			return Connection_Status::revocation_message();
@@ -305,7 +306,12 @@ final class Common_Settings extends Screen {
 				break;
 			case 'amazon':
 				$values = $this->prepare_amazon( $store );
-				$result = Ec_Clients::test( 'amazon', $values );
+				$result = apply_filters( 'gachireai_ec_test_result', null, 'amazon', $values, array() );
+				$result = is_array( $result ) ? $result : array(
+					'type'      => 'warning',
+					'message'   => __( 'この EC は利用できません。', GACHIREAI_TEXT_DOMAIN ),
+					'connected' => false,
+				);
 				$type   = $this->apply_test( $result );
 				if ( 'error' !== $type ) {
 					$store->set( 'amazon', $values );
@@ -316,7 +322,12 @@ final class Common_Settings extends Screen {
 				$values = $this->prepare_simple( $store, 'yahoo', $this->definitions_yahoo() );
 				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は上で検証済み。
 				$posted = isset( $_POST['yahoo'] ) && is_array( $_POST['yahoo'] ) ? (array) wp_unslash( $_POST['yahoo'] ) : array();
-				$result = Ec_Clients::test( 'yahoo', $values, $posted );
+				$result = apply_filters( 'gachireai_ec_test_result', null, 'yahoo', $values, $posted );
+				$result = is_array( $result ) ? $result : array(
+					'type'      => 'warning',
+					'message'   => __( 'この EC は利用できません。', GACHIREAI_TEXT_DOMAIN ),
+					'connected' => false,
+				);
 				$type   = $this->apply_test( $result );
 				if ( 'error' !== $type ) {
 					$store->set( 'yahoo', $values );
@@ -342,12 +353,12 @@ final class Common_Settings extends Screen {
 				}
 				break;
 			default:
-				$delegated = Common_Extra_Clients::save( $section );
+				$delegated = apply_filters( 'gachireai_common_extra_save', null, $section );
 				if ( null === $delegated ) {
-					$delegated = Admin_Clients::common_scraping_save( $section );
+					$delegated = apply_filters( 'gachireai_common_scraping_save', null, $section );
 				}
 				if ( null === $delegated ) {
-					$delegated = Admin_Clients::common_review_save( $section );
+					$delegated = apply_filters( 'gachireai_common_review_save', null, $section );
 				}
 				if ( null !== $delegated ) {
 					$type = (string) ( $delegated['type'] ?? 'saved' );
@@ -381,7 +392,7 @@ final class Common_Settings extends Screen {
 		$current = (array) $store->get( 'amazon', array() );
 		$clean   = ( new Form( $this->definitions_amazon() ) )->sanitize( $posted, $current );
 		if ( isset( $clean['backend'] ) ) {
-			if ( Ec_Clients::AMAZON_BACKEND_CREATORS === (string) $clean['backend'] ) {
+			if ( Ec_Definition::AMAZON_BACKEND_CREATORS === (string) $clean['backend'] ) {
 				$clean['use_creators_api']       = '1';
 				$clean['use_free_amzn_creators'] = '';
 			} else {
@@ -497,24 +508,24 @@ final class Common_Settings extends Screen {
 				'label'   => __( 'API設定', GACHIREAI_TEXT_DOMAIN ),
 				'type'    => 'select',
 				'options' => array(
-					Ec_Clients::AMAZON_BACKEND_FREE_AMZN => __( 'Free AMZN Creators API', GACHIREAI_TEXT_DOMAIN ),
-					Ec_Clients::AMAZON_BACKEND_CREATORS  => __( 'Creators API（公式）', GACHIREAI_TEXT_DOMAIN ),
+					Ec_Definition::AMAZON_BACKEND_FREE_AMZN => __( 'Free AMZN Creators API', GACHIREAI_TEXT_DOMAIN ),
+					Ec_Definition::AMAZON_BACKEND_CREATORS  => __( 'Creators API（公式）', GACHIREAI_TEXT_DOMAIN ),
 				),
-				'default' => Ec_Clients::AMAZON_BACKEND_FREE_AMZN,
+				'default' => Ec_Definition::AMAZON_BACKEND_FREE_AMZN,
 			),
-			Ec_Clients::AMAZON_CLIENT_ID     => array(
+			Ec_Definition::AMAZON_CLIENT_ID     => array(
 				'label'       => __( 'Credential ID', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 300,
 				'description' => __( 'Creators API（公式）を使うときの Credential ID です。', GACHIREAI_TEXT_DOMAIN ),
 			),
-			Ec_Clients::AMAZON_CLIENT_SECRET => array(
+			Ec_Definition::AMAZON_CLIENT_SECRET => array(
 				'label'       => __( 'Credential Secret', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 500,
 				'description' => __( 'Creators API（公式）を使うときの Credential Secret です。', GACHIREAI_TEXT_DOMAIN ),
 			),
-			Ec_Clients::AMAZON_VERSION       => array(
+			Ec_Definition::AMAZON_VERSION       => array(
 				'label'       => __( 'Credential version', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'text',
 				'max'         => 20,
@@ -544,7 +555,7 @@ final class Common_Settings extends Screen {
 				'rows'        => 4,
 				'description' => __( 'バリューコマースの「自由テキストリンク」のコードをそのまま貼り付けてください（URL を自動で取り出します）。メインEC・検索ボタンに必要です。※正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN ),
 				'normalize'   => static function ( $value ): string {
-					return Ec_Clients::yahoo_extract_affiliate_url( (string) $value );
+					return (string) apply_filters( 'gachireai_yahoo_extract_affiliate_url', '', (string) $value );
 				},
 			),
 		);

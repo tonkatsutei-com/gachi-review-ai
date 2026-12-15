@@ -6,6 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
+use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Ec_Review_Rewriter {
@@ -29,7 +30,7 @@ final class Ec_Review_Rewriter {
 		}
 		$targets = array();
 		foreach ( $reviews as $index => $review ) {
-			if ( ! is_array( $review ) || Ec_Review_Clients::SOURCE !== (string) ( $review['source'] ?? '' ) ) {
+			if ( ! is_array( $review ) || Source_Settings::SOURCE_EC !== (string) ( $review['source'] ?? '' ) ) {
 				continue;
 			}
 			$text = $this->thread_text( $review );

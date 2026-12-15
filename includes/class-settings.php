@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
 class Settings {
@@ -126,9 +125,10 @@ class Settings {
 		if ( ! is_array( $raw ) ) {
 			return array();
 		}
-		$list = array();
+		$list     = array();
+		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
 		foreach ( $raw as $service ) {
-			if ( is_scalar( $service ) && Source_Clients::service_exists( (string) $service ) ) {
+			if ( is_scalar( $service ) && in_array( (string) $service, $services, true ) ) {
 				$list[] = (string) $service;
 			}
 		}
@@ -141,7 +141,8 @@ class Settings {
 		return ! in_array( $service, $this->scraping_overrides(), true );
 	}
 	public function set_scraping_override( string $service, bool $override ): void {
-		if ( ! Source_Clients::service_exists( $service ) ) {
+		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( ! in_array( $service, $services, true ) ) {
 			return;
 		}
 		$list = $this->scraping_overrides();

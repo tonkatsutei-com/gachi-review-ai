@@ -18,14 +18,13 @@ final class Site_Construction extends Screen
 {
 	public const RESULT_ARG = 'gachireai_maintenance_result';
 	private const COMMON_FIELD = 'gachireai_common_mode';
-	public static function render_section( array $model ): void
+	public static function section_html( array $model ): string
 	{
 		try {
-			$html = ( new Php_Renderer() )->render( 'admin/partials/maintenance-network', $model );
+			return ( new Php_Renderer() )->render( 'admin/partials/maintenance-network', $model );
 		} catch ( \RuntimeException $e ) {
-			return;
+			return '';
 		}
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートが HTML を出力し、値は PHP 側でエスケープ済み。
 	}
 	private function require_manager(string $nonce_action): void
 	{

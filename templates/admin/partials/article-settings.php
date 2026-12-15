@@ -23,7 +23,7 @@
 							<?php endforeach; ?>
 						<?php endif; ?>
 					</table>
-					<?php echo gachireai_render( 'admin/partials/dialogue-settings', $model ); ?>
+					<?php echo $model['article_extra_html'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 有料アドオンが描画済みの HTML ?>
 				</div>
 			</div>
 		</div>

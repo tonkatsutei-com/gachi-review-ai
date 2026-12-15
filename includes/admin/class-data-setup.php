@@ -5,13 +5,12 @@ namespace Tonkatsutei\Gachi_Review_AI\Admin;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Ai_Review;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Use;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Client;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
@@ -110,7 +109,8 @@ final class Data_Setup extends Screen {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は guard_ajax で検証済み。
 		$section = isset( $_POST[ self::PROPOSE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::PROPOSE_FIELD ] ) ) : '';
 		$values = $this->posted_values();
-		if ( ! Source_Clients::data_setup_is_proposable( $section ) ) {
+		$proposable_groups = (array) apply_filters( 'gachireai_source_proposable_groups', array() );
+		if ( ! in_array( $section, $proposable_groups, true ) ) {
 			$this->send_form_html(
 				fn(): string => $this->render_template_string(
 					'admin/data-setup-form',
@@ -171,16 +171,17 @@ final class Data_Setup extends Screen {
 				self::REWRITE_GROUP,
 				self::YOUTUBE_GROUP,
 			),
-			Source_Clients::data_setup_groups()
+			(array) apply_filters( 'gachireai_source_data_setup_groups', array() )
 		);
 	}
 	private function propose( string $section ): array {
-		return Source_Clients::data_setup_propose( $section );
+		$pending = apply_filters( 'gachireai_source_data_setup_propose', array(), $section );
+		return is_array( $pending ) ? $pending : array();
 	}
 	private function save(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
-		$groups = Features::capabilities()->is_free_distribution()
+		$groups = Rules::youtube_only_flow()
 			? array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP )
 			: $this->groups();
 		foreach ( $groups as $group ) {
@@ -197,7 +198,7 @@ final class Data_Setup extends Screen {
 			$posted  = $this->posted( $group );
 			$current = (array) $settings->get( $group, array() );
 			$clean   = $this->sanitize( $posted, $current, $group );
-			if ( Features::capabilities()->is_free_distribution() && self::PARTNER_GROUP === $group ) {
+			if ( Rules::youtube_only_flow() && self::PARTNER_GROUP === $group ) {
 				$clean[ Source_Settings::PARTNER_GACHI_KEY ] = 'youtube';
 			}
 			if ( self::AI_REVIEW_GROUP === $group ) {
@@ -229,8 +230,8 @@ final class Data_Setup extends Screen {
 			$this->apply_connection_result( $group, ( new YouTube_Client() )->test( $key ), $settings );
 			return;
 		}
-		$test = Source_Clients::data_setup_test_connection( $group, (array) $settings->get( $group, array() ) );
-		if ( null !== $test ) {
+		$test = apply_filters( 'gachireai_source_data_setup_test_connection', null, $group, (array) $settings->get( $group, array() ) );
+		if ( is_array( $test ) ) {
 			$this->apply_connection_result( $group, $test, $settings );
 		}
 	}
@@ -273,7 +274,7 @@ final class Data_Setup extends Screen {
 		$notices  = array();
 		$settings = new Settings();
 		$missing  = array();
-		$missing = Source_Clients::data_setup_missing();
+		$missing = (array) apply_filters( 'gachireai_source_data_setup_missing', array() );
 		if ( array() !== $missing ) {
 			$notices[] = $this->notice(
 				'warning',
@@ -307,7 +308,7 @@ final class Data_Setup extends Screen {
 			$values[ $group ] = array_merge( (array) ( $values[ $group ] ?? array() ), (array) ( $pending[ $group ] ?? array() ) );
 		}
 		$sections = $this->sections( $values, $messages, $header_messages );
-		if ( Features::capabilities()->is_free_distribution() ) {
+		if ( Rules::youtube_only_flow() ) {
 			$free_groups = array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP );
 			$sections    = array_values(
 				array_filter(
@@ -341,7 +342,7 @@ final class Data_Setup extends Screen {
 		$common     = (array) ( $values[ self::COMMON_GROUP ] ?? array() );
 		$partner    = (array) ( $values[ self::PARTNER_GROUP ] ?? array() );
 		$rewrite    = (array) ( $values[ self::REWRITE_GROUP ] ?? array() );
-		if ( Features::capabilities()->is_free_distribution() ) {
+		if ( Rules::youtube_only_flow() ) {
 			return array(
 				$this->section(
 					self::COMMON_GROUP,
@@ -495,7 +496,7 @@ final class Data_Setup extends Screen {
 	}
 	private function extra_sections( array $values, array $messages, array $header_messages ): array {
 		$sections = array();
-		foreach ( Source_Clients::data_setup_section_specs( $values ) as $spec ) {
+		foreach ( (array) apply_filters( 'gachireai_source_data_setup_section_specs', array(), $values ) as $spec ) {
 			$group = (string) ( $spec['group'] ?? '' );
 			if ( '' === $group || ! in_array( $group, $this->groups(), true ) ) {
 				continue;
@@ -528,7 +529,7 @@ final class Data_Setup extends Screen {
 	}
 	private function section( string $group, string $title, string $description, array $blocks, array $messages, array $propose_messages ): array {
 		$is_editable = true;
-		$proposable  = Source_Clients::data_setup_is_proposable( $group );
+		$proposable  = in_array( $group, (array) apply_filters( 'gachireai_source_proposable_groups', array() ), true );
 		foreach ( $blocks as $index => $block ) {
 			$blocks[ $index ] += array(
 				'block_head_buttons'  => array(),
@@ -536,13 +537,14 @@ final class Data_Setup extends Screen {
 			);
 		}
 		if ( $is_editable && $proposable && isset( $blocks[0] ) ) {
-			$button = Source_Clients::data_setup_propose_button( $group, self::PROPOSE_FIELD, self::AJAX_ACTION_PROPOSE );
-			if ( array() !== $button ) {
+			$button = apply_filters( 'gachireai_source_data_setup_propose_button', array(), $group, self::PROPOSE_FIELD, self::AJAX_ACTION_PROPOSE );
+			if ( is_array( $button ) && array() !== $button ) {
 				$blocks[0]['block_head_buttons']  = array( $button );
 				$blocks[0]['block_head_messages'] = $propose_messages;
 			}
 		}
-		if ( ( self::YOUTUBE_GROUP === $group || Source_Clients::data_setup_has_connection( $group ) )
+		$connection_groups = (array) apply_filters( 'gachireai_source_connection_groups', array() );
+		if ( ( self::YOUTUBE_GROUP === $group || in_array( $group, $connection_groups, true ) )
 			&& Connection_Status::is_revoked( $group ) ) {
 			$messages[] = $this->message( 'warning', esc_html( Connection_Status::revocation_message() ) );
 		}
@@ -584,7 +586,7 @@ final class Data_Setup extends Screen {
 		if ( self::AI_REVIEW_GROUP === $group ) {
 			return $this->ai_review_definitions();
 		}
-		return Source_Clients::data_setup_definitions( $group );
+		return (array) apply_filters( 'gachireai_source_data_setup_definitions', array(), $group );
 	}
 	private function form( string $group = '' ): Form {
 		return new Form( $this->definitions( $group ) );
@@ -605,19 +607,18 @@ final class Data_Setup extends Screen {
 		);
 	}
 	private function review_sources_definitions(): array {
-		if ( Features::capabilities()->is_free_distribution() ) {
+		if ( Rules::youtube_only_flow() ) {
 			return array(
 				Source_Settings::PARTNER_GACHI_KEY => array(
 					'label'       => 'その他',
 					'type'        => 'checkbox_multi',
 					'options'     => array( 'youtube' => Source_Settings::source_label( 'youtube' ) ),
-					'locked'      => array( 'youtube' ),
 					'default'     => 'youtube',
 					'description' => __( "チェックしたサイトを商品名で検索し、投稿をレビューとして集めます。\n※YouTube のみのため、チェックは外せません。", GACHIREAI_TEXT_DOMAIN ),
 				),
 			);
 		}
-		return Source_Clients::partner_rows();
+		return (array) apply_filters( 'gachireai_source_partner_rows', array() );
 	}
 	private function rewrite_definitions(): array {
 		return array(
@@ -645,9 +646,7 @@ final class Data_Setup extends Screen {
 			'type'        => 'radio',
 			'options'     => Source_Settings::credit_options(),
 			'default'     => Source_Settings::DEFAULT_CREDIT,
-			'description' => Features::capabilities()->is_free_distribution()
-				? __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。", GACHIREAI_TEXT_DOMAIN )
-				: __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。\n※ただし、AIが生成したレビューを含む場合は、設定に関わらず出典を表示しません。", GACHIREAI_TEXT_DOMAIN ),
+			'description' => Rules::credit_description(),
 		);
 	}
 	private function ai_review_definitions(): array {
@@ -658,9 +657,7 @@ final class Data_Setup extends Screen {
 				'min'         => Ai_Review::MIN_COUNT,
 				'max'         => Ai_Review::max_count(),
 				'default'     => (string) Ai_Review::DEFAULT_COUNT,
-				'description' => Features::capabilities()->is_free_distribution()
-					? __( "記事に掲載するレビューの最低数です。\n「掲載最大数」はこの数以上にしてください。", GACHIREAI_TEXT_DOMAIN )
-					: __( "記事に掲載するレビューの最低数です。\n使用できるレビューがこの数に満たない場合の挙動を、下の「AI生成」で選びます。\n「掲載最大数」はこの数以上にしてください。", GACHIREAI_TEXT_DOMAIN ),
+				'description' => Rules::ai_review_count_description(),
 			),
 			Ai_Review::KEY_PUBLISHED_MAX => array(
 				'label'       => __( '掲載最大数', GACHIREAI_TEXT_DOMAIN ),
@@ -677,13 +674,10 @@ final class Data_Setup extends Screen {
 				'options_html' => true,
 				'plain_choices' => true,
 				'default'      => Ai_Review::default_mode(),
-				'disabled'     => Features::capabilities()->is_free()
+				'disabled'     => Rules::ai_review_locked_to_only()
 					? array( Ai_Review::MODE_OFF, Ai_Review::MODE_FILL )
 					: array(),
-				'warning'      => Features::capabilities()->is_free()
-					/* translators: %s: 配布版の呼称 */
-					? sprintf( __( '%sでは「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN ), Features::capabilities()->distribution_label() )
-					: '',
+				'warning'      => Rules::ai_review_only_warning(),
 				'description'  => __( '使用できるレビューが最低掲載数に満たない時の挙動を選びます。', GACHIREAI_TEXT_DOMAIN ),
 			),
 		);

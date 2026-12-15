@@ -17,13 +17,14 @@ final class Prompt_Builder {
 		$this->profile  = $profile ?? new Site_Profile();
 	}
 	public function favicon_prompt(): string {
-		$image   = $this->settings->image();
-		$context = $this->site_context();
-		$fallback = 'A simple flat vector app icon symbolizing a Japanese product review website, bold geometric shapes, high contrast, centered symbol, solid background, no text, no letters, no logo, no watermark.';
+		$image    = $this->settings->image();
+		$context  = $this->site_context();
+		$style_en = $this->effective_style_prompt( $image );
+		$fallback = 'A favicon (app icon) for a Japanese product review website, a single bold centered emblem, high contrast, readable at small size, solid background, no text, no letters, no numbers, no logos, no watermarks. Rendered in this art style: ' . $style_en;
 		$prompt = '1' === $image['prompt_llm']
 			? $this->ask_llm(
 				'You are an art director. Write ONE English image prompt for a favicon (app icon). Output only the prompt, max 45 words.',
-				"Website context:\n" . $context . "\n\nRules:\n- A simple, flat vector symbol (not a photo, not a scene).\n- Bold geometric shapes, high contrast, centered, readable at small size.\n- No text, letters, numbers, logos, or watermarks.\n- Solid background."
+				"Website context:\n" . $context . "\n\nRules:\n- A single bold centered emblem or symbol, readable at small size.\n- No text, letters, numbers, logos, or watermarks.\n- Solid background.\n- Render it in this art style: {$style_en}"
 			)
 			: '';
 		if ( '' === $prompt ) {
@@ -38,7 +39,7 @@ final class Prompt_Builder {
 		$copy     = '1' === $image['text_overlay']
 			? sprintf( 'Leave the %s 50%% of the frame as clean, uncluttered negative space for a headline.', $side )
 			: 'Use a clean, uncluttered composition with generous negative space.';
-		$fallback = 'A calm, inviting everyday scene showing the benefit of a better daily routine, a person enjoying the result in the background (hands or back view only, no face), soft natural daylight, warm muted tones, natural textures, clean copy space on the ' . $side . ', editorial lifestyle photography, authentic and not advertising-like. ' . $style_en;
+		$fallback = $style_en . ' A calm, inviting everyday scene showing the benefit of a better daily routine, a person enjoying the result in the background (hands or back view only, no face), clean copy space on the ' . $side . ', authentic and not advertising-like.';
 		$product_name = self::clean( (string) ( $product['product_name'] ?? '' ), 80 );
 		$title        = self::clean( $title, 120 );
 		$context      = $this->site_context();
@@ -46,14 +47,14 @@ final class Prompt_Builder {
 			. "Product: {$product_name}\n"
 			. "Website context:\n{$context}\n\n"
 			. "Requirements:\n"
+			. "- MUST be rendered in this art style (this overrides any photographic look): {$style_en}\n"
 			. "- Describe the BENEFIT / after-state the reader wants, not the product itself.\n"
 			. "- Do not depict the product precisely. No packaging, no brand logos, no packshots.\n"
 			. "- NEVER include brand names, product names, model numbers, or trademarks in the prompt (they can trigger the image AI's safety filter and force a generic fallback).\n"
 			. "- Vary the setting: do NOT default to a bright white room by a window. Choose a setting that fits the benefit (outdoors, a close-up of hands, a tabletop detail, or an abstract background).\n"
 			. "- If a person appears, show only hands, a back view, or a silhouette of a grown-up person. No identifiable face.\n"
 			. "- {$copy}\n"
-			. "- Natural, candid, editorial lifestyle mood (Instagram / Pinterest / magazine), not a sales banner.\n"
-			. "- Style: {$style_en}\n"
+			. "- Candid and authentic mood, not a sales banner.\n"
 			. '- Output one English prompt only, max 70 words.';
 		$prompt = '1' === $image['prompt_llm']
 			? $this->ask_llm(
@@ -74,25 +75,26 @@ final class Prompt_Builder {
 		);
 	}
 	public function safe_favicon_prompt(): string {
+		$style_en = $this->effective_style_prompt( $this->settings->image() );
 		return $this->finish(
-			'A simple flat vector app icon with bold geometric shapes, high contrast, centered symbol, solid background, no text, no letters, no logo, no watermark.'
+			'A favicon (app icon), a single bold centered emblem, high contrast, readable at small size, solid background, no text, no letters, no numbers, no logos, no watermarks. Rendered in this art style: ' . $style_en
 		);
 	}
 	public function top_eyecatch_prompt(): string {
 		$image    = $this->settings->image();
 		$style_en = $this->effective_style_prompt( $image );
 		$context  = $this->site_context();
-		$fallback = 'A calm, inviting editorial hero image for a Japanese product review website, a harmonious everyday scene with soft natural daylight, warm muted tones, natural textures, generous negative space, authentic magazine mood, not advertising-like. ' . $style_en;
+		$fallback = $style_en . ' A calm, inviting hero image for a Japanese product review website, a harmonious everyday scene, generous negative space, not advertising-like.';
 		$user = "Website context:\n{$context}\n\n"
 			. "Requirements:\n"
+			. "- MUST be rendered in this art style (this overrides any photographic look): {$style_en}\n"
 			. "- A hero image that represents the WHOLE website (a lifestyle scene, not a product).\n"
 			. "- Do not depict products precisely. No packaging, no brand logos, no packshots, no price tags, no banners.\n"
 			. "- NEVER include brand names, product names, model numbers, or trademarks in the prompt (they can trigger the image AI's safety filter and force a generic fallback).\n"
 			. "- Vary the setting: do NOT default to a bright white room by a window. Choose a setting that expresses the site's world (outdoors, a close-up of hands, a tabletop detail, or an abstract background).\n"
 			. "- If a person appears, show only hands, a back view, or a silhouette of a grown-up person. No identifiable face.\n"
-			. "- Natural, candid, editorial lifestyle mood (Instagram / Pinterest / magazine), not a sales banner.\n"
+			. "- Candid and authentic mood, not a sales banner.\n"
 			. "- Leave generous clean space so the image works as a wide hero image.\n"
-			. "- Style: {$style_en}\n"
 			. '- Output one English prompt only, max 60 words.';
 		$prompt = '1' === $image['prompt_llm']
 			? $this->ask_llm(
@@ -117,7 +119,7 @@ final class Prompt_Builder {
 		$elements = $this->profile->get_site_elements();
 		$gender = 'female' === (string) ( $my['gender'] ?? '' ) ? 'woman' : 'man';
 		$name   = self::clean( (string) ( $my['name'] ?? '' ), 80 );
-		$fallback = 'A friendly head-and-shoulders portrait of a fictional Japanese product reviewer, natural window light, soft neutral background, warm and trustworthy expression, looking at the camera, no text, no logos, no watermark. ' . $style_en;
+		$fallback = $style_en . ' A friendly head-and-shoulders portrait of a fictional Japanese product reviewer, warm and trustworthy expression, looking at the camera, no text, no logos, no watermark.';
 		$user = "Fictional persona: {$name}\n"
 			. "Gender: {$gender}\n"
 			. 'Attributes: ' . self::clean( (string) ( $my['attributes'] ?? '' ), 200 ) . "\n"
@@ -127,11 +129,11 @@ final class Prompt_Builder {
 			. 'Stance: ' . self::clean( (string) ( $my['stance'] ?? '' ), 200 ) . "\n"
 			. 'Site: ' . self::clean( (string) ( $elements['description'] ?? '' ), 300 ) . "\n\n"
 			. "Requirements:\n"
+			. "- MUST be rendered in this art style (this overrides any photographic look): {$style_en}\n"
 			. "- A fictional person; do not resemble a real person or celebrity.\n"
-			. "- Head-and-shoulders portrait, friendly and trustworthy, natural light, neutral background.\n"
+			. "- Head-and-shoulders portrait, friendly and trustworthy expression, looking at the camera.\n"
 			. "- No text, letters, numbers, logos, watermarks, or product packshots.\n"
 			. "- NEVER include brand names, product names, or trademarks in the prompt.\n"
-			. "- Apply this art style: {$style_en}\n"
 			. '- Output one English prompt only, max 60 words.';
 		$prompt = '1' === $image['prompt_llm']
 			? $this->ask_llm(
@@ -146,7 +148,7 @@ final class Prompt_Builder {
 	}
 	public function safe_profile_prompt(): string {
 		return $this->finish_portrait(
-			'A friendly head-and-shoulders portrait of a fictional person, warm and trustworthy expression, natural light, neutral background, no text, no letters, no logos, no watermark.'
+			'A friendly head-and-shoulders portrait of a fictional person, warm and trustworthy expression, looking at the camera, no text, no letters, no logos, no watermark.'
 		);
 	}
 	public function dialogue_mentee_prompt( array $character ): string {
@@ -157,16 +159,16 @@ final class Prompt_Builder {
 		$pronoun = 'female' === $gender ? 'her' : 'his';
 		$decade  = self::age_decade( (string) ( $character['age'] ?? '' ) );
 		$age     = '' !== $decade ? ' in ' . $pronoun . ' ' . $decade : '';
-		$fallback = 'A friendly head-and-shoulders portrait of a fictional Japanese ' . $noun . $age . ', natural window light, soft neutral background, warm and trustworthy expression, looking at the camera, no text, no logos, no watermark. ' . $style_en;
+		$fallback = $style_en . ' A friendly head-and-shoulders portrait of a fictional Japanese ' . $noun . $age . ', warm and trustworthy expression, looking at the camera, no text, no logos, no watermark.';
 		$user = "Fictional mentee (a reader of the site):\n"
 			. "Gender: {$noun}\n"
 			. ( '' !== $decade ? "Age: {$decade}\n" : '' )
 			. "\nRequirements:\n"
+			. "- MUST be rendered in this art style (this overrides any photographic look): {$style_en}\n"
 			. "- A fictional person; do not resemble a real person or celebrity.\n"
-			. "- Head-and-shoulders portrait, friendly and trustworthy, natural light, neutral background.\n"
+			. "- Head-and-shoulders portrait, friendly and trustworthy expression, looking at the camera.\n"
 			. "- No text, letters, numbers, logos, watermarks, or product packshots.\n"
 			. "- NEVER include brand names, product names, or trademarks in the prompt.\n"
-			. "- Apply this art style: {$style_en}\n"
 			. '- Output one English prompt only, max 60 words.';
 		$prompt = '1' === $image['prompt_llm']
 			? $this->ask_llm(
@@ -181,7 +183,7 @@ final class Prompt_Builder {
 	}
 	public function safe_dialogue_mentee_prompt(): string {
 		return $this->finish_portrait(
-			'A friendly head-and-shoulders portrait of a fictional Japanese person, natural window light, soft neutral background, warm and trustworthy expression, looking at the camera, no text, no logos, no watermark.'
+			'A friendly head-and-shoulders portrait of a fictional Japanese person, warm and trustworthy expression, looking at the camera, no text, no logos, no watermark.'
 		);
 	}
 	private static function safe_scene( string $style ): string {
@@ -195,8 +197,9 @@ final class Prompt_Builder {
 			case Catalog::FAMILY_PAINT:
 				return 'A loose watercolor painting of a tranquil outdoor scene with soft washes, warm muted colors, and a calm artistic mood';
 			case Catalog::FAMILY_PHOTOREAL:
-			default:
 				return 'A candid close-up of hands preparing a fresh drink on a wooden counter, shallow depth of field, soft natural daylight, warm muted tones, and a calm everyday mood';
+			default:
+				return 'A calm, harmonious everyday scene with gentle light, natural textures, and a sense of quiet comfort';
 		}
 	}
 	private static function gender_key( string $gender ): string {
@@ -277,7 +280,13 @@ final class Prompt_Builder {
 					esc_html__( '画風が「自由設定」になっていますが、自由記述が空です。「サイト設定 > サイト画像 > サイト全体の画風」で画風を入力するか、系統を選んで保存してから生成してください。', GACHIREAI_TEXT_DOMAIN )
 				);
 			}
-			return '' !== $en ? $en : $text;
+			$resolved = '' !== $en ? $en : $text;
+			if ( 1 === preg_match( '/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]/u', $resolved ) ) {
+				throw new \RuntimeException(
+					esc_html__( '画風の自由記述を英語に変換できませんでした。文章生成AI（LLM）の設定を確認し、「サイト設定 > サイト画像 > 画風の自由記述」を保存し直してから生成してください。', GACHIREAI_TEXT_DOMAIN )
+				);
+			}
+			return $resolved;
 		}
 		return Catalog::style_prompt( $style );
 	}
@@ -285,8 +294,8 @@ final class Prompt_Builder {
 		$image = $this->settings->image();
 		$style = $this->effective_style_prompt( $image );
 		$text  = trim( $prompt );
-		if ( ! str_contains( $text, $style ) ) {
-			$text .= ' ' . $style;
+		if ( '' !== $style && ! str_contains( $text, $style ) ) {
+			$text = trim( $style . ' ' . $text );
 		}
 		$text .= ' ' . self::NEGATIVE;
 		return mb_substr( $text, 0, 1800 );
@@ -295,8 +304,8 @@ final class Prompt_Builder {
 		$image = $this->settings->image();
 		$style = $this->effective_style_prompt( $image );
 		$text  = trim( $prompt );
-		if ( ! str_contains( $text, $style ) ) {
-			$text .= ' ' . $style;
+		if ( '' !== $style && ! str_contains( $text, $style ) ) {
+			$text = trim( $style . ' ' . $text );
 		}
 		$text .= ' No text, no letters, no numbers, no logos, no brand marks, no watermarks.';
 		return mb_substr( $text, 0, 1800 );

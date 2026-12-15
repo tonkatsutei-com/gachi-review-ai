@@ -54,6 +54,7 @@ final class Style_Proposer {
 		if ( ! $this->is_available() ) {
 			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
 		}
+		$source = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 		$system = implode(
 			"\n",
 			array(
@@ -63,10 +64,13 @@ final class Style_Proposer {
 			)
 		);
 		try {
-			$en = $this->askLlm( $system, "Japanese art style:\n" . $text, 0.3, 200 );
+			$en = $this->askLlm( $system, "Japanese art style:\n" . $source, 0.3, 400 );
 		} catch ( \Throwable $e ) {
 			throw new \RuntimeException( esc_html__( '画風の英語化に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . esc_html( $e->getMessage() ) );
 		}
+		$en = (string) preg_replace( '/[\x{3000}-\x{30FF}\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{FF00}-\x{FFEF}]/u', ' ', $en );
+		$en = trim( (string) preg_replace( '/\s+/u', ' ', $en ) );
+		$en = trim( $en, " \t\n\r\0\x0B\"':," );
 		if ( '' === $en ) {
 			throw new \RuntimeException( esc_html__( 'LLM から空の応答が返されました。もう一度お試しください。', GACHIREAI_TEXT_DOMAIN ) );
 		}

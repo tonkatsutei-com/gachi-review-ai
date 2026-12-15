@@ -6,14 +6,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Llm\Model_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -24,30 +22,17 @@ final class Api_Affiliate extends Screen
 	public const TAB_ASP = 'asp';
 	private const KEY_LLM     = 'llm';
 	private const KEY_RAKUTEN = 'rakuten';
-	private const KEY_AMAZON  = 'amazon';
-	private const EXCLUSIVE_GROUP_AMAZON = 'amazon-backend';
-	private const KEY_YAHOO   = 'yahoo';
 	private const KEY_EC = 'ec';
-	private const KEY_JEV = 'jev';
-	private const KEY_IMAGE = 'image';
 	private const ACTIONS = array(
 		self::KEY_LLM     => 'save_llm',
-		self::KEY_JEV     => 'save_jev',
-		self::KEY_IMAGE   => 'save_image_ai',
 		self::KEY_EC      => 'save_ec',
 		self::KEY_RAKUTEN => 'save_rakuten',
-		self::KEY_AMAZON  => 'save_amazon',
-		self::KEY_YAHOO   => 'save_yahoo',
 	);
 	private const NONCE_ACTION = 'gachireai_save_settings';
 	public const AJAX_ACTIONS = array(
 		self::KEY_LLM     => 'gachireai_save_llm',
-		self::KEY_JEV     => 'gachireai_save_jev',
-		self::KEY_IMAGE   => 'gachireai_save_image_ai',
 		self::KEY_EC      => 'gachireai_save_ec',
 		self::KEY_RAKUTEN => 'gachireai_save_rakuten',
-		self::KEY_AMAZON  => 'gachireai_save_amazon',
-		self::KEY_YAHOO   => 'gachireai_save_yahoo',
 	);
 	private const ACTION_FIELD = 'gachireai_action';
 	private const SAVED_ARG = 'gachireai_settings_saved';
@@ -74,7 +59,7 @@ final class Api_Affiliate extends Screen
 			$copy = sanitize_key(wp_unslash((string) $_POST[self::COPY_FIELD]));
 			if (is_multisite()
 				&& in_array($copy, Settings::COMMON_GROUPS, true)
-				&& array_key_exists($copy, self::ACTIONS)) {
+				&& array_key_exists($copy, $this->actions())) {
 				if (! current_user_can('manage_options')) {
 					wp_die(
 						esc_html__('この操作を行う権限がありません。', GACHIREAI_TEXT_DOMAIN),
@@ -92,7 +77,7 @@ final class Api_Affiliate extends Screen
 			return;
 		}
 		$posted = sanitize_key(wp_unslash((string) $_POST[self::ACTION_FIELD]));
-		$key    = array_search($posted, self::ACTIONS, true);
+		$key    = array_search($posted, $this->actions(), true);
 		if (! is_string($key)) {
 			return;
 		}
@@ -122,32 +107,14 @@ final class Api_Affiliate extends Screen
 	}
 	private function save_and_test(string $key): array
 	{
-		if (in_array($key, array(self::KEY_AMAZON, self::KEY_YAHOO), true) && ! Ec_Clients::has($key)) {
-			return array(
-				'test'  => array(
-					'type'    => 'error',
-					'message' => __('この設定は保存できませんでした。', GACHIREAI_TEXT_DOMAIN),
-				),
-				'saved' => false,
-			);
-		}
 		delete_transient( self::TEST_TRANSIENT_PREFIX . get_current_user_id() );
 		$this->use_common = $this->apply_common_switch($key);
 		if (self::KEY_LLM === $key) {
 			return $this->finish_save($key, $this->save_llm_form());
 		}
-		$extra = Api_Extra_Clients::save($key, $this);
+		$extra = apply_filters('gachireai_api_extra_save', null, $key, $this);
 		if (null !== $extra) {
-			return $this->finish_save($key, $extra);
-		}
-		if (in_array($key, array(self::KEY_JEV, self::KEY_IMAGE), true)) {
-			return array(
-				'test'  => array(
-					'type'    => 'error',
-					'message' => __('この設定は保存できませんでした。', GACHIREAI_TEXT_DOMAIN),
-				),
-				'saved' => false,
-			);
+			return $this->finish_save($key, (array) $extra);
 		}
 		if (self::KEY_EC === $key) {
 			return $this->finish_save($key, $this->save_ec_form());
@@ -157,14 +124,8 @@ final class Api_Affiliate extends Screen
 		$current = $this->use_common
 			? (array) ( new Common_Store() )->get($key, array())
 			: (array) $settings->get($key, array());
-		if (self::KEY_YAHOO === $key) {
-			unset($current['affiliate_id']);
-		}
 		$source = $this->use_common ? $current : $posted;
 		$clean  = $this->sanitize($key, $source, $current);
-		if (self::KEY_AMAZON === $key) {
-			$clean = $this->normalize_amazon_backend($clean);
-		}
 		$test  = $this->test($key, $clean, $source);
 		$saved = ('error' !== $test['type']) && $this->is_implemented($key);
 		if ($saved) {
@@ -346,25 +307,9 @@ final class Api_Affiliate extends Screen
 	{
 		$this->ajax_save(self::KEY_LLM);
 	}
-	public function ajax_save_jev(): void
-	{
-		$this->ajax_save(self::KEY_JEV);
-	}
-	public function ajax_save_image(): void
-	{
-		$this->ajax_save(self::KEY_IMAGE);
-	}
 	public function ajax_save_rakuten(): void
 	{
 		$this->ajax_save(self::KEY_RAKUTEN);
-	}
-	public function ajax_save_amazon(): void
-	{
-		$this->ajax_save(self::KEY_AMAZON);
-	}
-	public function ajax_save_yahoo(): void
-	{
-		$this->ajax_save(self::KEY_YAHOO);
 	}
 	public function ajax_save_ec(): void
 	{
@@ -444,37 +389,14 @@ final class Api_Affiliate extends Screen
 	{
 		return $this->form($key)->sanitize($raw, $current);
 	}
-	private function normalize_amazon_backend(array $clean): array
-	{
-		$free = ! empty($clean[Ec_Clients::AMAZON_USE_FREE_CREATORS]);
-		if ($free && empty($clean[Ec_Clients::AMAZON_USE_CREATORS])) {
-			$clean[Ec_Clients::AMAZON_USE_FREE_CREATORS] = '1';
-			$clean[Ec_Clients::AMAZON_USE_CREATORS]           = '';
-			return $clean;
-		}
-		$clean[Ec_Clients::AMAZON_USE_FREE_CREATORS] = '';
-		$clean[Ec_Clients::AMAZON_USE_CREATORS]           = '1';
-		return $clean;
-	}
 	private function test(string $key, array $values, array $posted = array()): array
 	{
-		$extra = Api_Extra_Clients::test($key, $values);
+		$extra = apply_filters('gachireai_api_extra_test', null, $key, $values, $posted);
 		if (null !== $extra) {
-			return $extra;
+			return (array) $extra;
 		}
-		if (in_array($key, array(self::KEY_JEV, self::KEY_IMAGE), true)) {
-			return array(
-				'type'    => 'warning',
-				'message' => __('この設定は保存できませんでした。', GACHIREAI_TEXT_DOMAIN),
-			);
-		}
-		switch ($key) {
-			case self::KEY_RAKUTEN:
-				return $this->test_rakuten($values);
-			case self::KEY_AMAZON:
-				return Ec_Clients::test( 'amazon', $values );
-			case self::KEY_YAHOO:
-				return $this->test_yahoo($values, $posted);
+		if (self::KEY_RAKUTEN === $key) {
+			return $this->test_rakuten($values);
 		}
 		return $this->test_llm($values);
 	}
@@ -540,24 +462,11 @@ final class Api_Affiliate extends Screen
 	}
 	private function form_keys(string $tab): array
 	{
+		$extra = (array) apply_filters('gachireai_api_extra_form_keys', array(), $tab);
 		if (self::TAB_ASP === $tab) {
-			$keys = array(self::KEY_EC, self::KEY_RAKUTEN);
-			if (Ec_Clients::has(Product_Selector::EC_AMAZON)) {
-				$keys[] = self::KEY_AMAZON;
-			}
-			if (Ec_Clients::has(Product_Selector::EC_YAHOO)) {
-				$keys[] = self::KEY_YAHOO;
-			}
-			return $keys;
+			return array_merge(array(self::KEY_EC, self::KEY_RAKUTEN), $extra);
 		}
-		$keys = array(self::KEY_LLM);
-		if (Llm_Clients::is_available(Llm_Clients::ROLE_JUDGE_CLIENT)) {
-			$keys[] = self::KEY_JEV;
-		}
-		if (Image_Clients::is_available(Image_Clients::ROLE_MANAGER)) {
-			$keys[] = self::KEY_IMAGE;
-		}
-		return $keys;
+		return array_merge(array(self::KEY_LLM), $extra);
 	}
 	public static function llm_section_key(): string
 	{
@@ -565,49 +474,41 @@ final class Api_Affiliate extends Screen
 	}
 	private function tab_of(string $key): string
 	{
-		return in_array($key, array(self::KEY_EC, self::KEY_RAKUTEN, self::KEY_AMAZON, self::KEY_YAHOO), true)
+		$extra = (string) apply_filters('gachireai_api_extra_tab_of', '', $key);
+		if ('' !== $extra) {
+			return $extra;
+		}
+		return in_array($key, array(self::KEY_EC, self::KEY_RAKUTEN), true)
 			? self::TAB_ASP
 			: self::TAB_LLM;
 	}
 	private function is_implemented(string $key): bool
 	{
+		if (array_key_exists($key, (array) apply_filters('gachireai_api_extra_actions', array()))) {
+			return (bool) apply_filters('gachireai_api_extra_is_implemented', false, $key);
+		}
 		return self::KEY_LLM === $key
-			|| self::KEY_JEV === $key
-			|| self::KEY_IMAGE === $key
-			|| in_array($key, array(self::KEY_EC, self::KEY_RAKUTEN, self::KEY_AMAZON, self::KEY_YAHOO), true);
+			|| in_array($key, array(self::KEY_EC, self::KEY_RAKUTEN), true);
 	}
 	private function action(string $key): string
 	{
-		return (string) (self::ACTIONS[$key] ?? '');
+		return (string) ($this->actions()[$key] ?? '');
 	}
 	private function ajax_action(string $key): string
 	{
-		return (string) (self::AJAX_ACTIONS[$key] ?? '');
+		return (string) ($this->ajax_actions()[$key] ?? '');
 	}
-	private function secret_keys(string $key): array
+	private function ajax_actions(): array
 	{
-		$extra = Api_Extra_Clients::secret_keys($key);
-		if (array() !== $extra) {
-			return $extra;
-		}
-		if (self::KEY_LLM === $key) {
-			$keys = array();
-			foreach (array_keys(Model_Catalog::providers()) as $provider) {
-				$keys[] = 'api_key_' . $provider;
-			}
-			return $keys;
-		}
-		if (self::KEY_RAKUTEN === $key) {
-			return array('access_key');
-		}
-		if (self::KEY_AMAZON === $key) {
-			return array(Ec_Clients::AMAZON_CLIENT_SECRET);
-		}
-		return array();
+		return array_merge(self::AJAX_ACTIONS, (array) apply_filters('gachireai_api_extra_ajax_actions', array()));
+	}
+	private function actions(): array
+	{
+		return array_merge(self::ACTIONS, (array) apply_filters('gachireai_api_extra_actions', array()));
 	}
 	private function field_keys(string $key): array
 	{
-		$extra = Api_Extra_Clients::field_keys($key);
+		$extra = (array) apply_filters('gachireai_api_extra_field_keys', array(), $key);
 		if (array() !== $extra) {
 			return $extra;
 		}
@@ -625,19 +526,6 @@ final class Api_Affiliate extends Screen
 		if (self::KEY_RAKUTEN === $key) {
 			return array('application_id', 'access_key', 'affiliate_id', 'site_url');
 		}
-		if (self::KEY_AMAZON === $key) {
-			return array(
-				Ec_Clients::AMAZON_USE_FREE_CREATORS,
-				Ec_Clients::AMAZON_USE_CREATORS,
-				Ec_Clients::AMAZON_CLIENT_ID,
-				Ec_Clients::AMAZON_CLIENT_SECRET,
-				Ec_Clients::AMAZON_VERSION,
-				'partner_tag',
-			);
-		}
-		if (self::KEY_YAHOO === $key) {
-			return array('client_id', 'affiliate_code');
-		}
 		return array();
 	}
 	private function field_prefix(string $key): string
@@ -647,9 +535,9 @@ final class Api_Affiliate extends Screen
 	private function stored_values(string $key, ?Settings $store = null): array
 	{
 		$settings = $store ?? new Settings();
-		$extra = Api_Extra_Clients::stored_values($key, $settings);
+		$extra = apply_filters('gachireai_api_extra_stored_values', null, $key, $settings);
 		if (null !== $extra) {
-			return $extra;
+			return (array) $extra;
 		}
 		if (self::KEY_LLM === $key) {
 			$entries = $settings->llm_entries();
@@ -664,13 +552,6 @@ final class Api_Affiliate extends Screen
 		if (self::KEY_EC === $key) {
 			return array_merge((array) $settings->get(self::KEY_EC, array()), $this->posted(self::KEY_EC));
 		}
-		if (self::KEY_AMAZON === $key) {
-			$values = (array) $settings->get($key, array());
-			if (! isset($values[Ec_Clients::AMAZON_USE_FREE_CREATORS]) && ! isset($values[Ec_Clients::AMAZON_USE_CREATORS])) {
-				$values[Ec_Clients::AMAZON_USE_FREE_CREATORS] = '1';
-			}
-			return $values;
-		}
 		return (array) $settings->get($key, array());
 	}
 	private function current_ec(): string
@@ -681,7 +562,8 @@ final class Api_Affiliate extends Screen
 			$ec = (string) (new Settings())->get(self::KEY_EC . '.ec', '');
 		}
 		$ec = Product_Selector::normalize_ec($ec);
-		if (! Ec_Clients::has($ec)) {
+		$classes = Ec_Definition::client_classes();
+		if (! isset($classes[$ec])) {
 			$ec = Product_Selector::EC_RAKUTEN;
 		}
 		return $ec;
@@ -698,7 +580,7 @@ final class Api_Affiliate extends Screen
 	}
 	private function section_title(string $key): string
 	{
-		$extra = Api_Extra_Clients::title($key);
+		$extra = (string) apply_filters('gachireai_api_extra_title', '', $key);
 		if ('' !== $extra) {
 			return $extra;
 		}
@@ -709,10 +591,6 @@ final class Api_Affiliate extends Screen
 				return __('メインEC', GACHIREAI_TEXT_DOMAIN);
 			case self::KEY_RAKUTEN:
 				return __('楽天市場', GACHIREAI_TEXT_DOMAIN);
-			case self::KEY_AMAZON:
-				return __('Amazon', GACHIREAI_TEXT_DOMAIN);
-			case self::KEY_YAHOO:
-				return __('Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN);
 		}
 		return '';
 	}
@@ -721,18 +599,12 @@ final class Api_Affiliate extends Screen
 		if (self::KEY_LLM === $key) {
 			return __('記事の生成に使う文章生成AIの設定です。', GACHIREAI_TEXT_DOMAIN);
 		}
-		$extra = Api_Extra_Clients::description($key);
+		$extra = (string) apply_filters('gachireai_api_extra_description', '', $key);
 		if ('' !== $extra) {
 			return $extra;
 		}
 		if (self::KEY_EC === $key) {
 			return __('記事にする商品を選ぶ元の EC（ショッピングサイト）と、商品の選び方（優先順）を決めます。', GACHIREAI_TEXT_DOMAIN);
-		}
-		if (self::KEY_AMAZON === $key) {
-			return __('Amazon の商品データの取得方法を選びます。', GACHIREAI_TEXT_DOMAIN);
-		}
-		if (self::KEY_YAHOO === $key) {
-			return __("Yahoo!ショッピング の設定です。\n1キーあたりの利用上限の目安: 50,000リクエスト/日、1クエリー/秒", GACHIREAI_TEXT_DOMAIN);
 		}
 		return '';
 	}
@@ -818,7 +690,7 @@ final class Api_Affiliate extends Screen
 	}
 	private function save_button(string $key): array
 	{
-		$btn_disabled = Api_Extra_Clients::is_disabled($key);
+		$btn_disabled = (bool) apply_filters('gachireai_api_extra_is_disabled', false, $key);
 		return array(
 			'btn_name'     => '',
 			'btn_value'    => '',
@@ -832,7 +704,7 @@ final class Api_Affiliate extends Screen
 	}
 	private function section_note(string $key): string
 	{
-		return Api_Extra_Clients::section_note($key);
+		return (string) apply_filters('gachireai_api_extra_section_note', '', $key);
 	}
 	private function common_disabled_overrides(string $key, array $keys, array $overrides): array
 	{
@@ -896,23 +768,9 @@ final class Api_Affiliate extends Screen
 	}
 	private function block_definitions(string $key): array
 	{
-		if (self::KEY_AMAZON === $key) {
-			return array(
-				array(
-					'title' => __('API設定', GACHIREAI_TEXT_DOMAIN),
-					'keys'  => array(
-						Ec_Clients::AMAZON_USE_FREE_CREATORS,
-						Ec_Clients::AMAZON_USE_CREATORS,
-						Ec_Clients::AMAZON_CLIENT_ID,
-						Ec_Clients::AMAZON_CLIENT_SECRET,
-						Ec_Clients::AMAZON_VERSION,
-					),
-				),
-				array(
-					'title' => __('アフィリエイト設定', GACHIREAI_TEXT_DOMAIN),
-					'keys'  => array('partner_tag'),
-				),
-			);
+		$extra = (array) apply_filters('gachireai_api_extra_block_definitions', array(), $key);
+		if (array() !== $extra) {
+			return $extra;
 		}
 		return array(
 			array(
@@ -923,10 +781,7 @@ final class Api_Affiliate extends Screen
 	}
 	private function display_values(string $key, array $values): array
 	{
-		if (self::KEY_AMAZON === $key) {
-			$values[Ec_Clients::AMAZON_VERSION] = Ec_Clients::amazon_normalize_version();
-		}
-		return $values;
+		return (array) apply_filters('gachireai_api_extra_display_values', $values, $key, $values);
 	}
 	private function secret_overrides(string $key, array $values): array
 	{
@@ -936,16 +791,9 @@ final class Api_Affiliate extends Screen
 	{
 		return (new Rakuten_Client())->test($values);
 	}
-	private function test_yahoo(array $values, array $posted = array()): array
-	{
-		return Ec_Clients::test( 'yahoo', $values, $posted );
-	}
 	private function definitions(string $key): array
 	{
-		if (in_array($key, array(self::KEY_AMAZON, self::KEY_YAHOO), true) && ! Ec_Clients::has($key)) {
-			return array();
-		}
-		$extra = Api_Extra_Clients::definitions($key);
+		$extra = (array) apply_filters('gachireai_api_extra_definitions', array(), $key);
 		if (array() !== $extra) {
 			return $extra;
 		}
@@ -956,10 +804,6 @@ final class Api_Affiliate extends Screen
 				return $this->definitions_ec();
 			case self::KEY_RAKUTEN:
 				return $this->definitions_rakuten();
-			case self::KEY_AMAZON:
-				return $this->definitions_amazon();
-			case self::KEY_YAHOO:
-				return $this->definitions_yahoo();
 		}
 		return array();
 	}
@@ -1012,18 +856,8 @@ final class Api_Affiliate extends Screen
 		$settings = new Settings();
 		$ec_options  = array();
 		$ec_disabled = array();
-		foreach (
-			array(
-				Product_Selector::EC_RAKUTEN => __('楽天市場', GACHIREAI_TEXT_DOMAIN),
-				Product_Selector::EC_YAHOO   => __('Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN),
-				Product_Selector::EC_AMAZON  => __('Amazon', GACHIREAI_TEXT_DOMAIN),
-			) as $slug => $label
-		) {
-			if (! Features::capabilities()->can_use_ec($slug)) {
-				if ( Features::capabilities()->is_free_distribution() ) {
-					continue;
-				}
-				$ec_options[$slug] = Features::capabilities()->unavailable_ec_label($label);
+		foreach ( Rules::ec_options() as $slug => $label ) {
+			if ( ! Rules::ec_allowed( $slug ) ) {
 				$ec_disabled[] = $slug;
 				continue;
 			}
@@ -1061,23 +895,15 @@ final class Api_Affiliate extends Screen
 		}
 		$selection_options = array();
 		$option_ec         = array();
-		foreach (array(Product_Selector::EC_RAKUTEN, Product_Selector::EC_YAHOO, Product_Selector::EC_AMAZON) as $slug) {
-			if (! Features::capabilities()->can_use_ec($slug)) {
-				continue;
-			}
+		foreach (Rules::ecs() as $slug) {
 			foreach (Product_Selector::selection_options($slug, $settings) as $value => $label) {
 				$selection_options[(string) $value] = $label;
 				$option_ec[(string) $value]         = $slug;
 			}
 		}
-			$ec_descriptions = array(
-				Product_Selector::EC_RAKUTEN => Product_Selector::selection_description(Product_Selector::EC_RAKUTEN, $settings),
-			);
-			if (Ec_Clients::has(Product_Selector::EC_YAHOO)) {
-				$ec_descriptions[Product_Selector::EC_YAHOO] = Product_Selector::selection_description(Product_Selector::EC_YAHOO, $settings);
-			}
-			if (Ec_Clients::has(Product_Selector::EC_AMAZON)) {
-				$ec_descriptions[Product_Selector::EC_AMAZON] = Product_Selector::selection_description(Product_Selector::EC_AMAZON, $settings);
+			$ec_descriptions = array();
+			foreach (array_keys(Ec_Definition::client_classes()) as $registered_ec) {
+				$ec_descriptions[(string) $registered_ec] = Product_Selector::selection_description((string) $registered_ec, $settings);
 			}
 			return array(
 				'ec'        => array(
@@ -1100,76 +926,6 @@ final class Api_Affiliate extends Screen
 				),
 			);
 		}
-	private function definitions_amazon(): array
-	{
-		$free_amzn_disabled = ! Ec_Clients::amazon_free_amzn_has_usable_service();
-		$definitions = array(
-			Ec_Clients::AMAZON_USE_FREE_CREATORS => array(
-				'label'           => __('Free AMZN Creators API', GACHIREAI_TEXT_DOMAIN),
-				'type'            => 'checkbox',
-				'options'         => array('1' => __('使用する', GACHIREAI_TEXT_DOMAIN)),
-				'exclusive'       => true,
-				'exclusive_group' => self::EXCLUSIVE_GROUP_AMAZON,
-				'disabled'        => $free_amzn_disabled ? array('1') : array(),
-				'description'     => __('Amazon公式APIをまだ使えない方はこちらをご利用ください。先に連携サービスの設定が必要です。[AMZN]が付いているサービスを最低一つ有効にすることでチェックできるようになります。', GACHIREAI_TEXT_DOMAIN),
-			),
-			'partner_tag' => array(
-				'label'       => __('パートナータグ（アソシエイトタグ）', GACHIREAI_TEXT_DOMAIN),
-				'type'        => 'text',
-				'max'         => 100,
-				'description' => __('アソシエイトのトラッキング ID（例: example-22）です。メインECに選ぶにも、検索ボタンを出すのにも必要です。※パートナータグの正しさは接続テストでは検証できません。', GACHIREAI_TEXT_DOMAIN),
-			),
-		);
-		$definitions[Ec_Clients::AMAZON_USE_CREATORS] = array(
-			'label'           => __('Creators API', GACHIREAI_TEXT_DOMAIN),
-			'type'            => 'checkbox',
-			'options'         => array('1' => __('使用する', GACHIREAI_TEXT_DOMAIN)),
-			'exclusive'       => true,
-			'exclusive_group' => self::EXCLUSIVE_GROUP_AMAZON,
-			'description'     => __('Amazon公式API Creators API（旧 PA-API 5.0 の後継）を使います。', GACHIREAI_TEXT_DOMAIN),
-		);
-		$definitions[Ec_Clients::AMAZON_CLIENT_ID] = array(
-			'label'       => __('Credential ID', GACHIREAI_TEXT_DOMAIN),
-			'type'        => 'text',
-			'max'         => 200,
-			'description' => __('Amazon アソシエイトの「CreatorsAPI」タブで作成した資格情報の ID です。メインECに選ぶには（Credential Secret と合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
-		);
-		$definitions[Ec_Clients::AMAZON_CLIENT_SECRET] = array(
-			'label'       => __('Credential Secret', GACHIREAI_TEXT_DOMAIN),
-			'type'        => 'text',
-			'max'         => 200,
-			'description' => __('Credential ID と対になる秘密の値です。メインECに選ぶには（Credential ID と合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
-		);
-		$definitions[Ec_Clients::AMAZON_VERSION] = array(
-			'label'       => __('Credential version', GACHIREAI_TEXT_DOMAIN),
-			'type'        => 'select',
-			'options'     => Ec_Clients::amazon_version_options(),
-			'default'     => '3.3',
-			'description' => __('資格情報の作成時に割り当てられた version です（Amazon.co.jp は 3.3 固定）。', GACHIREAI_TEXT_DOMAIN),
-		);
-		return $definitions;
-	}
-	private function definitions_yahoo(): array
-	{
-		return array(
-			'client_id'    => array(
-				'label'       => __('Client ID（アプリケーションID）', GACHIREAI_TEXT_DOMAIN),
-				'type'        => 'text',
-				'max'         => 200,
-				'description' => __('Yahoo!デベロッパーネットワークで発行した Client ID です（ショッピングAPI の利用権限が必要）。メインECに選ぶには（アフィリエイトコードと合わせて）必要です。接続テストで正しさを検証できます。', GACHIREAI_TEXT_DOMAIN),
-			),
-			'affiliate_code' => array(
-				'label'       => __('アフィリエイトコード（バリューコマース）', GACHIREAI_TEXT_DOMAIN),
-				'type'        => 'textarea',
-				'rows'        => 3,
-				'max'         => 300,
-				'normalize'   => static function ($value): string {
-					return Ec_Clients::yahoo_extract_affiliate_url((string) $value);
-				},
-				'description' => __('バリューコマースの「自由テキストリンク」の HTML をそのまま貼り付けます。メインECに選ぶにも、検索ボタンを出すのにも必要です（sid 単体では動きません）。※アフィリエイトコードの正しさは接続テストでは検証できません（商品URLがアフィリエイトURLに置き換わるかまでは確認します）。', GACHIREAI_TEXT_DOMAIN),
-			),
-		);
-	}
 	private function definitions_rakuten(): array
 	{
 		return array(
@@ -1223,5 +979,9 @@ final class Api_Affiliate extends Screen
 	public function extra_record_verified(string $group, bool $connected, Settings $settings): void
 	{
 		$this->record_verified($group, $connected, $settings);
+	}
+	public function ajax_save_extra(string $key): void
+	{
+		$this->ajax_save($key);
 	}
 }

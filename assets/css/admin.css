@@ -216,13 +216,11 @@
 	margin: 0;
 }
 .gachireai-image__messages,
-.gachireai-font__messages,
-.gachireai-dialogue__messages {
+.gachireai-font__messages {
 	margin: 8px 0 0;
 }
 .gachireai-image__messages .notice,
-.gachireai-font__messages .notice,
-.gachireai-dialogue__messages .notice {
+.gachireai-font__messages .notice {
 	margin: 0;
 }
 .gachireai-notice__link {
@@ -1195,35 +1193,6 @@ h3.gachireai-block__title {
 .gachireai-icon--excluded {
 	-webkit-mask-image: url('../img/ui/excluded.svg');
 	mask-image: url('../img/ui/excluded.svg');
-}
-.gachireai-dialogue {
-	margin-top: 20px;
-	padding-top: 14px;
-	border-top: 1px solid #dcdcde;
-}
-.gachireai-dialogue__title {
-	margin: 0 0 8px;
-	font-size: 14px;
-	font-weight: 600;
-}
-.gachireai-dialogue__group {
-	margin: 12px 0 0;
-	padding: 12px 16px 16px;
-	border: 1px solid #dcdcde;
-	border-radius: 4px;
-	background: #fff;
-}
-.gachireai-dialogue__legend {
-	padding: 0 6px;
-	font-weight: 600;
-}
-.gachireai-dialogue .form-table {
-	margin: 0;
-}
-.gachireai-dialogue .form-table th {
-	width: 120px;
-	padding: 8px 10px 8px 0;
-	font-weight: 400;
 }
 .gachireai-maintenance__sites {
 	display: flex;

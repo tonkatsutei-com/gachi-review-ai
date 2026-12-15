@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Admin\Form;
 use Tonkatsutei\Gachi_Review_AI\Admin\Screen;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler;
 use Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Cron_Schedule;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -26,10 +26,10 @@ final class Auto_Post_Settings extends Screen {
 		add_action( 'admin_init', array( $instance, 'maybe_save' ) );
 		add_action( 'wp_ajax_' . self::AJAX_ACTION, array( $instance, 'ajax_save' ) );
 	}
-	public static function render_section( array $model = array() ): void {
+	public static function section_html( array $model = array() ): string {
 		unset( $model );
 		$instance = new self();
-		$instance->render_template( 'admin/partials/auto-post-settings', $instance->model() );
+		return $instance->render_template_string( 'admin/partials/auto-post-settings', $instance->model() );
 	}
 	public function maybe_save(): void {
 		if ( wp_doing_ajax() || ! isset( $_POST[ self::ACTION_FIELD ] ) ) {
@@ -162,7 +162,7 @@ final class Auto_Post_Settings extends Screen {
 				'options'     => array(
 					'1' => __( '自動投稿を有効にする', GACHIREAI_TEXT_DOMAIN ),
 				),
-				'disabled'    => Features::capabilities()->can_use_cron() ? array() : array( '1' ),
+				'disabled'    => Status::capabilities()->can_use_cron() ? array() : array( '1' ),
 				'description' => __( '指定時刻に自動生成された記事を投稿（公開）します。', GACHIREAI_TEXT_DOMAIN ),
 			),
 			Cron_Schedule::KEY                 => array(
@@ -197,7 +197,7 @@ final class Auto_Post_Settings extends Screen {
 			),
 			'auto_post_title'         => esc_html__( '自動投稿設定', GACHIREAI_TEXT_DOMAIN ),
 			'auto_post_anchor'        => esc_attr( 'auto_post_settings' ),
-			'auto_post_intro'         => Features::capabilities()->can_use_cron()
+			'auto_post_intro'         => Status::capabilities()->can_use_cron()
 				? ''
 				: esc_html__( '自動投稿機能はPROライセンスのみご利用いただけます。', GACHIREAI_TEXT_DOMAIN ),
 			'auto_post_fields'        => $this->form()->build_list( $this->values(), array_keys( $this->definitions() ), self::GROUP ),

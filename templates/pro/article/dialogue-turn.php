@@ -1,0 +1,3 @@
+<?php if ( ! defined( 'ABSPATH' ) ) { exit; } ?>
+<?php // phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- テンプレートの値は呼び出し側でエスケープ済み
+?><!-- wp:html --><div class="gachireai-dialogue-turn gachireai-dialogue-turn--<?php echo wp_kses_post( $model['dialogue_speaker'] ?? '' ); ?>"><div class="gachireai-dialogue-turn__persona">[gachireai_dialogue speaker="<?php echo wp_kses_post( $model['dialogue_speaker'] ?? '' ); ?>"]</div><div class="gachireai-dialogue-turn__bubble"><p><?php echo wp_kses_post( $model['dialogue_text'] ?? '' ); ?><?php if ( ! empty( $model['dialogue_has_source_note'] ) ) : ?>[gachireai_source kind="note" reviews="<?php echo wp_kses_post( $model['dialogue_source_reviews'] ?? '' ); ?>"]<?php endif; ?></p></div></div><!-- /wp:html -->

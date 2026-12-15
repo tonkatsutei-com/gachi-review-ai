@@ -5,7 +5,7 @@ use Tonkatsutei\Gachi_Review_AI\Admin\Screen;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Source_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Fivech\Fivech_Client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Fivech\Fivech_Collector;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Hacker_News\Hacker_News_Collector;
@@ -313,7 +313,7 @@ final class Providers {
 		return $overrides;
 	}
 	public static function data_setup_propose( string $group ): array {
-		if ( Features::capabilities()->is_free_distribution() ) {
+		if ( Status::capabilities()->is_free_distribution() ) {
 			return array();
 		}
 		$scope = ( new Site_Profile() )->get_scope();
@@ -358,7 +358,7 @@ final class Providers {
 				'type'        => 'checkbox',
 				'options'     => array( '1' => self::partner_ec_label() ),
 				'normalize'   => array( Source_Settings::class, 'normalize_enabled' ),
-				'disabled'    => ( ! Features::capabilities()->can_collect_source( 'ec' ) || ! $ec_ready )
+				'disabled'    => ( ! Status::capabilities()->can_collect_source( 'ec' ) || ! $ec_ready )
 					? array( '1' )
 					: array(),
 				'description' => __( "チェックすると、ASP設定で選んだメインEC の商品レビューを集めます。\n[EC]が付いているサービスを最低一つ有効にすることでチェックできるようになります。", GACHIREAI_TEXT_DOMAIN ),
@@ -367,7 +367,7 @@ final class Providers {
 				'label'       => 'SNSのレビュー取得',
 				'type'        => 'checkbox_multi',
 				'options'     => $sns_options,
-				'disabled'    => ( ! Features::capabilities()->can_collect_source( 'x' ) || ! $sns_ready )
+				'disabled'    => ( ! Status::capabilities()->can_collect_source( 'x' ) || ! $sns_ready )
 					? array_keys( $sns_options )
 					: array(),
 				'description' => __( "チェックした SNS を商品名で検索し、投稿をレビューとして集めます。\n[SNS]が付いているサービスを最低一つ有効にすることでチェックできるようになります。", GACHIREAI_TEXT_DOMAIN ),
@@ -376,7 +376,7 @@ final class Providers {
 				'label'       => 'その他',
 				'type'        => 'checkbox_multi',
 				'options'     => $gachi_options,
-				'disabled'    => ! Features::capabilities()->can_collect_source( 'reddit' )
+				'disabled'    => ! Status::capabilities()->can_collect_source( 'reddit' )
 					? array_keys( $gachi_options )
 					: array(),
 				'description' => __( "当プラグインで直接レビューを取得するサービス（サイト）です。\nチェックしたサイトを商品名で検索し、投稿をレビューとして集めます。", GACHIREAI_TEXT_DOMAIN ),

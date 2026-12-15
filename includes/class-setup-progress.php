@@ -5,15 +5,14 @@ namespace Tonkatsutei\Gachi_Review_AI;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Admin\Admin_Clients;
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Use;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
@@ -34,8 +33,8 @@ final class Setup_Progress {
 			$this->tab( Tabs::TAB_ASP, $this->asp_sections() ),
 			$this->tab( Tabs::TAB_LLM, $this->ai_sections() ),
 		);
-		if ( Admin_Clients::is_available( Admin_Clients::ROLE_SCRAPING_SETTINGS ) ) {
-			$tabs[] = $this->tab( Tabs::TAB_SCRAPING, Admin_Clients::progress_scraping_sections() );
+		foreach ( (array) apply_filters( 'gachireai_setup_progress_front_tabs', array(), $this ) as $extra_tab ) {
+			$tabs[] = $extra_tab;
 		}
 		$tabs[] = $this->tab( Tabs::TAB_SITE, $this->site_sections() );
 		$tabs[] = $this->tab( Tabs::TAB_ARTICLE, $this->article_sections() );
@@ -97,7 +96,7 @@ final class Setup_Progress {
 		return $this->is_basis_complete();
 	}
 	public function can_auto_post(): bool {
-		return Features::capabilities()->can_auto_post();
+		return Rules::auto_post_enabled();
 	}
 	private function ai_sections(): array {
 		$settings = $this->settings();
@@ -111,7 +110,7 @@ final class Setup_Progress {
 				Api_Affiliate::llm_section_key()
 			),
 		);
-		foreach ( Admin_Clients::progress_ai_rows( $settings ) as $row ) {
+		foreach ( (array) apply_filters( 'gachireai_progress_ai_rows', array(), $settings ) as $row ) {
 			$sections[] = $this->section(
 				(string) ( $row['label'] ?? '' ),
 				'',
@@ -143,7 +142,7 @@ final class Setup_Progress {
 		$slugs = array_values(
 			array_intersect(
 				array( Product_Selector::EC_RAKUTEN, Product_Selector::EC_AMAZON, Product_Selector::EC_YAHOO ),
-				array_keys( Ec_Clients::map() )
+				array_keys( Ec_Definition::client_classes() )
 			)
 		);
 		$single_ec = 1 === count( $slugs );
@@ -216,7 +215,7 @@ final class Setup_Progress {
 		$sections = array(
 			$this->section( __( '記事生成投稿設定', GACHIREAI_TEXT_DOMAIN ), self::MARK_SINGLE, $this->is_article_complete(), '', 1, 'article_settings' ),
 		);
-		foreach ( Admin_Clients::progress_article_sections() as $section ) {
+		foreach ( (array) apply_filters( 'gachireai_progress_article_sections', array() ) as $section ) {
 			$sections[] = $section;
 		}
 		$sections[] = $this->section( __( 'アイキャッチ設定', GACHIREAI_TEXT_DOMAIN ), '', is_array( $this->settings()->get( 'image', array() ) ) && array() !== $this->settings()->get( 'image', array() ), '', 1, 'eyecatch' );
@@ -232,7 +231,7 @@ final class Setup_Progress {
 	}
 	private function review_sections(): array {
 		$sections = array();
-		if ( ! Features::capabilities()->is_free_distribution() ) {
+		if ( Rules::review_sections_with_ai() ) {
 			$sections[] = $this->section(
 				__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
 				self::MARK_SINGLE,
@@ -242,7 +241,7 @@ final class Setup_Progress {
 				'ai_review'
 			);
 		}
-		if ( Features::capabilities()->is_free_distribution() ) {
+		if ( Rules::youtube_only_flow() ) {
 			$youtube_on = Source_Settings::can_collect( 'youtube' );
 			$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
 			$sections[] = $this->section(
@@ -264,7 +263,7 @@ final class Setup_Progress {
 			return $sections;
 		}
 		$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
-		$review_note = Features::capabilities()->review_group_note();
+		$review_note = Rules::review_group_note();
 		foreach ( array( 'youtube', 'mastodon' ) as $group ) {
 			if ( Connection_Status::is_revoked( $group, $this->settings() ) ) {
 				$review_note .= ' ' . Connection_Status::revocation_message();
@@ -273,7 +272,7 @@ final class Setup_Progress {
 		$sections[] = $this->section(
 			__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
 			self::MARK_ANY,
-			Source_Settings::any_source_enabled() || Features::capabilities()->is_free(),
+			Source_Settings::any_source_enabled() || Rules::review_sources_optional(),
 			$review_note,
 			1,
 			Source_Settings::PARTNER_GROUP
@@ -288,7 +287,7 @@ final class Setup_Progress {
 		);
 		return $sections;
 	}
-	private function tab( string $slug, array $sections ): array {
+	public function tab( string $slug, array $sections ): array {
 		$single_ok = true;
 		$has_group = array();
 		$any_saved = array();

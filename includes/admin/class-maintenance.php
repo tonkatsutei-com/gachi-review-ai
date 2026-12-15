@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Maintenance extends Screen
@@ -173,7 +173,7 @@ final class Maintenance extends Screen
 			'notices'    => array(),
 			'tabs'       => $this->tab_nav(),
 			'backup_title'         => esc_html__('バックアップ', GACHIREAI_TEXT_DOMAIN),
-			'backup_description'   => esc_html( Features::capabilities()->backup_description() ),
+			'backup_description'   => esc_html( Rules::backup_description() ),
 			'backup_action_url'    => esc_url(admin_url('admin-post.php')),
 			'backup_hidden_fields' => $this->hidden_fields(self::ACTION_BACKUP, self::NONCE_BACKUP),
 			'backup_sites_label'       => esc_html__('対象サイト', GACHIREAI_TEXT_DOMAIN),
@@ -181,7 +181,7 @@ final class Maintenance extends Screen
 			'backup_sites'             => $this->backup_sites_model(),
 			'backup_check_all_label'   => esc_html__('すべてチェック', GACHIREAI_TEXT_DOMAIN),
 			'backup_uncheck_all_label' => esc_html__('すべて解除', GACHIREAI_TEXT_DOMAIN),
-			'backup_note'              => esc_html( Features::capabilities()->backup_contents_note() ),
+			'backup_note'              => esc_html( Rules::backup_contents_note() ),
 			'backup_common_label'   => esc_html__('共通設定', GACHIREAI_TEXT_DOMAIN),
 			'backup_common_name'    => esc_attr(self::BACKUP_COMMON_FIELD),
 			'backup_common_visible' => is_multisite(),
@@ -223,7 +223,8 @@ final class Maintenance extends Screen
 			$model                = array_merge($model, $this->mapping_model($payload));
 			$model['has_mapping'] = '1';
 		}
-		$model = array_merge($model, Admin_Clients::site_construction_model());
+		$model = array_merge($model, (array) apply_filters('gachireai_site_construction_model', array()));
+		$model['maintenance_extra_sections'] = (string) apply_filters('gachireai_maintenance_sections', '', $model);
 		return $model;
 	}
 	private function hidden_fields(string $action, string $nonce_action): array
@@ -460,7 +461,7 @@ final class Maintenance extends Screen
 			'exported_at'    => gmdate('c'),
 			'sites'          => $entries,
 		);
-		$license = apply_filters('gachireai_backup_license', null);
+		$license = apply_filters('gachireai_backup_extra', null);
 		if (is_array($license)) {
 			$payload['license'] = $license;
 		}
@@ -554,7 +555,7 @@ final class Maintenance extends Screen
 		foreach ($options as $option) {
 			delete_option($option);
 		}
-		do_action('gachireai_reset_extra');
+		do_action('gachireai_settings_reset');
 		wp_clear_scheduled_hook('gachireai_retention_cleanup');
 		global $wpdb;
 		if (! is_object($wpdb)) {
@@ -746,7 +747,7 @@ final class Maintenance extends Screen
 			}
 			$applied++;
 		}
-		do_action('gachireai_restore_license', $payload);
+		do_action('gachireai_restore_extra', $payload);
 		$this->record_setting_save(__('バックアップのリストア', GACHIREAI_TEXT_DOMAIN));
 		return array(
 			'applied' => $applied,

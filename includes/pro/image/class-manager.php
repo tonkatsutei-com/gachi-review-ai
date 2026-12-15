@@ -12,7 +12,7 @@ use Tonkatsutei\Gachi_Review_AI\Pro\Image\Providers\Cloudflare_Provider;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Providers\Google_Provider;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Providers\Openai_Provider;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\License\Status;
 final class Manager {
 	private const MAX_RETRIES = 1;
 	private static array $retry_delays = array( 2 );
@@ -64,7 +64,7 @@ final class Manager {
 		if ( ! Gateway_Client::is_configured() ) {
 			return false;
 		}
-		return Features::capabilities()->can_generate_image();
+		return Status::capabilities()->can_generate_image();
 	}
 	private static function assert_ready( string $api_key, string $model ): void {
 		if ( '' === trim( $api_key ) ) {

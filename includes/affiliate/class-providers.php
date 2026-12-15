@@ -14,17 +14,12 @@ final class Providers {
 		return Icons::ec( $slug );
 	}
 	public static function search_providers( Settings $settings ): array {
-		$definitions = array(
-			Product_Selector::EC_RAKUTEN => array( 'label' => __( '楽天市場', GACHIREAI_TEXT_DOMAIN ), 'class' => Rakuten_Client::class ),
-		);
-		foreach ( array(
-			Product_Selector::EC_YAHOO  => __( 'Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN ),
-			Product_Selector::EC_AMAZON => __( 'Amazon', GACHIREAI_TEXT_DOMAIN ),
-		) as $ec => $label ) {
-			$class = Ec_Clients::class_for( (string) $ec );
-			if ( null !== $class ) {
-				$definitions[ (string) $ec ] = array( 'label' => $label, 'class' => $class );
-			}
+		$definitions = array();
+		foreach ( Ec_Definition::client_classes() as $slug => $class ) {
+			$definitions[ (string) $slug ] = array(
+				'label' => Product_Selector::ec_label( (string) $slug ),
+				'class' => (string) $class,
+			);
 		}
 		$enabled   = Card_Settings::enabled_ecs( $settings );
 		$providers = array();
@@ -44,36 +39,26 @@ final class Providers {
 	}
 	public static function valid( Settings $settings ): array {
 		$providers = array();
-		$rakuten = (array) $settings->get( Product_Selector::EC_RAKUTEN, array() );
-		if ( '' !== trim( (string) ( $rakuten['affiliate_id'] ?? '' ) ) ) {
+		$affiliate_keys = array(
+			Product_Selector::EC_RAKUTEN => 'affiliate_id',
+			Product_Selector::EC_YAHOO   => 'affiliate_code',
+			Product_Selector::EC_AMAZON  => 'partner_tag',
+		);
+		foreach ( Ec_Definition::client_classes() as $slug => $class ) {
+			$slug = (string) $slug;
+			if ( ! isset( $affiliate_keys[ $slug ] ) ) {
+				continue;
+			}
+			$ec_settings = (array) $settings->get( $slug, array() );
+			if ( '' === trim( (string) ( $ec_settings[ $affiliate_keys[ $slug ] ] ?? '' ) ) ) {
+				continue;
+			}
 			$providers[] = array(
-				'provider' => Product_Selector::EC_RAKUTEN,
-				'label'    => __( '楽天市場', GACHIREAI_TEXT_DOMAIN ),
-				'class'    => Rakuten_Client::class,
-				'settings' => $rakuten,
-				'icon'     => self::icon( Product_Selector::EC_RAKUTEN ),
-			);
-		}
-		$yahoo_class = Ec_Clients::class_for( Product_Selector::EC_YAHOO );
-		$yahoo       = (array) $settings->get( Product_Selector::EC_YAHOO, array() );
-		if ( null !== $yahoo_class && '' !== trim( (string) ( $yahoo['affiliate_code'] ?? '' ) ) ) {
-			$providers[] = array(
-				'provider' => Product_Selector::EC_YAHOO,
-				'label'    => __( 'Yahoo!ショッピング', GACHIREAI_TEXT_DOMAIN ),
-				'class'    => $yahoo_class,
-				'settings' => $yahoo,
-				'icon'     => self::icon( Product_Selector::EC_YAHOO ),
-			);
-		}
-		$amazon_class = Ec_Clients::class_for( Product_Selector::EC_AMAZON );
-		$amazon       = (array) $settings->get( Product_Selector::EC_AMAZON, array() );
-		if ( null !== $amazon_class && '' !== trim( (string) ( $amazon['partner_tag'] ?? '' ) ) ) {
-			$providers[] = array(
-				'provider' => Product_Selector::EC_AMAZON,
-				'label'    => __( 'Amazon', GACHIREAI_TEXT_DOMAIN ),
-				'class'    => $amazon_class,
-				'settings' => $amazon,
-				'icon'     => self::icon( Product_Selector::EC_AMAZON ),
+				'provider' => $slug,
+				'label'    => Product_Selector::ec_label( $slug ),
+				'class'    => (string) $class,
+				'settings' => $ec_settings,
+				'icon'     => self::icon( $slug ),
 			);
 		}
 		return $providers;

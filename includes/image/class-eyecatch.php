@@ -5,7 +5,7 @@ namespace Tonkatsutei\Gachi_Review_AI\Image;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Eyecatch {
@@ -24,7 +24,7 @@ final class Eyecatch {
 		if ( '1' !== $image['eyecatch'] ) {
 			return $this->result( 'disabled', '' );
 		}
-		$is_simple = Image_Catalog::is_simple_style( Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) ) );
+		$is_simple = Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) );
 		$mode = (string) $image['eyecatch_mode'];
 		if ( 'top' === $mode ) {
 			return $this->apply_fixed_top( $post_id, $profile, $force );
@@ -50,7 +50,7 @@ final class Eyecatch {
 			return $this->result( 'skipped', __( 'アイキャッチ画像が既に設定されているため、生成しませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$image = $this->settings->image();
-		$style = Features::capabilities()->effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) wp_rand( 1, 4294967295 );
 		$generated = Simple_Image::eyecatch( $pattern, $param_seed );

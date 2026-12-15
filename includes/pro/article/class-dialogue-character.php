@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-namespace Tonkatsutei\Gachi_Review_AI\Article;
+namespace Tonkatsutei\Gachi_Review_AI\Pro\Article;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

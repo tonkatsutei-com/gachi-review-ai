@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Article\Retention_Cleaner;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
@@ -224,7 +223,8 @@ final class Activator {
 		$settings->set( 'common_overrides', $settings->common_overrides() );
 	}
 	public static function migrate_scraping_overrides(): void {
-		if ( ! Source_Clients::is_available() ) {
+		$service_ids = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( array() === $service_ids ) {
 			return;
 		}
 		$settings = new Settings();
@@ -234,7 +234,7 @@ final class Activator {
 		}
 		$legacy    = $all['common_overrides'] ?? null;
 		$used_site = is_array( $legacy ) && in_array( 'scraping', $legacy, true );
-		$settings->set( 'scraping_overrides', $used_site ? Source_Clients::service_ids() : array() );
+		$settings->set( 'scraping_overrides', $used_site ? $service_ids : array() );
 	}
 	public static function migrate_disclosure(): void {
 		$settings = new Settings();

@@ -7,10 +7,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Card_Settings;
 use Tonkatsutei\Gachi_Review_AI\Article\Generate_Progress;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Multisite;
 use Tonkatsutei\Gachi_Review_AI\Settings;
-use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Admin {
 	private static ?Admin $instance = null;
 	private ?Dashboard $dashboard = null;
@@ -19,7 +18,6 @@ final class Admin {
 	private ?Article_Settings $article_settings = null;
 	private ?Data_Setup $data_setup = null;
 	private ?Maintenance $maintenance = null;
-	private ?object $scraping_settings = null;
 	private ?Eyecatch_Metabox $eyecatch_metabox = null;
 	private ?Ai_Generate_Metabox $ai_generate_metabox = null;
 	public static function instance(): Admin {
@@ -29,16 +27,16 @@ final class Admin {
 		return self::$instance;
 	}
 	public function init(): void {
-		$free = Features::capabilities()->is_free_distribution();
+		$network_admin = Rules::network_admin_enabled();
 		add_action( 'admin_menu', array( $this, 'register_menus' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		if ( ! $free && is_multisite() ) {
+		if ( $network_admin && is_multisite() ) {
 			add_action( 'network_admin_menu', array( $this, 'register_common_menus' ) );
 			add_action( 'admin_post_gachireai_common_settings', array( $this, 'delegate_common_save' ) );
 			add_action( 'admin_post_gachireai_site_create', array( $this, 'delegate_site_create_submit' ) );
 			add_action( 'wp_ajax_gachireai_site_create', array( $this, 'delegate_site_create_ajax' ) );
 		}
-		if ( ! $free && ! Multisite::is_enabled_on_current_blog() ) {
+		if ( Rules::multisite_restriction_enabled() && ! Multisite::is_enabled_on_current_blog() ) {
 			return;
 		}
 		add_action( 'admin_init', array( $this->site_setup(), 'maybe_save' ) );
@@ -80,7 +78,6 @@ final class Admin {
 				Article_Settings::AJAX_ACTION_SAVE_ARTICLE  => 'ajax_save_article',
 				Article_Settings::AJAX_ACTION_SAVE_CARD     => 'ajax_save_card',
 				Article_Settings::AJAX_ACTION_SAVE_EYECATCH => 'ajax_save_eyecatch',
-				Article_Settings::AJAX_ACTION_GENERATE_MENTEE => 'ajax_generate_dialogue_mentee',
 			) as $ajax_action => $method
 		) {
 			add_action( 'wp_ajax_' . $ajax_action, array( $article_settings, $method ) );
@@ -131,7 +128,7 @@ final class Admin {
 				(string) filemtime( $path )
 			);
 		}
-		do_action( 'gachireai_admin_enqueue_pro_assets' );
+		do_action( 'gachireai_admin_enqueue_assets' );
 		$overlay_css = GACHIREAI_PLUGIN_DIR . 'assets/css/ai-generate-metabox.css';
 		if ( is_readable( $overlay_css ) ) {
 			wp_enqueue_style(
@@ -292,29 +289,14 @@ final class Admin {
 		}
 		return $this->maintenance;
 	}
-	private function scraping_settings(): ?object {
-		if ( null === $this->scraping_settings ) {
-			$this->scraping_settings = Admin_Clients::scraping_settings();
-		}
-		return $this->scraping_settings;
-	}
 	public function delegate_common_save(): void {
-		$settings = Admin_Clients::common_settings();
-		if ( null !== $settings ) {
-			$settings->handle_save();
-		}
+		do_action( 'gachireai_common_settings_save' );
 	}
 	public function delegate_site_create_submit(): void {
-		$create = Admin_Clients::site_create();
-		if ( null !== $create ) {
-			$create->handle_submit();
-		}
+		do_action( 'gachireai_site_create_submit' );
 	}
 	public function delegate_site_create_ajax(): void {
-		$create = Admin_Clients::site_create();
-		if ( null !== $create ) {
-			$create->ajax_generate();
-		}
+		do_action( 'gachireai_site_create_ajax' );
 	}
 	private function eyecatch_metabox(): Eyecatch_Metabox {
 		if ( null === $this->eyecatch_metabox ) {
@@ -354,17 +336,14 @@ final class Admin {
 		if ( ! is_network_admin() || ! current_user_can( 'manage_network' ) ) {
 			return;
 		}
-		$settings = Admin_Clients::common_settings();
-		if ( null !== $settings ) {
-			$settings->render();
-		}
+		do_action( 'gachireai_render_common_settings' );
 	}
 	public function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( ! Features::capabilities()->is_free_distribution() && ! Multisite::is_enabled_on_current_blog() ) {
-			$this->render_license_only();
+		if ( Rules::multisite_restriction_enabled() && ! Multisite::is_enabled_on_current_blog() ) {
+			do_action( 'gachireai_render_restricted_site' );
 			return;
 		}
 		$this->dispatch( Tabs::current() );
@@ -384,38 +363,15 @@ final class Admin {
 			case Tabs::TAB_REVIEW:
 				$this->data_setup()->render();
 				break;
-			case Tabs::TAB_SCRAPING:
-				$scraping_settings = $this->scraping_settings();
-				if ( null === $scraping_settings ) {
-					$this->dashboard()->render();
-				} else {
-					$scraping_settings->render();
-				}
-				break;
 			case Tabs::TAB_MAINTENANCE:
 				$this->maintenance()->render();
 				break;
 			case Tabs::TAB_DASHBOARD:
-			default:
 				$this->dashboard()->render();
 				break;
+			default:
+				do_action( 'gachireai_admin_extra_tab', $tab );
+				break;
 		}
-	}
-	private function render_license_only(): void {
-		$model = Admin_Clients::license_only_model();
-		if ( array() === $model ) {
-			return;
-		}
-		$html = '';
-		try {
-			$html = ( new Php_Renderer() )->render( 'admin/license-only', $model );
-		} catch ( \RuntimeException $e ) {
-			wp_die(
-				esc_html( $e->getMessage() ),
-				esc_html__( 'gachi-review-ai', GACHIREAI_TEXT_DOMAIN ),
-				array( 'response' => 500 )
-			);
-		}
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 }

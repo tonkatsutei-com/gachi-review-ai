@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Genre_Catalog {
@@ -17,6 +17,7 @@ final class Genre_Catalog {
 	public const STATUS_MISSING_CONFIG = 'missing_config';
 	public const STATUS_UNSUPPORTED = 'unsupported_ec';
 	private const TTL_DAYS = 30;
+	private const AMAZON_LEVEL_MAX = 3;
 	private const MAX_PATH = 20;
 	private const NAME_MAX = 191;
 	private const ID_MAX = 32;
@@ -48,8 +49,8 @@ final class Genre_Catalog {
 	public function __construct( ?Settings $settings = null, ?Rakuten_Client $rakuten = null, ?object $yahoo = null, ?Product_Selector $selector = null, ?object $amazon = null ) {
 		$this->settings = $settings ?? new Settings();
 		$this->rakuten  = $rakuten ?? new Rakuten_Client();
-		$this->yahoo  = $yahoo ?? Ec_Clients::instance( Product_Selector::EC_YAHOO );
-		$this->amazon = $amazon ?? Ec_Clients::instance( Product_Selector::EC_AMAZON );
+		$this->yahoo  = $yahoo ?? Ec_Definition::client( Product_Selector::EC_YAHOO );
+		$this->amazon = $amazon ?? Ec_Definition::client( Product_Selector::EC_AMAZON );
 		$this->selector = $selector ?? new Product_Selector( $this->settings, $this->rakuten, $this->yahoo );
 	}
 	public function ec(): string {
@@ -163,7 +164,7 @@ final class Genre_Catalog {
 	public function known( string $ec, int $limit = 0 ): array {
 		global $wpdb;
 		$ec = Product_Selector::normalize_ec( $ec );
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			$ec = Product_Selector::EC_RAKUTEN;
 		}
 		if ( Product_Selector::EC_AMAZON === $ec ) {
@@ -254,7 +255,7 @@ final class Genre_Catalog {
 	public function children( string $ec, string $parent_id ): array {
 		global $wpdb;
 		$ec  = Product_Selector::normalize_ec( $ec );
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			$ec = Product_Selector::EC_RAKUTEN;
 		}
 		$nav = $this->nav_parent( $ec, $parent_id );
@@ -282,7 +283,7 @@ final class Genre_Catalog {
 	}
 	public function find( string $ec, string $genre_id ): array {
 		$ec = Product_Selector::normalize_ec( $ec );
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			$ec = Product_Selector::EC_RAKUTEN;
 		}
 		if ( Product_Selector::EC_AMAZON === $ec ) {
@@ -605,7 +606,7 @@ final class Genre_Catalog {
 				);
 			}
 		}
-		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Definition::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$settings = (array) $this->settings->get( 'amazon', array() );
 			$raw      = $this->amazon->browse_nodes( $settings, array( $genre_id ), 'ancestor' );
 			if ( array() !== $raw ) {
@@ -655,7 +656,7 @@ final class Genre_Catalog {
 			return $nodes;
 		}
 		$nodes = array();
-		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Definition::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$nodes = $this->amazon_direct_tree();
 		} else {
 			$gateway = $this->gateway();
@@ -670,22 +671,22 @@ final class Genre_Catalog {
 		return $nodes;
 	}
 	private function amazon_backend(): string {
-		if ( ! Ec_Clients::has( Product_Selector::EC_AMAZON ) ) {
+		if ( '' === Ec_Definition::client_class( Product_Selector::EC_AMAZON ) ) {
 			return '';
 		}
-		return Ec_Clients::amazon_backend( (array) $this->settings->get( 'amazon', array() ) );
+		return Ec_Definition::amazon_backend( (array) $this->settings->get( 'amazon', array() ) );
 	}
 	public function depth_limit( string $ec ): int {
 		if ( Product_Selector::EC_AMAZON !== Product_Selector::normalize_ec( $ec ) ) {
 			return 0;
 		}
-		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Definition::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			return 0;
 		}
-		if ( ! Amazon_Category_Clients::is_available() ) {
+		if ( null === Ec_Definition::amazon_category_gateway() ) {
 			return 0;
 		}
-		return Amazon_Category_Clients::LEVEL_MAX;
+		return self::AMAZON_LEVEL_MAX;
 	}
 	private const AMAZON_EXCLUDED_NAMES = array(
 		'Arborist Merchandising Root',
@@ -901,7 +902,7 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Definition::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$cached = get_transient( self::AMAZON_KIDS_CACHE_PREFIX . md5( $parent_id ) );
 			if ( is_array( $cached ) ) {
 				return $cached;
@@ -932,7 +933,7 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( Ec_Clients::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
+		if ( Ec_Definition::AMAZON_BACKEND_CREATORS === $this->amazon_backend() ) {
 			$settings = (array) $this->settings->get( 'amazon', array() );
 			$children = array();
 			foreach ( $this->amazon->browse_nodes( $settings, array( $parent_id ), 'children' ) as $node ) {
@@ -945,7 +946,7 @@ final class Genre_Catalog {
 			}
 			return $children;
 		}
-		if ( $child_level > Amazon_Category_Clients::LEVEL_MAX ) {
+		if ( $child_level > self::AMAZON_LEVEL_MAX ) {
 			return array();
 		}
 		$gateway = $this->gateway();
@@ -968,7 +969,7 @@ final class Genre_Catalog {
 	}
 	private function gateway(): ?object {
 		if ( null === $this->gateway ) {
-			$this->gateway = Amazon_Category_Clients::instance();
+			$this->gateway = Ec_Definition::amazon_category_gateway();
 		}
 		return $this->gateway;
 	}

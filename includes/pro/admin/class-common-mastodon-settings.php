@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Admin\Form;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
+use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Mastodon\Mastodon_Client;
 final class Common_Mastodon_Settings {
 	public static function sections(): array {
 		$store    = new Common_Store();
@@ -35,7 +35,7 @@ final class Common_Mastodon_Settings {
 		$current = (array) $store->get( 'mastodon', array() );
 		$clean   = ( new Form( self::definitions() ) )->sanitize( $posted, $current );
 		$values  = array_replace( $current, $clean );
-		$result = Source_Clients::mastodon_test(
+		$result = ( new Mastodon_Client() )->test(
 			(string) ( $values['instance'] ?? '' ),
 			(string) ( $values['token'] ?? '' )
 		);

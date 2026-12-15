@@ -5,8 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Source_Clients;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Clients;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Ledger;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
@@ -60,10 +58,13 @@ final class Batch_Generator {
 					if ( ! Source_Settings::can_collect( $source ) ) {
 						continue;
 					}
-					if ( Ec_Review_Clients::SOURCE === $source && ! Ec_Review_Clients::is_available() ) {
-						continue;
+					if ( Source_Settings::SOURCE_EC === $source ) {
+						$ec_collector = Review_Collector::ec_collector();
+						if ( null === $ec_collector || ! method_exists( $ec_collector, 'is_available' ) || ! $ec_collector->is_available() ) {
+							continue;
+						}
 					}
-					if ( Source_Settings::is_sns( $source ) && ! Source_Clients::sns_is_available() ) {
+					if ( Source_Settings::is_sns( $source ) && ! (bool) apply_filters( 'gachireai_source_sns_available', false ) ) {
 						continue;
 					}
 					Generate_Progress::start( $user_id, $this->source_progress_label( $source, $ec ), Generate_Progress::STEP_COLLECT, Generate_Progress::STEP_TOTAL );
@@ -586,13 +587,13 @@ final class Batch_Generator {
 		return function_exists( 'connection_aborted' ) && 1 === connection_aborted();
 	}
 	private function source_label_text( string $source, string $ec ): string {
-		if ( Ec_Review_Clients::SOURCE === $source ) {
+		if ( Source_Settings::SOURCE_EC === $source ) {
 			return Product_Selector::ec_label( Product_Selector::normalize_ec( $ec ) );
 		}
 		return Source_Settings::source_label( $source );
 	}
 	private function source_progress_label( string $source, string $ec ): string {
-		if ( Ec_Review_Clients::SOURCE === $source ) {
+		if ( Source_Settings::SOURCE_EC === $source ) {
 			return sprintf(
 				/* translators: %s: 基点EC の表示名（楽天市場 / Yahoo!ショッピング / Amazon） */
 				__( '%s のレビューを取得中...', GACHIREAI_TEXT_DOMAIN ),

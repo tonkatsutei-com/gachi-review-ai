@@ -6,10 +6,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Clients;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Rakuten_Client;
 use Tonkatsutei\Gachi_Review_AI\Article\Reuse_Interval;
-use Tonkatsutei\Gachi_Review_AI\Policy\Features;
+use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Product_Identifier;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
@@ -69,8 +69,8 @@ final class Product_Selector {
 		$this->rakuten  = $rakuten ?? new Rakuten_Client();
 		$this->ledger   = $ledger;
 		$this->profile  = $profile;
-		$this->yahoo  = $yahoo ?? Ec_Clients::instance( self::EC_YAHOO );
-		$this->amazon = $amazon ?? Ec_Clients::instance( self::EC_AMAZON );
+		$this->yahoo  = $yahoo ?? Ec_Definition::client( self::EC_YAHOO );
+		$this->amazon = $amazon ?? Ec_Definition::client( self::EC_AMAZON );
 	}
 	private function ledger(): Product_Ledger {
 		if ( null === $this->ledger ) {
@@ -86,7 +86,7 @@ final class Product_Selector {
 	}
 	public function ec(): string {
 		$ec = self::normalize_ec( (string) ( $this->group()['ec'] ?? self::EC_RAKUTEN ) );
-		return Features::capabilities()->can_use_ec( $ec ) ? $ec : self::EC_RAKUTEN;
+		return Rules::ec_allowed( $ec ) ? $ec : self::EC_RAKUTEN;
 	}
 	public static function normalize_ec( string $ec ): string {
 		$known = array( self::EC_AMAZON, self::EC_RAKUTEN, self::EC_YAHOO );
@@ -110,12 +110,12 @@ final class Product_Selector {
 		return self::SELECTIONS[ $ec ] ?? array();
 	}
 	private static function amazon_uses_sorts( ?Settings $settings ): bool {
-		if ( ! Ec_Clients::has( self::EC_AMAZON ) ) {
+		if ( '' === Ec_Definition::client_class( self::EC_AMAZON ) ) {
 			return false;
 		}
 		$settings = $settings ?? new Settings();
 		$amazon   = (array) $settings->get( self::EC_AMAZON, array() );
-		return Ec_Clients::AMAZON_BACKEND_CREATORS === Ec_Clients::amazon_backend( $amazon );
+		return Ec_Definition::AMAZON_BACKEND_CREATORS === Ec_Definition::amazon_backend( $amazon );
 	}
 	public static function selection_default( string $ec, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
@@ -130,14 +130,14 @@ final class Product_Selector {
 	}
 	public static function sort_slug( string $ec, string $selection, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			return Rakuten_Client::sort_slug( $selection );
 		}
 		if ( self::EC_AMAZON === $ec ) {
-			return self::amazon_uses_sorts( $settings ) ? Ec_Clients::amazon_sort_slug( $selection ) : '';
+			return self::amazon_uses_sorts( $settings ) ? Ec_Definition::amazon_sort_slug( $selection ) : '';
 		}
 		return self::EC_YAHOO === $ec
-			? Ec_Clients::yahoo_sort_slug( $selection )
+			? Ec_Definition::yahoo_sort_slug( $selection )
 			: Rakuten_Client::sort_slug( $selection );
 	}
 	public static function selection_description( string $ec, ?Settings $settings = null ): string {
@@ -181,19 +181,19 @@ final class Product_Selector {
 	public static function availability_of( string $ec, ?Settings $settings = null ): string {
 		$ec = self::normalize_ec( $ec );
 		$settings = $settings ?? new Settings();
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			return self::AVAILABILITY_MISSING_CONFIG;
 		}
 		if ( self::EC_AMAZON === $ec ) {
 			$amazon = (array) $settings->get( self::EC_AMAZON, array() );
-			if ( Ec_Clients::AMAZON_BACKEND_FREE_AMZN === Ec_Clients::amazon_backend( $amazon ) ) {
+			if ( Ec_Definition::AMAZON_BACKEND_FREE_AMZN === Ec_Definition::amazon_backend( $amazon ) ) {
 				return self::has_affiliate_credential( $ec, $settings )
 					? self::AVAILABILITY_READY
 					: self::AVAILABILITY_MISSING_AFFILIATE;
 			}
 			if (
-				'' === trim( (string) ( $amazon[ Ec_Clients::AMAZON_CLIENT_ID ] ?? '' ) )
-				|| '' === trim( (string) ( $amazon[ Ec_Clients::AMAZON_CLIENT_SECRET ] ?? '' ) )
+				'' === trim( (string) ( $amazon[ Ec_Definition::AMAZON_CLIENT_ID ] ?? '' ) )
+				|| '' === trim( (string) ( $amazon[ Ec_Definition::AMAZON_CLIENT_SECRET ] ?? '' ) )
 			) {
 				return self::AVAILABILITY_MISSING_CONFIG;
 			}
@@ -271,7 +271,7 @@ final class Product_Selector {
 		return '';
 	}
 	private static function selection_labels( string $ec, ?Settings $settings = null ): array {
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			$ec = self::EC_RAKUTEN;
 		}
 		if ( self::EC_AMAZON === self::normalize_ec( $ec ) ) {
@@ -281,12 +281,12 @@ final class Product_Selector {
 				);
 			}
 			return array(
-				Ec_Clients::AMAZON_SORT_RELEVANCE  => __( 'おすすめ順', GACHIREAI_TEXT_DOMAIN ),
-				Ec_Clients::AMAZON_SORT_PRICE_ASC  => __( '価格の安い順', GACHIREAI_TEXT_DOMAIN ),
-				Ec_Clients::AMAZON_SORT_PRICE_DESC => __( '価格の高い順', GACHIREAI_TEXT_DOMAIN ),
-				Ec_Clients::AMAZON_SORT_RATING     => __( 'レビュー評価の高い順', GACHIREAI_TEXT_DOMAIN ),
-				Ec_Clients::AMAZON_SORT_NEWEST     => __( '新着順', GACHIREAI_TEXT_DOMAIN ),
-				Ec_Clients::AMAZON_SORT_FEATURED   => __( '注目順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_RELEVANCE  => __( 'おすすめ順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_PRICE_ASC  => __( '価格の安い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_PRICE_DESC => __( '価格の高い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_RATING     => __( 'レビュー評価の高い順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_NEWEST     => __( '新着順', GACHIREAI_TEXT_DOMAIN ),
+				Ec_Definition::AMAZON_SORT_FEATURED   => __( '注目順', GACHIREAI_TEXT_DOMAIN ),
 			);
 		}
 		if ( self::EC_YAHOO === self::normalize_ec( $ec ) ) {
@@ -508,7 +508,7 @@ final class Product_Selector {
 		);
 	}
 	private function search_page( string $ec, string $query, string $sort, string $genre_id, int $hits, int $page ): array {
-		if ( ! Ec_Clients::has( $ec ) ) {
+		if ( '' === Ec_Definition::client_class( $ec ) ) {
 			$ec = self::EC_RAKUTEN;
 		}
 		try {
@@ -597,7 +597,7 @@ final class Product_Selector {
 			if ( $this->ledger()->is_excluded( $row ) ) {
 				continue;
 			}
-			if ( array() !== $row && ! $this->ledger()->can_post( $row ) ) {
+			if ( array() !== $row && ! $this->ledger()->allows_post( $row ) ) {
 				continue;
 			}
 			if ( array() !== $row && '' !== (string) ( $row['last_posted_at'] ?? '' ) ) {
@@ -626,7 +626,7 @@ final class Product_Selector {
 			if ( $this->ledger()->is_excluded( (array) ( $matched['row'] ?? array() ) ) ) {
 				continue;
 			}
-			if ( array() !== (array) ( $matched['row'] ?? array() ) && ! $this->ledger()->can_post( (array) $matched['row'] ) ) {
+			if ( array() !== (array) ( $matched['row'] ?? array() ) && ! $this->ledger()->allows_post( (array) $matched['row'] ) ) {
 				continue;
 			}
 			return array(

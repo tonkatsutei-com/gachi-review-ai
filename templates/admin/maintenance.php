@@ -356,7 +356,5 @@
 			</form>
 		</div>
 	</section>
-	<?php
-	do_action( 'gachireai_maintenance_extra', $model );
-	?>
+	<?php echo $model['maintenance_extra_sections'] ?? ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- 有料アドオンが描画済みの HTML ?>
 </div>
