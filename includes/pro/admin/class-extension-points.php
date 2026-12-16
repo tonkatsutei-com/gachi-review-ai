@@ -3,8 +3,13 @@ declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Pro\Admin;
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Admin\Common_Settings;
+use Tonkatsutei\Gachi_Review_AI\Admin\Common_Tabs;
 use Tonkatsutei\Gachi_Review_AI\Admin\Site_Create;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
+use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
+use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
+use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Use;
+use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Pro\Bootstrap;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Setup_Progress;
@@ -35,6 +40,13 @@ final class Extension_Points {
 		add_action( 'gachireai_restore_extra', array( Bootstrap::class, 'restore_extra' ) );
 		add_action( 'gachireai_settings_reset', array( Bootstrap::class, 'reset_extra' ) );
 		add_filter( 'gachireai_progress_ai_rows', array( self::class, 'progress_ai_rows' ), 10, 2 );
+		add_filter( 'gachireai_progress_review_sections', array( self::class, 'progress_review_sections' ), 10, 2 );
+		if ( is_multisite() ) {
+			add_action( 'network_admin_menu', array( self::class, 'register_common_menus' ) );
+			add_action( 'admin_post_gachireai_common_settings', array( self::class, 'common_settings_save' ) );
+			add_action( 'admin_post_gachireai_site_create', array( self::class, 'site_create_submit' ) );
+			add_action( 'wp_ajax_gachireai_site_create', array( self::class, 'site_create_ajax' ) );
+		}
 		add_filter( 'gachireai_common_scraping_sections', array( self::class, 'common_scraping_sections' ) );
 		add_filter( 'gachireai_scraping_legend_model', array( self::class, 'scraping_legend_model' ) );
 		add_filter( 'gachireai_common_section_status', array( self::class, 'common_section_status' ), 10, 2 );
@@ -51,7 +63,7 @@ final class Extension_Points {
 		add_filter( 'gachireai_api_extra_definitions', array( self::class, 'api_extra_definitions' ), 10, 2 );
 		add_filter( 'gachireai_api_extra_field_keys', array( self::class, 'api_extra_field_keys' ), 10, 2 );
 		add_filter( 'gachireai_api_extra_stored_values', array( self::class, 'api_extra_stored_values' ), 10, 3 );
-		add_filter( 'gachireai_api_extra_save', array( self::class, 'api_extra_save' ), 10, 3 );
+		add_filter( 'gachireai_api_extra_save', array( self::class, 'api_extra_save' ), 10, 4 );
 		add_filter( 'gachireai_api_extra_test', array( self::class, 'api_extra_test' ), 10, 4 );
 		add_filter( 'gachireai_api_extra_title', array( self::class, 'api_extra_title' ), 10, 2 );
 		add_filter( 'gachireai_api_extra_description', array( self::class, 'api_extra_description' ), 10, 2 );
@@ -99,6 +111,63 @@ final class Extension_Points {
 	}
 	public static function article_settings_sections( $html, array $model = array() ): string {
 		return '' !== (string) $html ? (string) $html : Auto_Post_Settings::section_html( $model );
+	}
+	public static function progress_review_sections( array $sections, Setup_Progress $progress ): array {
+		unset( $sections );
+		$settings = new Settings();
+		$note     = Status::capabilities()->review_group_note();
+		foreach ( array( 'youtube', 'mastodon' ) as $group ) {
+			if ( Connection_Status::is_revoked( $group, $settings ) ) {
+				$note .= ' ' . Connection_Status::revocation_message();
+			}
+		}
+		return array(
+			$progress->section(
+				__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
+				Setup_Progress::MARK_SINGLE,
+				true,
+				'',
+				1,
+				'ai_review'
+			),
+			$progress->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP ),
+			$progress->section(
+				__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
+				Setup_Progress::MARK_ANY,
+				Source_Settings::is_partner_enabled( Source_Settings::PARTNER_EC_KEY )
+					|| array() !== Source_Settings::partner_sns_ids()
+					|| array() !== Source_Settings::gachi_sources()
+					|| Status::capabilities()->is_free(),
+				$note,
+				1,
+				Source_Settings::PARTNER_GROUP
+			),
+			$progress->section(
+				__( 'リライト', GACHIREAI_TEXT_DOMAIN ),
+				'',
+				true,
+				'',
+				1,
+				Ec_Review_Use::GROUP
+			),
+		);
+	}
+	public static function register_common_menus(): void {
+		add_menu_page(
+			__( 'ガチレビュー.AI', GACHIREAI_TEXT_DOMAIN ),
+			__( 'ガチレビュー.AI', GACHIREAI_TEXT_DOMAIN ),
+			'manage_network',
+			Common_Tabs::PAGE_SLUG,
+			array( self::class, 'render_common_page' ),
+			'dashicons-megaphone',
+			59
+		);
+	}
+	public static function render_common_page(): void {
+		if ( ! is_network_admin() || ! current_user_can( 'manage_network' ) ) {
+			return;
+		}
+		self::render_common_settings();
 	}
 	public static function progress_article_sections( array $sections ): array {
 		return array_merge( $sections, Auto_Post_Settings::progress_sections() );
@@ -177,11 +246,11 @@ final class Extension_Points {
 		}
 		return Api_Affiliate_Extra::stored_values( $key, $store );
 	}
-	public static function api_extra_save( $result, string $key, Api_Affiliate $host ): ?array {
+	public static function api_extra_save( $result, string $key, Api_Affiliate $host, array $context = array() ): ?array {
 		if ( null !== $result ) {
 			return (array) $result;
 		}
-		return Api_Affiliate_Extra::save( $key, $host );
+		return Api_Affiliate_Extra::save( $key, $host, $context );
 	}
 	public static function api_extra_test( $result, string $key, array $values, array $posted = array() ): ?array {
 		if ( null !== $result ) {

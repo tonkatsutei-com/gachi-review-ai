@@ -86,7 +86,8 @@ final class Product_Selector {
 	}
 	public function ec(): string {
 		$ec = self::normalize_ec( (string) ( $this->group()['ec'] ?? self::EC_RAKUTEN ) );
-		return Rules::ec_allowed( $ec ) ? $ec : self::EC_RAKUTEN;
+		$allowed = Rules::ecs();
+		return in_array( $ec, $allowed, true ) ? $ec : self::EC_RAKUTEN;
 	}
 	public static function normalize_ec( string $ec ): string {
 		$known = array( self::EC_AMAZON, self::EC_RAKUTEN, self::EC_YAHOO );

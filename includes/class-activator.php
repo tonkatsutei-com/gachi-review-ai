@@ -16,6 +16,9 @@ use Tonkatsutei\Gachi_Review_AI\Widget\Disclosure;
 final class Activator {
 	public static function activate( bool $network_wide = false ): void {
 		self::check_environment();
+		self::install_site();
+	}
+	public static function install_site(): void {
 		self::migrate_legacy_schema();
 		self::migrate_source_schema();
 		self::create_tables();
@@ -27,48 +30,6 @@ final class Activator {
 		self::set_default_options();
 		Disclosure::ensure_installed();
 		Retention_Cleaner::schedule();
-	}
-	public static function activate_new_site( \WP_Site $new_site ): void {
-		if ( ! self::is_network_active() ) {
-			return;
-		}
-		$blog_id = isset( $new_site->blog_id ) ? (int) $new_site->blog_id : 0;
-		if ( $blog_id <= 0 ) {
-			return;
-		}
-		$switched = false;
-		if ( get_current_blog_id() !== $blog_id ) {
-			switch_to_blog( $blog_id );
-			$switched = true;
-		}
-		try {
-			self::migrate_legacy_schema();
-			self::migrate_source_schema();
-			self::create_tables();
-			self::migrate_genre_schema();
-			self::migrate_genre_reset();
-			self::migrate_reuse_units_schema();
-			self::migrate_product_exclude_schema();
-			self::migrate_drop_keyword_stock();
-			self::set_default_options();
-			Disclosure::ensure_installed();
-			Retention_Cleaner::schedule();
-		} finally {
-			if ( $switched ) {
-				restore_current_blog();
-			}
-		}
-	}
-	private static function is_network_active(): bool {
-		if ( ! is_multisite() ) {
-			return false;
-		}
-		$plugin = plugin_basename( GACHIREAI_PLUGIN_FILE );
-		if ( function_exists( 'is_plugin_active_for_network' ) ) {
-			return is_plugin_active_for_network( $plugin );
-		}
-		$active = get_site_option( 'active_sitewide_plugins', array() );
-		return is_array( $active ) && isset( $active[ $plugin ] );
 	}
 	private const GENRE_RESET_VERSION = '1.5.0';
 	private const EC_SCOPE_MIGRATED_OPTION = 'gachireai_migrated_ec_to_scope';
@@ -221,20 +182,6 @@ final class Activator {
 			return;
 		}
 		$settings->set( 'common_overrides', $settings->common_overrides() );
-	}
-	public static function migrate_scraping_overrides(): void {
-		$service_ids = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
-		if ( array() === $service_ids ) {
-			return;
-		}
-		$settings = new Settings();
-		$all      = $settings->all();
-		if ( array_key_exists( 'scraping_overrides', $all ) ) {
-			return;
-		}
-		$legacy    = $all['common_overrides'] ?? null;
-		$used_site = is_array( $legacy ) && in_array( 'scraping', $legacy, true );
-		$settings->set( 'scraping_overrides', $used_site ? $service_ids : array() );
 	}
 	public static function migrate_disclosure(): void {
 		$settings = new Settings();

@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Provider_Exception;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -31,7 +30,7 @@ final class Jev_Judger {
 	public function __construct( string $api_key, string $model = '', ?object $client = null ) {
 		$this->api_key = trim( $api_key );
 		$this->model   = trim( $model );
-		$this->client  = $client ?? Llm_Clients::judge_client( $this->api_key, $this->model );
+		$this->client  = $client ?? new judge_client( $this->api_key, $this->model );
 	}
 	public static function from_settings( ?Settings $settings = null ): self {
 		$settings = $settings ?? new Settings();

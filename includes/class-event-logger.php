@@ -96,12 +96,6 @@ final class Event_Logger {
 		}
 		return $logs;
 	}
-	public static function type_label( string $type ): string {
-		return self::TYPE_LABELS[ self::valid_type( $type ) ];
-	}
-	public static function level_label( string $level ): string {
-		return self::LEVEL_LABELS[ self::valid_level( $level ) ];
-	}
 	private static function valid_type( string $type ): string {
 		return isset( self::TYPE_LABELS[ $type ] ) ? $type : self::TYPE_SYSTEM;
 	}

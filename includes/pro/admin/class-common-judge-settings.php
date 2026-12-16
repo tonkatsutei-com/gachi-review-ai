@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Admin\Form;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
+use Tonkatsutei\Gachi_Review_AI\Pro\Llm\judge_client;
 final class Common_Judge_Settings {
 	public static function sections(): array {
 		$store = new Common_Store();
@@ -35,14 +35,8 @@ final class Common_Judge_Settings {
 		$current = (array) $store->get( 'jev', array() );
 		$clean   = ( new Form( self::definitions() ) )->sanitize( $posted, $current );
 		$values  = array_replace( $current, $clean );
-		$client = Llm_Clients::judge_client( (string) ( $values['api_key'] ?? '' ), (string) ( $values['model'] ?? '' ) );
-		$result = ( null !== $client && method_exists( $client, 'test' ) )
-			? (array) $client->test()
-			: array(
-				'type'      => 'warning',
-				'message'   => __( 'この機能はご利用いただけません。', GACHIREAI_TEXT_DOMAIN ),
-				'connected' => false,
-			);
+		$client = new judge_client( (string) ( $values['api_key'] ?? '' ), (string) ( $values['model'] ?? '' ) );
+		$result = (array) $client->test();
 		$type = (string) ( $result['type'] ?? 'saved' );
 		$note = (string) ( $result['message'] ?? '' );
 		if ( 'error' !== $type ) {

@@ -36,19 +36,12 @@ final class Font_Catalog {
 			),
 		);
 	}
-	public static function is_builtin( string $slug ): bool {
-		return isset( self::families()[ $slug ] );
-	}
 	public static function family( string $slug ): ?array {
 		return self::families()[ $slug ] ?? null;
 	}
 	public static function label( string $slug ): string {
 		$family = self::family( $slug );
 		return null !== $family ? (string) $family['label'] : $slug;
-	}
-	public static function css_family( string $slug ): string {
-		$family = self::family( $slug );
-		return null !== $family ? (string) $family['google'] : '';
 	}
 	public static function options(): array {
 		$options = array();

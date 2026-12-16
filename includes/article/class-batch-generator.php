@@ -256,11 +256,16 @@ final class Batch_Generator {
 		}
 		$published     = false;
 		$publish_error = '';
-		if ( $post_id > 0 && $publish && ! self::client_aborted() && Publish_Clients::is_available() ) {
+		$publishers = array_values(
+			array_filter( (array) apply_filters( 'gachireai_publish_handlers', array() ), 'is_callable' )
+		);
+		if ( $post_id > 0 && $publish && ! self::client_aborted() && array() !== $publishers ) {
 			Generate_Progress::start( $user_id, __( '記事を公開中...', GACHIREAI_TEXT_DOMAIN ) );
 			for ( $pub_try = 0; $pub_try < 2; $pub_try++ ) {
 				try {
-					Publish_Clients::publish( $post_id );
+					foreach ( $publishers as $publisher ) {
+						$publisher( $post_id );
+					}
 					$published = true;
 					break;
 				} catch ( \Throwable $e ) {

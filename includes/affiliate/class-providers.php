@@ -74,9 +74,6 @@ final class Providers {
 			)
 		);
 	}
-	public static function render_info( Settings $settings ): array {
-		return self::render_info_from( self::valid( $settings ) );
-	}
 	public static function render_info_from( array $providers ): array {
 		$info = array();
 		foreach ( $providers as $provider ) {

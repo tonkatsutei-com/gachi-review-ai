@@ -120,40 +120,6 @@ class Settings {
 		}
 		$this->set( 'common_overrides', $list );
 	}
-	public function scraping_overrides(): array {
-		$raw = $this->data['scraping_overrides'] ?? null;
-		if ( ! is_array( $raw ) ) {
-			return array();
-		}
-		$list     = array();
-		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
-		foreach ( $raw as $service ) {
-			if ( is_scalar( $service ) && in_array( (string) $service, $services, true ) ) {
-				$list[] = (string) $service;
-			}
-		}
-		return array_values( array_unique( $list ) );
-	}
-	public function uses_common_scraping( string $service ): bool {
-		if ( ! $this->common_fallback || ! is_multisite() ) {
-			return false;
-		}
-		return ! in_array( $service, $this->scraping_overrides(), true );
-	}
-	public function set_scraping_override( string $service, bool $override ): void {
-		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
-		if ( ! in_array( $service, $services, true ) ) {
-			return;
-		}
-		$list = $this->scraping_overrides();
-		if ( $override ) {
-			$list[] = $service;
-			$list   = array_values( array_unique( $list ) );
-		} else {
-			$list = array_values( array_diff( $list, array( $service ) ) );
-		}
-		$this->set( 'scraping_overrides', $list );
-	}
 	private static function all_empty_fields( $value ): bool {
 		if ( is_array( $value ) ) {
 			foreach ( $value as $child ) {
@@ -179,9 +145,6 @@ class Settings {
 		}
 		$found = true;
 		return $value;
-	}
-	private static function is_empty_value( $value ): bool {
-		return null === $value || '' === $value || ( is_array( $value ) && array() === $value );
 	}
 	public function set( string $path, $value ): void {
 		$keys = explode( '.', $path );

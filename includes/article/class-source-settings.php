@@ -49,27 +49,6 @@ final class Source_Settings {
 			'off'   => __( '表示しない', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
-	public static function direct_source_options(): array {
-		$options = array();
-		foreach ( self::DIRECT_SOURCES as $source ) {
-			$options[ $source ] = self::source_label( $source );
-		}
-		return $options;
-	}
-	public static function all_enabled_values(): array {
-		return array(
-			self::PARTNER_EC_KEY    => self::SWITCH_ON,
-			self::PARTNER_SNS_KEY   => implode( ',', self::PARTNER_SNS ),
-			self::PARTNER_GACHI_KEY => implode( ',', self::DIRECT_SOURCES ),
-		);
-	}
-	public static function partner_sns_options(): array {
-		$options = array();
-		foreach ( self::PARTNER_SNS as $sns ) {
-			$options[ $sns ] = self::source_label( $sns );
-		}
-		return $options;
-	}
 	public static function source_label( string $source ): string {
 		$labels = array_merge(
 			array( 'youtube' => __( 'YouTube', GACHIREAI_TEXT_DOMAIN ) ),
@@ -93,9 +72,6 @@ final class Source_Settings {
 			self::source_label( $source )
 		);
 	}
-	public static function normalize_enabled( $value ): string {
-		return self::SWITCH_ON === (string) $value ? self::SWITCH_ON : self::SWITCH_OFF;
-	}
 	public static function gachi_sources(): array {
 		$value  = (string) ( self::values( self::PARTNER_GROUP )[ self::PARTNER_GACHI_KEY ] ?? '' );
 		$stored = array_map( 'trim', explode( ',', $value ) );
@@ -106,11 +82,6 @@ final class Source_Settings {
 			}
 		}
 		return $found;
-	}
-	public static function any_source_enabled(): bool {
-		return self::is_partner_enabled( self::PARTNER_EC_KEY )
-			|| array() !== self::partner_sns_ids()
-			|| array() !== self::gachi_sources();
 	}
 	public static function is_partner_enabled( string $site ): bool {
 		if ( self::PARTNER_EC_KEY === $site ) {

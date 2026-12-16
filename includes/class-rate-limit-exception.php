@@ -15,7 +15,4 @@ class Rate_Limit_Exception extends \RuntimeException {
 			429
 		);
 	}
-	public function get_retry_after(): int {
-		return $this->retry_after;
-	}
 }

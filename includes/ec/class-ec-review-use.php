@@ -31,16 +31,4 @@ final class Ec_Review_Use {
 		$value = (string) ( self::values()[ self::KEY_MODE ] ?? '' );
 		return in_array( $value, self::MODE_VALUES, true ) ? $value : self::DEFAULT_MODE;
 	}
-	public static function is_copy(): bool {
-		return self::MODE_COPY === self::mode();
-	}
-	public static function is_summarize(): bool {
-		return self::MODE_SUMMARIZE === self::mode();
-	}
-	public static function is_rewrite(): bool {
-		return self::MODE_REWRITE === self::mode();
-	}
-	public static function is_synthesize(): bool {
-		return self::MODE_SYNTHESIZE === self::mode();
-	}
 }

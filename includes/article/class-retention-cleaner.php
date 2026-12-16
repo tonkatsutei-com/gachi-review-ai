@@ -21,9 +21,6 @@ final class Retention_Cleaner {
 	public static function sync(): void {
 		self::schedule();
 	}
-	public static function unschedule(): void {
-		wp_clear_scheduled_hook( self::HOOK );
-	}
 	public static function run(): void {
 		try {
 			$deleted = Source_Settings::delete_stale_all();

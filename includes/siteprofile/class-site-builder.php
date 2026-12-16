@@ -11,11 +11,11 @@ use Tonkatsutei\Gachi_Review_AI\Ec\Genre_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Image\Favicon;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Profile as Image_Profile;
 use Tonkatsutei\Gachi_Review_AI\Image\Top_Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
+use Tonkatsutei\Gachi_Review_AI\Pro\SiteProfile\Site_Generator_Extra;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Time_Limit;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
@@ -47,7 +47,7 @@ final class Site_Builder {
 		if ( array() === $this->available_ecs() ) {
 			$errors[] = __( 'メインECに使える EC がありません（ASP設定タブで接続テストに合格してください）。', GACHIREAI_TEXT_DOMAIN );
 		}
-		if ( ! Image_Clients::manager_available( (array) $store->image(), $store ) ) {
+		if ( ! (bool) apply_filters( 'gachireai_image_manager_available', false, (array) $store->image(), $store ) ) {
 			$errors[] = __( '画像生成が使える状態ではありません（AI設定タブの画像生成）。', GACHIREAI_TEXT_DOMAIN );
 		}
 		return $errors;
@@ -174,7 +174,14 @@ final class Site_Builder {
 				Ai_Review::KEY_COUNT => Ai_Review::DEFAULT_COUNT,
 			)
 		);
-		$settings->set( Source_Settings::PARTNER_GROUP, Source_Settings::all_enabled_values() );
+		$settings->set(
+			Source_Settings::PARTNER_GROUP,
+			array(
+				Source_Settings::PARTNER_EC_KEY    => '1',
+				Source_Settings::PARTNER_SNS_KEY   => implode( ',', Source_Settings::PARTNER_SNS ),
+				Source_Settings::PARTNER_GACHI_KEY => implode( ',', Source_Settings::DIRECT_SOURCES ),
+			)
+		);
 		$profile = new Site_Profile();
 		$profile->save(
 			array(
@@ -341,7 +348,7 @@ final class Site_Builder {
 		}
 	}
 	private function generate_profile_parts( string $theme, string $type ): array {
-		$generator = new Site_Generator();
+		$generator = new Site_Generator_Extra();
 		if ( ! $generator->is_available() ) {
 			throw new \RuntimeException( esc_html( Site_Generator::unavailable_message() ) );
 		}
@@ -550,7 +557,7 @@ final class Site_Builder {
 	}
 	private function generate_site_slug( string $site_name, string $theme ): string {
 		try {
-			$slug = ( new Site_Generator() )->generate_slug( $site_name, $theme );
+			$slug = ( new Site_Generator_Extra() )->generate_slug( $site_name, $theme );
 			if ( '' !== $slug ) {
 				return $slug;
 			}

@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
-namespace Tonkatsutei\Gachi_Review_AI\Llm;
+namespace Tonkatsutei\Gachi_Review_AI\Pro\Llm;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
+use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Style_Proposer {
 	private array $llm;
@@ -79,15 +80,15 @@ final class Style_Proposer {
 	private function askLlm( string $system, string $user, float $temperature, int $max_tokens ): string {
 		try {
 			$provider = Manager::provider( $this->llm );
-		$result   = Manager::generate(
-			$provider,
-			$system,
-			$user,
-			array(
-				'temperature' => $temperature,
-				'max_tokens'  => $max_tokens,
-			)
-		);
+			$result   = Manager::generate(
+				$provider,
+				$system,
+				$user,
+				array(
+					'temperature' => $temperature,
+					'max_tokens'  => $max_tokens,
+				)
+			);
 		} catch ( \Throwable $e ) {
 			throw new \RuntimeException( esc_html__( 'LLM との通信に失敗しました: ', GACHIREAI_TEXT_DOMAIN ) . esc_html( $e->getMessage() ) );
 		}

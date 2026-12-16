@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Favicon {
@@ -19,25 +18,24 @@ final class Favicon {
 	}
 	public function is_available(): bool {
 		$image = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
-			return Simple_Image::is_available();
-		}
-		return Image_Clients::manager_available( $image, $this->settings );
+		return (bool) apply_filters( 'gachireai_image_available', Simple_Image::is_available(), $image, $this->settings );
 	}
 	public function generate(): array {
-		$image   = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
-			return $this->generate_simple( $image );
-		}
-		$result = Image_Clients::renderer( 'favicon', array( $this->settings, $this->profile, self::SIZE ), null );
-		if ( is_array( $result ) ) {
-			return $result;
-		}
-		throw new \RuntimeException( esc_html__( '画像を生成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+		$image = $this->settings->image();
+		$fallback  = fn(): array => $this->generate_simple( $image );
+		$generator = apply_filters(
+			'gachireai_image_render_favicon',
+			$fallback,
+			$image,
+			$this->settings,
+			$this->profile,
+			self::SIZE
+		);
+		return (array) $generator();
 	}
 	private function generate_simple( array $image ): array {
 		$site_name = (string) ( $this->profile->get_site_elements()['site_name'] ?? '' );
-		$style     = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style     = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) ( $image['pattern_params'] ?? '' );
 		$avoid_icon = (string) get_option( 'gachireai_last_favicon_icon', '' );

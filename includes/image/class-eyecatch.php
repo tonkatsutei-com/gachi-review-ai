@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Image;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Eyecatch {
@@ -15,16 +14,11 @@ final class Eyecatch {
 	public function __construct( ?Settings $settings = null ) {
 		$this->settings = $settings ?? new Settings();
 	}
-	public function is_enabled(): bool {
-		$image = $this->settings->image();
-		return '1' === $image['eyecatch'] && '' !== $this->settings->image_api_key( $image );
-	}
 	public function generate_for_post( int $post_id, string $title, array $product, Site_Profile $profile, bool $force = false ): array {
 		$image = $this->settings->image();
 		if ( '1' !== $image['eyecatch'] ) {
 			return $this->result( 'disabled', '' );
 		}
-		$is_simple = Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) );
 		$mode = (string) $image['eyecatch_mode'];
 		if ( 'top' === $mode ) {
 			return $this->apply_fixed_top( $post_id, $profile, $force );
@@ -32,25 +26,27 @@ final class Eyecatch {
 		if ( 'select' === $mode ) {
 			return $this->apply_selected_image( $post_id, (int) $image['eyecatch_image'], $force );
 		}
-		if ( $is_simple ) {
-			return $this->generate_simple_for_post( $post_id, $title, $product, $profile, $force );
-		}
-		$result = Image_Clients::renderer(
-			'eyecatch',
-			array( $post_id, $title, $product, $profile, $force, $this->settings, self::WIDTH, self::HEIGHT ),
-			null
+		$fallback  = fn(): array => $this->generate_simple_for_post( $post_id, $title, $product, $profile, $force );
+		$generator = apply_filters(
+			'gachireai_image_render_eyecatch',
+			$fallback,
+			$post_id,
+			$title,
+			$product,
+			$profile,
+			$force,
+			$this->settings,
+			self::WIDTH,
+			self::HEIGHT
 		);
-		if ( is_array( $result ) ) {
-			return $result;
-		}
-		return $this->result( 'skipped', '' );
+		return (array) $generator();
 	}
 	private function generate_simple_for_post( int $post_id, string $title, array $product, Site_Profile $profile, bool $force ): array {
 		if ( ! $force && function_exists( 'has_post_thumbnail' ) && has_post_thumbnail( $post_id ) ) {
 			return $this->result( 'skipped', __( 'アイキャッチ画像が既に設定されているため、生成しませんでした。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$image = $this->settings->image();
-		$style = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) wp_rand( 1, 4294967295 );
 		$generated = Simple_Image::eyecatch( $pattern, $param_seed );

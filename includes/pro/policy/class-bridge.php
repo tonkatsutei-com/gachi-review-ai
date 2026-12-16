@@ -1,11 +1,12 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Pro\Policy;
-use Tonkatsutei\Gachi_Review_AI\Affiliate\Box_Renderer;
+use Tonkatsutei\Gachi_Review_AI\Article\Ai_Review;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
+use Tonkatsutei\Gachi_Review_AI\Multisite;
+use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,46 +28,32 @@ final class Bridge {
 		add_filter( 'gachireai_policy_ec_options', array( self::class, 'ec_options' ) );
 		add_filter( 'gachireai_policy_collection_sources', array( self::class, 'collection_sources' ) );
 		add_filter( 'gachireai_policy_source_allowed', array( self::class, 'source_allowed' ), 10, 2 );
-		add_filter( 'gachireai_policy_youtube_only_flow', array( self::class, 'youtube_only_flow' ) );
-		add_filter( 'gachireai_policy_filter_youtube_by_product', array( self::class, 'filter_youtube_by_product' ) );
-		add_filter( 'gachireai_policy_ai_review_forced_mode', array( self::class, 'ai_review_forced_mode' ) );
-		add_filter( 'gachireai_policy_fixed_review_counts', array( self::class, 'fixed_review_counts' ) );
-		add_filter( 'gachireai_policy_review_sources_optional', array( self::class, 'review_sources_optional' ) );
-		add_filter( 'gachireai_policy_review_sections_with_ai', array( self::class, 'review_sections_with_ai' ) );
-		add_filter( 'gachireai_policy_network_admin_enabled', array( self::class, 'network_admin_enabled' ) );
-		add_filter( 'gachireai_policy_multisite_restriction_enabled', array( self::class, 'multisite_restriction_enabled' ) );
-		add_filter( 'gachireai_policy_multisite_enabled', array( self::class, 'multisite_enabled' ) );
-		add_filter( 'gachireai_policy_multisite_notice_text', array( self::class, 'multisite_notice_text' ) );
-		add_filter( 'gachireai_policy_image_generation_enabled', array( self::class, 'image_generation_enabled' ) );
-		add_filter( 'gachireai_policy_image_families', array( self::class, 'image_families' ) );
-		add_filter( 'gachireai_policy_image_families_for_ui', array( self::class, 'image_families_for_ui' ) );
-		add_filter( 'gachireai_policy_show_custom_style_option', array( self::class, 'show_custom_style_option' ) );
-		add_filter( 'gachireai_policy_effective_image_style', array( self::class, 'effective_image_style' ), 10, 2 );
-		add_filter( 'gachireai_policy_custom_style_enabled', array( self::class, 'custom_style_enabled' ) );
-		add_filter( 'gachireai_policy_custom_style_label', array( self::class, 'custom_style_label' ) );
-		add_filter( 'gachireai_policy_custom_style_promo_note', array( self::class, 'custom_style_promo_note' ) );
-		add_filter( 'gachireai_policy_custom_style_unavailable_message', array( self::class, 'custom_style_unavailable_message' ) );
-		add_filter( 'gachireai_policy_default_image_family', array( self::class, 'default_image_family' ) );
-		add_filter( 'gachireai_policy_restricted_choice_label', array( self::class, 'restricted_choice_label' ) );
-		add_filter( 'gachireai_policy_card_patterns', array( self::class, 'card_patterns' ) );
-		add_filter( 'gachireai_policy_card_pattern_choices', array( self::class, 'card_pattern_choices' ) );
-		add_filter( 'gachireai_policy_card_pattern_allowed', array( self::class, 'card_pattern_allowed' ), 10, 2 );
-		add_filter( 'gachireai_policy_card_pattern_note', array( self::class, 'card_pattern_note' ) );
-		add_filter( 'gachireai_policy_card_reward_note', array( self::class, 'card_reward_note' ) );
-		add_filter( 'gachireai_policy_auto_post_enabled', array( self::class, 'auto_post_enabled' ) );
-		add_filter( 'gachireai_policy_fetch_prompts_enabled', array( self::class, 'fetch_prompts_enabled' ) );
-		add_filter( 'gachireai_policy_is_server_only_prompt', array( self::class, 'is_server_only_prompt' ), 10, 2 );
 		add_filter( 'gachireai_policy_gateway_requirement_note', array( self::class, 'gateway_requirement_note' ) );
-		add_filter( 'gachireai_policy_review_group_note', array( self::class, 'review_group_note' ) );
 		add_filter( 'gachireai_policy_source_unavailable_note', array( self::class, 'source_unavailable_note' ) );
 		add_filter( 'gachireai_policy_backup_description', array( self::class, 'backup_description' ) );
 		add_filter( 'gachireai_policy_backup_contents_note', array( self::class, 'backup_contents_note' ) );
-		add_filter( 'gachireai_policy_ai_review_locked_to_only', array( self::class, 'ai_review_locked_to_only' ) );
-		add_filter( 'gachireai_policy_ai_review_only_warning', array( self::class, 'ai_review_only_warning' ) );
 		add_filter( 'gachireai_policy_credit_description', array( self::class, 'credit_description' ) );
 		add_filter( 'gachireai_policy_ai_review_count_description', array( self::class, 'ai_review_count_description' ) );
 		add_filter( 'gachireai_policy_eyecatch_description', array( self::class, 'eyecatch_description' ) );
 		add_filter( 'gachireai_policy_text_side_description', array( self::class, 'text_side_description' ) );
+		add_filter( 'gachireai_card_patterns', array( self::class, 'card_patterns' ) );
+		add_filter( 'gachireai_card_intro_note', array( self::class, 'card_intro_note' ) );
+		add_filter( 'gachireai_card_reward_note', array( self::class, 'card_reward_note' ) );
+		add_filter( 'gachireai_ai_review_default_mode', array( self::class, 'ai_review_default_mode' ) );
+		add_filter( 'gachireai_ai_review_mode', array( self::class, 'ai_review_mode' ) );
+		add_filter( 'gachireai_ai_review_count', array( self::class, 'ai_review_count' ) );
+		add_filter( 'gachireai_ai_review_published_max', array( self::class, 'ai_review_published_max' ) );
+		add_filter( 'gachireai_ai_review_disabled_modes', array( self::class, 'ai_review_disabled_modes' ) );
+		add_filter( 'gachireai_ai_review_mode_warning', array( self::class, 'ai_review_mode_warning' ) );
+		add_filter( 'gachireai_multisite_allowed', array( self::class, 'multisite_allowed' ) );
+		add_filter( 'gachireai_multisite_notice_text', array( self::class, 'multisite_notice_text' ) );
+		add_filter( 'gachireai_admin_restricted_site', array( self::class, 'admin_restricted_site' ) );
+		add_filter( 'gachireai_product_sources', array( self::class, 'product_sources' ) );
+		add_filter( 'gachireai_source_save_groups', array( self::class, 'source_save_groups' ), 10, 2 );
+		add_filter( 'gachireai_source_partner_value', array( self::class, 'source_partner_value' ) );
+		add_filter( 'gachireai_source_form_sections', array( self::class, 'source_form_sections' ), 10, 2 );
+		add_filter( 'gachireai_collect_unavailable_message', array( self::class, 'collect_unavailable_message' ) );
+		add_filter( 'gachireai_llm_server_only_prompts', array( self::class, 'server_only_prompts' ) );
 	}
 	public static function article_types(): array {
 		return Status::capabilities()->allowed_article_types();
@@ -115,103 +102,93 @@ final class Bridge {
 		unset( $default );
 		return Status::capabilities()->can_collect_source( $source );
 	}
-	public static function youtube_only_flow(): bool {
-		return false;
+	public static function ai_review_default_mode(): string {
+		return Status::capabilities()->is_free() ? Ai_Review::MODE_ONLY : Ai_Review::MODE_FILL;
 	}
-	public static function filter_youtube_by_product(): bool {
-		return false;
+	public static function ai_review_mode(): string {
+		if ( Status::capabilities()->is_free() ) {
+			return Ai_Review::MODE_ONLY;
+		}
+		$values = ( new Settings() )->get( Ai_Review::GROUP, array() );
+		$value  = is_array( $values ) && isset( $values[ Ai_Review::KEY_MODE ] ) && is_scalar( $values[ Ai_Review::KEY_MODE ] )
+			? (string) $values[ Ai_Review::KEY_MODE ]
+			: '';
+		return in_array( $value, Ai_Review::MODE_VALUES, true ) ? $value : self::ai_review_default_mode();
 	}
-	public static function ai_review_forced_mode(): string {
-		return Status::capabilities()->is_free() ? 'only' : '';
+	public static function ai_review_count( int $default = 0 ): int {
+		unset( $default );
+		$values = ( new Settings() )->get( Ai_Review::GROUP, array() );
+		$value  = is_array( $values ) && isset( $values[ Ai_Review::KEY_COUNT ] ) && is_scalar( $values[ Ai_Review::KEY_COUNT ] )
+			? (string) $values[ Ai_Review::KEY_COUNT ]
+			: '';
+		if ( '' === $value || ! ctype_digit( $value ) ) {
+			return Ai_Review::DEFAULT_COUNT;
+		}
+		return max( Ai_Review::MIN_COUNT, min( Ai_Review::MAX_COUNT, (int) $value ) );
 	}
-	public static function fixed_review_counts(): bool {
-		return false;
+	public static function ai_review_published_max( int $default = 0 ): int {
+		unset( $default );
+		$values = ( new Settings() )->get( Ai_Review::GROUP, array() );
+		$value  = is_array( $values ) && isset( $values[ Ai_Review::KEY_PUBLISHED_MAX ] ) && is_scalar( $values[ Ai_Review::KEY_PUBLISHED_MAX ] )
+			? (string) $values[ Ai_Review::KEY_PUBLISHED_MAX ]
+			: '';
+		if ( '' === $value || ! ctype_digit( $value ) ) {
+			return Ai_Review::DEFAULT_PUBLISHED_MAX;
+		}
+		return max( Ai_Review::MIN_PUBLISHED, min( Ai_Review::MAX_PUBLISHED, (int) $value ) );
 	}
-	public static function review_sources_optional(): bool {
-		return Status::capabilities()->is_free();
+	public static function ai_review_disabled_modes(): array {
+		return Status::capabilities()->is_free() ? array( Ai_Review::MODE_OFF, Ai_Review::MODE_FILL ) : array();
 	}
-	public static function review_sections_with_ai(): bool {
-		return true;
+	public static function ai_review_mode_warning(): string {
+		$caps = Status::capabilities();
+		if ( ! $caps->is_free() ) {
+			return '';
+		}
+		/* translators: %s: 配布版の呼称 */
+		return sprintf( __( '%sでは「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN ), $caps->distribution_label() );
 	}
-	public static function network_admin_enabled(): bool {
-		return true;
-	}
-	public static function multisite_restriction_enabled(): bool {
-		return true;
-	}
-	public static function multisite_enabled(): bool {
+	public static function multisite_allowed(): bool {
 		return Status::capabilities()->can_use_multisite();
 	}
 	public static function multisite_notice_text(): string {
 		return Status::capabilities()->multisite_notice_text();
 	}
-	public static function image_generation_enabled(): bool {
-		return Status::capabilities()->can_generate_image();
-	}
-	public static function image_families(): array {
-		return Status::capabilities()->allowed_image_families();
-	}
-	public static function image_families_for_ui(): array {
-		return array_keys( Image_Catalog::families() );
-	}
-	public static function show_custom_style_option(): bool {
-		return true;
-	}
-	public static function effective_image_style( string $default, string $style ): string {
-		unset( $default );
-		return Status::capabilities()->effective_image_style( $style );
-	}
-	public static function custom_style_enabled(): bool {
-		return Status::capabilities()->is_pro();
-	}
-	public static function custom_style_label(): string {
-		return Status::capabilities()->custom_style_label();
-	}
-	public static function custom_style_promo_note(): string {
-		return Status::capabilities()->custom_style_promo_note();
-	}
-	public static function custom_style_unavailable_message(): string {
-		return Status::capabilities()->custom_style_unavailable_message();
-	}
-	public static function default_image_family(): string {
-		return Status::capabilities()->is_free()
-			? Image_Catalog::FAMILY_SIMPLE
-			: Image_Catalog::FAMILY_PHOTOREAL;
-	}
-	public static function restricted_choice_label(): string {
-		return Status::capabilities()->restricted_choice_label();
+	public static function admin_restricted_site(): bool {
+		return ! Multisite::is_enabled_on_current_blog();
 	}
 	public static function card_patterns(): array {
 		return Status::capabilities()->allowed_card_patterns();
 	}
-	public static function card_pattern_choices(): array {
-		return Box_Renderer::pattern_keys();
-	}
-	public static function card_pattern_allowed( bool $default, string $pattern ): bool {
-		unset( $default );
-		return Status::capabilities()->can_use_card_pattern( $pattern );
-	}
-	public static function card_pattern_note(): string {
-		return Status::capabilities()->card_pattern_note();
+	public static function card_intro_note(): string {
+		$note = Status::capabilities()->card_pattern_note();
+		return '' !== $note ? '<br>' . esc_html( $note ) : '';
 	}
 	public static function card_reward_note(): string {
 		return Status::capabilities()->card_reward_note();
 	}
-	public static function auto_post_enabled(): bool {
-		return Status::capabilities()->can_auto_post();
+	public static function product_sources(): array {
+		return array();
 	}
-	public static function fetch_prompts_enabled(): bool {
-		return Status::capabilities()->can_fetch_prompts();
+	public static function source_save_groups( array $groups, array $all ): array {
+		unset( $groups );
+		return $all;
 	}
-	public static function is_server_only_prompt( bool $default, string $prompt_key ): bool {
-		unset( $default );
-		return in_array( trim( $prompt_key ), self::SERVER_ONLY_PROMPTS, true );
+	public static function source_partner_value(): string {
+		return '';
+	}
+	public static function source_form_sections( array $keys, array $all ): array {
+		unset( $keys );
+		return $all;
+	}
+	public static function collect_unavailable_message(): string {
+		return '';
+	}
+	public static function server_only_prompts(): array {
+		return self::SERVER_ONLY_PROMPTS;
 	}
 	public static function gateway_requirement_note(): string {
 		return Status::capabilities()->gateway_requirement_note();
-	}
-	public static function review_group_note(): string {
-		return Status::capabilities()->review_group_note();
 	}
 	public static function source_unavailable_note(): string {
 		return Status::capabilities()->source_unavailable_note();
@@ -221,17 +198,6 @@ final class Bridge {
 	}
 	public static function backup_contents_note(): string {
 		return Status::capabilities()->backup_contents_note();
-	}
-	public static function ai_review_locked_to_only(): bool {
-		return Status::capabilities()->is_free();
-	}
-	public static function ai_review_only_warning(): string {
-		$caps = Status::capabilities();
-		if ( ! $caps->is_free() ) {
-			return '';
-		}
-		/* translators: %s: 配布版の呼称 */
-		return sprintf( __( '%sでは「AI生成のみ」のみ選択できます。', GACHIREAI_TEXT_DOMAIN ), $caps->distribution_label() );
 	}
 	public static function credit_description(): string {
 		return __( "記事へ出典元を表示する条件です。\n「表示する」= 引用ブロックと段落・箇条書きの末尾に表示します。\n「引用ブロックのみ表示」= 引用ブロックだけに出典を表示します。\n「表示しない」= 出典を表示しません。\n※ただし、AIが生成したレビューを含む場合は、設定に関わらず出典を表示しません。", GACHIREAI_TEXT_DOMAIN );

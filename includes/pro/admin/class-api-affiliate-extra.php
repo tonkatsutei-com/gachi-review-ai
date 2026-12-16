@@ -4,12 +4,11 @@ namespace Tonkatsutei\Gachi_Review_AI\Pro\Admin;
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Amazon_Client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Yahoo_Client;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Catalog;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Manager as Image_Manager;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
+use Tonkatsutei\Gachi_Review_AI\Pro\Llm\judge_client;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 if ( ! defined( 'ABSPATH' ) ) {
@@ -46,12 +45,8 @@ final class Api_Affiliate_Extra {
 			$keys[] = self::KEY_YAHOO;
 			return $keys;
 		}
-		if ( Llm_Clients::is_available( Llm_Clients::ROLE_JUDGE_CLIENT ) ) {
-			$keys[] = self::KEY_JEV;
-		}
-		if ( Image_Clients::is_available( Image_Clients::ROLE_MANAGER ) ) {
-			$keys[] = self::KEY_IMAGE;
-		}
+		$keys[] = self::KEY_JEV;
+		$keys[] = self::KEY_IMAGE;
 		return $keys;
 	}
 	public static function tab_of( string $key ): string {
@@ -130,18 +125,19 @@ final class Api_Affiliate_Extra {
 		}
 		return null;
 	}
-	public static function save( string $key, Api_Affiliate $host ): ?array {
+	public static function save( string $key, Api_Affiliate $host, array $context = array() ): ?array {
+		unset( $host );
 		if ( self::KEY_JEV === $key ) {
-			return self::save_jev_form( $host );
+			return self::save_jev_form( $context );
 		}
 		if ( self::KEY_IMAGE === $key ) {
-			return self::save_image_form( $host );
+			return self::save_image_form( $context );
 		}
 		if ( self::KEY_AMAZON === $key ) {
-			return self::save_amazon_form( $host );
+			return self::save_amazon_form( $context );
 		}
 		if ( self::KEY_YAHOO === $key ) {
-			return self::save_yahoo_form( $host );
+			return self::save_yahoo_form( $context );
 		}
 		return null;
 	}
@@ -227,12 +223,13 @@ final class Api_Affiliate_Extra {
 		}
 		return $values;
 	}
-	private static function save_jev_form( Api_Affiliate $host ): array {
-		$settings = new Settings();
-		$posted   = $host->extra_posted( self::KEY_JEV );
-		$current = $host->extra_use_common() ? ( new Common_Store() )->jev() : $settings->jev();
-		$source  = $host->extra_use_common() ? $current : $posted;
-		$clean   = $host->extra_form( self::KEY_JEV )->sanitize( $source, $current );
+	private static function save_jev_form( array $context ): array {
+		$settings   = new Settings();
+		$posted     = (array) ( $context['posted'] ?? array() );
+		$use_common = ! empty( $context['use_common'] );
+		$current = $use_common ? ( new Common_Store() )->jev() : $settings->jev();
+		$source  = $use_common ? $current : $posted;
+		$clean   = $context['form']->sanitize( $source, $current );
 		$entry = array(
 			'api_key' => (string) ( $clean['api_key'] ?? '' ),
 			'model'   => (string) ( $clean['model'] ?? '' ),
@@ -244,39 +241,33 @@ final class Api_Affiliate_Extra {
 				'saved' => false,
 			);
 		}
-		if ( ! $host->extra_use_common() ) {
+		if ( ! $use_common ) {
 			if ( '' === $entry['api_key'] && '' === $entry['model'] ) {
 				$settings->remove( self::KEY_JEV );
 			} else {
 				$settings->set( self::KEY_JEV, $entry );
 			}
 		}
-		$host->extra_record_verified( self::KEY_JEV, ! empty( $test['connected'] ), $settings );
+		( $context['record_verified'] )( self::KEY_JEV, ! empty( $test['connected'] ), $settings );
 		return array(
 			'test'  => $test,
 			'saved' => true,
 		);
 	}
 	private static function test_jev( array $values ): array {
-		$client = Llm_Clients::judge_client(
+		$client = new judge_client(
 			(string) ( $values['api_key'] ?? '' ),
 			(string) ( $values['model'] ?? '' )
 		);
-		if ( null === $client || ! method_exists( $client, 'test' ) ) {
-			return array(
-				'type'      => 'warning',
-				'message'   => __( '判定AI（Jev）は有料版でご利用いただけます。', GACHIREAI_TEXT_DOMAIN ),
-				'connected' => false,
-			);
-		}
 		return (array) $client->test();
 	}
-	private static function save_image_form( Api_Affiliate $host ): array {
-		$settings = new Settings();
-		$posted   = $host->extra_posted( self::KEY_IMAGE );
-		$form     = $host->extra_form( self::KEY_IMAGE );
-		$current = $host->extra_use_common() ? ( new Common_Store() )->image() : $settings->image();
-		$source  = $host->extra_use_common() ? $current : $posted;
+	private static function save_image_form( array $context ): array {
+		$settings   = new Settings();
+		$posted     = (array) ( $context['posted'] ?? array() );
+		$form       = $context['form'];
+		$use_common = ! empty( $context['use_common'] );
+		$current = $use_common ? ( new Common_Store() )->image() : $settings->image();
+		$source  = $use_common ? $current : $posted;
 		$clean   = $form->sanitize( $source, $current );
 		$candidate = array_merge( $current, $clean );
 		if ( '1' === (string) ( $candidate['reuse_llm'] ?? '' ) && '' === trim( (string) ( $posted['api_key'] ?? '' ) ) ) {
@@ -313,10 +304,10 @@ final class Api_Affiliate_Extra {
 				'saved' => false,
 			);
 		}
-		if ( ! $host->extra_use_common() ) {
+		if ( ! $use_common ) {
 			$settings->set( self::KEY_IMAGE, $candidate );
 		}
-		$host->extra_record_verified( self::KEY_IMAGE, 'error' !== (string) $test['type'] && '' !== $key, $settings );
+		( $context['record_verified'] )( self::KEY_IMAGE, 'error' !== (string) $test['type'] && '' !== $key, $settings );
 		return array(
 			'test'  => $test,
 			'saved' => true,
@@ -344,13 +335,13 @@ final class Api_Affiliate_Extra {
 				'label'          => __( 'モデル', GACHIREAI_TEXT_DOMAIN ),
 				'type'           => 'datalist',
 				'max'            => 100,
-				'options'        => Llm_Clients::judge_model_choices(),
-				'placeholder'    => Llm_Clients::JUDGE_DEFAULT_MODEL(),
+				'options'        => judge_client::model_choices(),
+				'placeholder'    => judge_client::default_model(),
 				'field_disabled' => $disabled,
 				'description'    => sprintf(
 					/* translators: %s: 既定モデル */
 					__( '空欄なら既定モデル（%s）を使います。', GACHIREAI_TEXT_DOMAIN ),
-					Llm_Clients::JUDGE_DEFAULT_MODEL()
+					judge_client::default_model()
 				),
 			),
 		);
@@ -442,43 +433,45 @@ final class Api_Affiliate_Extra {
 			),
 		);
 	}
-	private static function save_amazon_form( Api_Affiliate $host ): array {
-		$settings = new Settings();
-		$posted   = $host->extra_posted( self::KEY_AMAZON );
-		$current = $host->extra_use_common()
+	private static function save_amazon_form( array $context ): array {
+		$settings   = new Settings();
+		$posted     = (array) ( $context['posted'] ?? array() );
+		$use_common = ! empty( $context['use_common'] );
+		$current = $use_common
 			? (array) ( new Common_Store() )->get( self::KEY_AMAZON, array() )
 			: (array) $settings->get( self::KEY_AMAZON, array() );
-		$source = $host->extra_use_common() ? $current : $posted;
-		$clean  = self::normalize_amazon_backend( $host->extra_form( self::KEY_AMAZON )->sanitize( $source, $current ) );
+		$source = $use_common ? $current : $posted;
+		$clean  = self::normalize_amazon_backend( $context['form']->sanitize( $source, $current ) );
 		$test  = self::test_amazon( $clean );
 		$saved = 'error' !== (string) $test['type'];
 		if ( $saved ) {
-			if ( ! $host->extra_use_common() ) {
+			if ( ! $use_common ) {
 				$settings->set( self::KEY_AMAZON, array_merge( $current, $clean ) );
 			}
-			$host->extra_record_verified( self::KEY_AMAZON, ! empty( $test['connected'] ), $settings );
+			( $context['record_verified'] )( self::KEY_AMAZON, ! empty( $test['connected'] ), $settings );
 		}
 		return array(
 			'test'  => $test,
 			'saved' => $saved,
 		);
 	}
-	private static function save_yahoo_form( Api_Affiliate $host ): array {
-		$settings = new Settings();
-		$posted   = $host->extra_posted( self::KEY_YAHOO );
-		$current = $host->extra_use_common()
+	private static function save_yahoo_form( array $context ): array {
+		$settings   = new Settings();
+		$posted     = (array) ( $context['posted'] ?? array() );
+		$use_common = ! empty( $context['use_common'] );
+		$current = $use_common
 			? (array) ( new Common_Store() )->get( self::KEY_YAHOO, array() )
 			: (array) $settings->get( self::KEY_YAHOO, array() );
 		unset( $current['affiliate_id'] );
-		$source = $host->extra_use_common() ? $current : $posted;
-		$clean  = $host->extra_form( self::KEY_YAHOO )->sanitize( $source, $current );
+		$source = $use_common ? $current : $posted;
+		$clean  = $context['form']->sanitize( $source, $current );
 		$test  = self::test_yahoo( $clean, $source );
 		$saved = 'error' !== (string) $test['type'];
 		if ( $saved ) {
-			if ( ! $host->extra_use_common() ) {
+			if ( ! $use_common ) {
 				$settings->set( self::KEY_YAHOO, array_merge( $current, $clean ) );
 			}
-			$host->extra_record_verified( self::KEY_YAHOO, ! empty( $test['connected'] ), $settings );
+			( $context['record_verified'] )( self::KEY_YAHOO, ! empty( $test['connected'] ), $settings );
 		}
 		return array(
 			'test'  => $test,

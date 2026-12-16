@@ -51,13 +51,11 @@ final class Manager {
 		}
 	}
 	public static function gateway_enabled(): bool {
-		if ( ! Llm_Clients::gateway_configured() ) {
-			return false;
-		}
-		return Rules::fetch_prompts_enabled();
+		return (bool) apply_filters( 'gachireai_llm_gateway_enabled', false );
 	}
 	public static function is_server_only( string $prompt_key ): bool {
-		return Rules::is_server_only_prompt( trim( $prompt_key ) );
+		$keys = (array) apply_filters( 'gachireai_llm_server_only_prompts', array() );
+		return in_array( trim( $prompt_key ), $keys, true );
 	}
 	public static function provider_for( array $settings, string $prompt_key, bool $json = true ): Provider {
 		$prompt_key = trim( $prompt_key );
@@ -67,8 +65,8 @@ final class Manager {
 					esc_html( Rules::gateway_requirement_note() )
 				);
 			}
-			$gateway = Llm_Clients::gateway_provider( $settings, $prompt_key, $json );
-			if ( null === $gateway ) {
+			$gateway = apply_filters( 'gachireai_llm_gateway_provider', null, $settings, $prompt_key, $json );
+			if ( ! $gateway instanceof Provider ) {
 				throw new \RuntimeException(
 					esc_html( Rules::gateway_requirement_note() )
 				);

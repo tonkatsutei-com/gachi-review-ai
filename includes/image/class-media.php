@@ -75,9 +75,4 @@ final class Media {
 		}
 		return $attachment_id;
 	}
-	public static function delete( int $attachment_id ): void {
-		if ( 0 < $attachment_id && function_exists( 'wp_delete_attachment' ) ) {
-			wp_delete_attachment( $attachment_id, true );
-		}
-	}
 }

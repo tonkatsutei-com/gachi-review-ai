@@ -5,8 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Article;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
-use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Ai_Review {
 	public const GROUP = 'ai_review';
 	public const SOURCE = 'ai';
@@ -33,64 +31,35 @@ final class Ai_Review {
 			self::MODE_ONLY => __( '実レビューは取得せず<strong class="gachireai-bold-red">全てAIで生成する</strong>', GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
-	private static function values(): array {
-		$values = ( new Settings() )->get( self::GROUP, array() );
-		return is_array( $values ) ? $values : array();
-	}
 	public static function mode(): string {
-		$forced = Rules::ai_review_forced_mode();
-		if ( '' !== $forced ) {
-			return $forced;
-		}
-		$value = (string) ( self::values()[ self::KEY_MODE ] ?? '' );
+		$value = (string) apply_filters( 'gachireai_ai_review_mode', self::default_mode() );
 		return in_array( $value, self::MODE_VALUES, true ) ? $value : self::default_mode();
 	}
 	public static function default_mode(): string {
-		$forced = Rules::ai_review_forced_mode();
-		if ( '' !== $forced ) {
-			return $forced;
-		}
-		return self::MODE_FILL;
+		$mode = (string) apply_filters( 'gachireai_ai_review_default_mode', self::MODE_OFF );
+		return in_array( $mode, self::MODE_VALUES, true ) ? $mode : self::MODE_OFF;
 	}
 	public static function is_off(): bool {
 		return self::MODE_OFF === self::mode();
-	}
-	public static function is_fill(): bool {
-		return self::MODE_FILL === self::mode();
 	}
 	public static function is_only(): bool {
 		return self::MODE_ONLY === self::mode();
 	}
 	public static function count(): int {
-		if ( Rules::fixed_review_counts() ) {
-			return self::DEFAULT_COUNT;
-		}
-		return self::read_count();
+		$count = (int) apply_filters( 'gachireai_ai_review_count', self::DEFAULT_COUNT );
+		return max( self::MIN_COUNT, min( self::MAX_COUNT, $count ) );
 	}
 	public static function max_count(): int {
 		return self::MAX_COUNT;
 	}
 	public static function published_max(): int {
-		if ( Rules::fixed_review_counts() ) {
-			return self::DEFAULT_PUBLISHED_MAX;
-		}
-		$value = (string) ( self::values()[ self::KEY_PUBLISHED_MAX ] ?? '' );
-		if ( '' === $value || ! ctype_digit( $value ) ) {
-			return self::DEFAULT_PUBLISHED_MAX;
-		}
-		return max( self::MIN_PUBLISHED, min( self::MAX_PUBLISHED, (int) $value ) );
+		$max = (int) apply_filters( 'gachireai_ai_review_published_max', self::DEFAULT_PUBLISHED_MAX );
+		return max( self::MIN_PUBLISHED, min( self::MAX_PUBLISHED, $max ) );
 	}
 	public static function max_published(): int {
 		return self::MAX_PUBLISHED;
 	}
 	public static function published_max_error(): string {
 		return __( '掲載最大数は掲載最低数以上にしてください。', GACHIREAI_TEXT_DOMAIN );
-	}
-	private static function read_count(): int {
-		$value = (string) ( self::values()[ self::KEY_COUNT ] ?? '' );
-		if ( '' === $value || ! ctype_digit( $value ) ) {
-			return self::DEFAULT_COUNT;
-		}
-		return max( self::MIN_COUNT, min( self::MAX_COUNT, (int) $value ) );
 	}
 }

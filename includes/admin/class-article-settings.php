@@ -160,9 +160,6 @@ final class Article_Settings extends Screen {
 		$definitions = $this->eyecatch_definitions();
 		$values      = null === $values ? $this->eyecatch_values() : $values;
 		$field_keys = array_keys( $definitions );
-		if ( ! Rules::image_generation_enabled() ) {
-			$field_keys = array_values( array_diff( $field_keys, array( 'prompt_llm' ) ) );
-		}
 		$fields      = $this->eyecatch_form()->build_list(
 			$values,
 			$field_keys,
@@ -219,12 +216,11 @@ final class Article_Settings extends Screen {
 	private function eyecatch_definitions(): array {
 		$image  = ( new Settings() )->image();
 		$master = '1' === (string) ( $image['eyecatch'] ?? '' );
-		$is_ai = Rules::image_generation_enabled();
 		$section_disabled  = false;
 		$generate_disabled = false;
 		$base_disabled     = ! $master;
 		$gen_disabled      = $base_disabled;
-		return array(
+		$definitions = array(
 			'eyecatch'     => array(
 				'label'       => __( 'アイキャッチを自動生成', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'checkbox',
@@ -281,14 +277,6 @@ final class Article_Settings extends Screen {
 				'disabled_by' => 'eyecatch',
 				'description' => Rules::text_side_description(),
 			),
-			'prompt_llm'   => array(
-				'label'       => __( 'プロンプトの英語化', GACHIREAI_TEXT_DOMAIN ),
-				'type'        => 'checkbox',
-				'options'     => array( '1' => __( '既存の LLM で画像プロンプトを英語化する', GACHIREAI_TEXT_DOMAIN ) ),
-				'field_disabled' => $gen_disabled || ! $is_ai,
-				'disabled_by' => 'eyecatch',
-				'description' => __( 'AIに作画内容を正確に伝えるために指示内容を英語で作ります（AI 生成のときだけ使います）。', GACHIREAI_TEXT_DOMAIN ),
-			),
 			'show_eyecatch' => array(
 				'label'       => __( 'アイキャッチの表示', GACHIREAI_TEXT_DOMAIN ),
 				'type'        => 'checkbox',
@@ -298,6 +286,7 @@ final class Article_Settings extends Screen {
 				'description' => __( "記事本文の先頭にアイキャッチ画像を表示します。\nテーマによってはアイキャッチ画像を表示する機能がある場合があります。\nその場合は、重複しないようどちらか一方だけをONにしてください。\n例: Cocoon", GACHIREAI_TEXT_DOMAIN ),
 			),
 		);
+		return (array) apply_filters( 'gachireai_eyecatch_definitions', $definitions, $master );
 	}
 	private function article_save(): array {
 		$settings = new Settings();
@@ -569,7 +558,7 @@ final class Article_Settings extends Screen {
 		return $rows;
 	}
 	private function card_reward_note(): string {
-		return Rules::card_reward_note();
+		return (string) apply_filters( 'gachireai_card_reward_note', '' );
 	}
 	private function toggle_checks( array $keys ): array {
 		$fields = $this->card_form()->build_list(
@@ -616,20 +605,14 @@ final class Article_Settings extends Screen {
 		$previews = $this->style_previews();
 		$selected = Card_Settings::pattern( new Settings() );
 		$styles   = array();
-		$allowed = Rules::card_patterns();
-		$choices = Rules::card_pattern_choices();
 		foreach ( Box_Renderer::patterns() as $value => $style_label ) {
 			$value = (string) $value;
-			if ( ! in_array( $value, $choices, true ) ) {
-				continue;
-			}
-			$disabled = ! in_array( $value, $allowed, true );
 			$styles[] = array(
 				'style_id'      => esc_attr( 'gachireai-card-' . $value ),
 				'style_value'   => esc_attr( $value ),
 				'style_label'   => esc_html( (string) $style_label ),
-				'style_checked' => ! $disabled && $value === $selected,
-				'style_disabled' => $disabled,
+				'style_checked' => $value === $selected,
+				'style_disabled' => false,
 				'style_preview' => (string) ( $previews[ $value ] ?? '' ),
 			);
 		}
@@ -688,14 +671,12 @@ final class Article_Settings extends Screen {
 			'card_anchor'            => esc_attr( 'card_settings' ),
 			'card_intro'             => esc_html__( '記事に挿入する商品ボックス（アフィリエイトカード）を設定します。', GACHIREAI_TEXT_DOMAIN )
 				. '<br>' . esc_html__( '表示位置は複数選べ、この設定は生成済みの記事にも反映されます。', GACHIREAI_TEXT_DOMAIN )
-				. ( '' !== Rules::card_pattern_note()
-					? '<br>' . esc_html( Rules::card_pattern_note() )
-					: '' ),
+				. (string) apply_filters( 'gachireai_card_intro_note', '' ),
 			'card_pattern_name'      => esc_attr( Card_Settings::GROUP_KEY . '[' . Card_Settings::KEY_PATTERN . ']' ),
 			'card_preview_classes'   => esc_attr( Card_Settings::preview_classes( new Settings() ) ),
 			'card_style_title'       => esc_html__( 'スタイル', GACHIREAI_TEXT_DOMAIN ),
 			/* translators: %d: 選べるカードスタイルの数（例: 12） */
-			'card_style_summary'     => esc_html( sprintf( __( 'スタイルを選ぶ（%d 種）', GACHIREAI_TEXT_DOMAIN ), count( Rules::card_patterns() ) ) ),
+			'card_style_summary'     => esc_html( sprintf( __( 'スタイルを選ぶ（%d 種）', GACHIREAI_TEXT_DOMAIN ), count( Box_Renderer::patterns() ) ) ),
 			'card_style_note'        => '',
 			'card_positions'         => $this->card_positions_fields(),
 			'card_grid'              => $this->card_grid(),

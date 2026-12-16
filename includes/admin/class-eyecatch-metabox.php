@@ -7,8 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Eyecatch_Metabox extends Screen {
@@ -35,10 +33,10 @@ final class Eyecatch_Metabox extends Screen {
 	public function render( \WP_Post $post ): void {
 		$settings  = new Settings();
 		$image     = $settings->image();
-		$available = Image_Clients::manager_available( $image, $settings );
+		$available = (bool) apply_filters( 'gachireai_image_manager_available', false, $image, $settings );
 		$has_image = has_post_thumbnail( (int) $post->ID );
 		$image_url = $has_image ? (string) get_the_post_thumbnail_url( (int) $post->ID, 'medium' ) : '';
-		$effective = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$effective = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
 		$is_simple = Image_Catalog::is_simple_style( $effective );
 		$this->render_template(
 			'admin/eyecatch-metabox',

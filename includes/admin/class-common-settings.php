@@ -65,7 +65,7 @@ final class Common_Settings extends Screen {
 	}
 	private function render_maintenance(): void {
 		$maintenance = new Maintenance();
-		$maintenance->use_common_mode();
+		$maintenance->common_mode = true;
 		$maintenance->render();
 	}
 	private function render_sections( array $sections, array $tag_descriptions = array() ): void {

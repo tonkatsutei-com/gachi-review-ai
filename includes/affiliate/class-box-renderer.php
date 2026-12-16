@@ -5,7 +5,6 @@ namespace Tonkatsutei\Gachi_Review_AI\Affiliate;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Box_Renderer {
 	public const DEFAULT_PATTERN = 'p01';
@@ -15,7 +14,7 @@ final class Box_Renderer {
 		foreach ( self::pattern_keys() as $key ) {
 			$labels[ $key ] = substr( $key, 1 );
 		}
-		$allowed  = Rules::card_patterns();
+		$allowed  = array_values( (array) apply_filters( 'gachireai_card_patterns', array( self::DEFAULT_PATTERN ) ) );
 		$filtered = array_intersect_key( $labels, array_flip( $allowed ) );
 		return array() === $filtered ? $labels : $filtered;
 	}

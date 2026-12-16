@@ -6,8 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager as Llm_Manager;
+use Tonkatsutei\Gachi_Review_AI\Pro\Image\Renderer;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
@@ -45,14 +45,7 @@ final class Dialogue_Character {
 			return $result;
 		}
 		try {
-			$generated = Image_Clients::renderer(
-				'dialogue_mentee',
-				array( $this->settings, $this->profile, $character, self::SIZE ),
-				null
-			);
-			if ( ! is_array( $generated ) ) {
-				throw new \RuntimeException( __( 'この画像生成は利用できません。', GACHIREAI_TEXT_DOMAIN ) );
-			}
+			$generated = Renderer::dialogue_mentee( $this->settings, $this->profile, $character, self::SIZE );
 			$result['attachment_id'] = (int) ( $generated['attachment_id'] ?? 0 );
 			$result['url']           = (string) ( $generated['url'] ?? '' );
 			$result['message']       = (string) ( $generated['message'] ?? '' );

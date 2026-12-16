@@ -213,55 +213,45 @@ final class Image_Catalog {
 		foreach ( self::STYLES as $slug => $entry ) {
 			$styles[ (string) $slug ] = (string) $entry['label'];
 		}
-		foreach ( (array) Image_Clients::catalog( 'styles', array(), array() ) as $slug => $label ) {
+		foreach ( (array) apply_filters( 'gachireai_image_styles', array() ) as $slug => $label ) {
 			$styles[ (string) $slug ] = (string) $label;
 		}
 		return $styles;
 	}
 	public static function default_provider(): string {
-		$provider = Image_Clients::catalog( 'default_provider', array(), '' );
+		$provider = apply_filters( 'gachireai_image_default_provider', '' );
 		return is_string( $provider ) ? $provider : '';
 	}
 	public static function providers(): array {
-		return (array) Image_Clients::catalog( 'providers', array(), array() );
-	}
-	public static function provider_choices(): array {
-		return (array) Image_Clients::catalog( 'provider_choices', array(), array() );
+		return (array) apply_filters( 'gachireai_image_providers', array() );
 	}
 	public static function has( string $provider ): bool {
-		return (bool) Image_Clients::catalog( 'has', array( $provider ), false );
+		return (bool) apply_filters( 'gachireai_image_has_provider', false, $provider );
 	}
 	public static function label( string $provider ): string {
-		$label = Image_Clients::catalog( 'label', array( $provider ), $provider );
+		$label = apply_filters( 'gachireai_image_provider_label', $provider, $provider );
 		return is_string( $label ) ? $label : $provider;
 	}
 	public static function models( string $provider ): array {
-		return (array) Image_Clients::catalog( 'models', array( $provider ), array() );
-	}
-	public static function all_models(): array {
-		return (array) Image_Clients::catalog( 'all_models', array(), array() );
+		return (array) apply_filters( 'gachireai_image_models', array(), $provider );
 	}
 	public static function default_model( string $provider ): string {
-		$model = Image_Clients::catalog( 'default_model', array( $provider ), '' );
+		$model = apply_filters( 'gachireai_image_default_model', '', $provider );
 		return is_string( $model ) ? $model : '';
-	}
-	public static function normalize_model( string $provider, string $model ): string {
-		$normalized = Image_Clients::catalog( 'normalize_model', array( $provider, $model ), '' );
-		return is_string( $normalized ) ? $normalized : '';
 	}
 	public static function families(): array {
 		$families = array();
 		foreach ( self::FAMILIES as $slug => $entry ) {
 			$families[ (string) $slug ] = (string) $entry['label'];
 		}
-		foreach ( (array) Image_Clients::catalog( 'families', array(), array() ) as $slug => $label ) {
+		foreach ( (array) apply_filters( 'gachireai_image_families', array() ) as $slug => $label ) {
 			$families[ (string) $slug ] = (string) $label;
 		}
 		return $families;
 	}
 	public static function styles_in_family( string $family ): array {
 		if ( self::FAMILY_SIMPLE !== $family ) {
-			return (array) Image_Clients::catalog( 'styles_in_family', array( $family ), array() );
+			return (array) apply_filters( 'gachireai_image_styles_in_family', array(), $family );
 		}
 		if ( ! isset( self::FAMILIES[ $family ] ) ) {
 			return array();
@@ -359,7 +349,7 @@ final class Image_Catalog {
 		if ( isset( self::STYLES[ $style ] ) ) {
 			return self::FAMILY_SIMPLE;
 		}
-		$family = Image_Clients::catalog( 'family_of', array( $style ), self::FAMILY_SIMPLE );
+		$family = apply_filters( 'gachireai_image_family_of', self::FAMILY_SIMPLE, $style );
 		return is_string( $family ) && '' !== $family ? $family : self::FAMILY_SIMPLE;
 	}
 	public static function is_simple_style( string $style ): bool {
@@ -370,7 +360,7 @@ final class Image_Catalog {
 			$styles = array_keys( self::styles_in_family( self::FAMILY_SIMPLE ) );
 			return (string) ( $styles[0] ?? self::STYLE_SIMPLE_SOLID );
 		}
-		$style = Image_Clients::catalog( 'default_style', array( $family ), self::STYLE_SIMPLE_SOLID );
+		$style = apply_filters( 'gachireai_image_default_style', self::STYLE_SIMPLE_SOLID, $family );
 		return is_string( $style ) && '' !== $style ? $style : self::STYLE_SIMPLE_SOLID;
 	}
 	public static function normalize_style( string $style ): string {
@@ -380,20 +370,28 @@ final class Image_Catalog {
 		if ( isset( self::STYLES[ $style ] ) ) {
 			return $style;
 		}
-		if ( Image_Clients::is_available( Image_Clients::ROLE_CATALOG ) ) {
-			$normalized = Image_Clients::catalog( 'normalize_style', array( $style ), self::STYLE_SIMPLE_SOLID );
-			return is_string( $normalized ) && '' !== $normalized ? $normalized : self::STYLE_SIMPLE_SOLID;
-		}
-		return self::STYLE_SIMPLE_SOLID;
+		$normalized = apply_filters( 'gachireai_image_normalize_style', self::STYLE_SIMPLE_SOLID, $style );
+		return is_string( $normalized ) && '' !== $normalized ? $normalized : self::STYLE_SIMPLE_SOLID;
 	}
-	public static function style_prompt( string $style ): string {
+	public static function allowed_families(): array {
+		return array_values( (array) apply_filters( 'gachireai_image_allowed_families', array( self::FAMILY_SIMPLE ) ) );
+	}
+	public static function default_family(): string {
+		return (string) apply_filters( 'gachireai_image_default_family', self::FAMILY_SIMPLE );
+	}
+	public static function restricted_choice_label(): string {
+		return (string) apply_filters( 'gachireai_image_restricted_choice_label', '' );
+	}
+	public static function effective_style( string $style ): string {
+		$default = self::default_effective_style( $style );
+		return (string) apply_filters( 'gachireai_image_effective_style', $default, $style );
+	}
+	private static function default_effective_style( string $style ): string {
 		if ( self::STYLE_CUSTOM === $style ) {
-			return '';
+			return self::STYLE_SIMPLE_SOLID;
 		}
-		if ( isset( self::STYLES[ $style ] ) ) {
-			return '';
-		}
-		$prompt = Image_Clients::catalog( 'style_prompt', array( $style ), '' );
-		return is_string( $prompt ) ? $prompt : '';
+		return self::FAMILY_SIMPLE === self::family_of( $style )
+			? $style
+			: self::STYLE_SIMPLE_SOLID;
 	}
 }

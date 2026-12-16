@@ -112,7 +112,15 @@ final class Api_Affiliate extends Screen
 		if (self::KEY_LLM === $key) {
 			return $this->finish_save($key, $this->save_llm_form());
 		}
-		$extra = apply_filters('gachireai_api_extra_save', null, $key, $this);
+		$extra_context = array(
+			'posted'          => $this->posted($key),
+			'form'            => $this->form($key),
+			'use_common'      => $this->use_common,
+			'record_verified' => function (string $group, bool $connected, Settings $settings): void {
+				$this->record_verified($group, $connected, $settings);
+			},
+		);
+		$extra = apply_filters('gachireai_api_extra_save', null, $key, $this, $extra_context);
 		if (null !== $extra) {
 			return $this->finish_save($key, (array) $extra);
 		}
@@ -856,11 +864,9 @@ final class Api_Affiliate extends Screen
 		$settings = new Settings();
 		$ec_options  = array();
 		$ec_disabled = array();
-		foreach ( Rules::ec_options() as $slug => $label ) {
-			if ( ! Rules::ec_allowed( $slug ) ) {
-				$ec_disabled[] = $slug;
-				continue;
-			}
+		$ec_labels = Rules::ec_options();
+		foreach ( Rules::ecs() as $slug ) {
+			$label = (string) ( $ec_labels[ $slug ] ?? $slug );
 			$state = Product_Selector::availability_of($slug, $settings);
 			if (Product_Selector::AVAILABILITY_READY === $state) {
 				$ec_options[$slug] = $label;
@@ -959,26 +965,6 @@ final class Api_Affiliate extends Screen
 	private function form(string $key): Form
 	{
 		return new Form($this->definitions($key));
-	}
-	public function extra_posted(string $key): array
-	{
-		return $this->posted($key);
-	}
-	public function extra_form(string $key): Form
-	{
-		return $this->form($key);
-	}
-	public function extra_use_common(): bool
-	{
-		return $this->use_common;
-	}
-	public function extra_finish_save(string $key, array $result): array
-	{
-		return $this->finish_save($key, $result);
-	}
-	public function extra_record_verified(string $group, bool $connected, Settings $settings): void
-	{
-		$this->record_verified($group, $connected, $settings);
 	}
 	public function ajax_save_extra(string $key): void
 	{

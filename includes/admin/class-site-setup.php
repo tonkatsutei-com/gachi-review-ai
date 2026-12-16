@@ -15,13 +15,10 @@ use Tonkatsutei\Gachi_Review_AI\Image\Font_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Manager;
 use Tonkatsutei\Gachi_Review_AI\Image\Font_Preview;
 use Tonkatsutei\Gachi_Review_AI\Image\Image_Catalog;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Image\Profile;
 use Tonkatsutei\Gachi_Review_AI\Image\Simple_Image;
 use Tonkatsutei\Gachi_Review_AI\Image\Top_Eyecatch;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Llm\Keyword_Proposer;
-use Tonkatsutei\Gachi_Review_AI\Llm\Style_Proposer;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
@@ -87,19 +84,16 @@ final class Site_Setup extends Screen {
 	private const TARGET_PERSONA_KEYS = array( 'attributes', 'worries', 'wants', 'knowledge_level', 'search_flow', 'purchase_behavior' );
 	public const ACTION_ELEMENTS = 'save_site_elements';
 	public const ACTION_SITE_IMAGES = 'save_site_images';
-	private const NONCE_ACTION_SITE_IMAGES = 'gachireai_save_site_images';
+	public const NONCE_ACTION_SITE_IMAGES = 'gachireai_save_site_images';
 	public const AJAX_ACTION_SAVE_SITE_IMAGES = 'gachireai_save_site_images';
-	public const AJAX_ACTION_PROPOSE_STYLE = 'gachireai_propose_image_style';
-	private const GENERATE_STYLE_FIELD = 'gachireai_propose_image_style';
 	private const SITE_IMAGES_SAVED_ARG = 'gachireai_site_images_saved';
 	private const SITE_IMAGES_GENERATED_ARG = 'gachireai_site_images_generated';
 	private const SITE_IMAGES_NOTICE_TRANSIENT_PREFIX = 'gachireai_site_images_notice_';
-	private const STYLE_EN_PREVIEW_TRANSIENT_PREFIX = 'gachireai_style_en_preview_';
 	private const NONCE_ACTION_ELEMENTS = 'gachireai_save_site_elements';
 	private const ELEMENTS_KEY = 'site_elements';
 	private const SITE_IMAGES_KEY = 'site_images';
 	private const TOP_EYECATCH_KEY = 'top_eyecatch';
-	private const IMAGE_KEY = 'image';
+	public const IMAGE_KEY = 'image';
 	private const GENERATE_ALL_FIELD = 'gachireai_generate_all';
 	private const REFLECTED_ARG = 'gachireai_reflected';
 	private const ELEMENTS_GENERATED_ARG = 'gachireai_elements_generated';
@@ -928,18 +922,17 @@ final class Site_Setup extends Screen {
 		}
 		$settings = new Settings();
 		$current  = $settings->image();
-		$form     = new Form(
-			array(
-				'style_family' => $this->site_image_style_family_definition(),
-				'style'        => $this->site_image_style_sub_definition(),
-				'style_text'   => $this->site_image_style_text_definition(),
-				'top_hero'     => $this->site_image_top_hero_definition(),
-				'ogp'          => $this->site_image_ogp_definition(),
-				'font'         => $this->site_image_font_definition(),
-				'font_weight'  => $this->site_image_font_weight_definition(),
-			)
+		$definitions = array(
+			'style_family' => $this->site_image_style_family_definition(),
+			'style'        => $this->site_image_style_sub_definition(),
+			'top_hero'     => $this->site_image_top_hero_definition(),
+			'ogp'          => $this->site_image_ogp_definition(),
+			'font'         => $this->site_image_font_definition(),
+			'font_weight'  => $this->site_image_font_weight_definition(),
 		);
-		$clean    = $form->sanitize( $raw, $current );
+		$definitions = (array) apply_filters( 'gachireai_site_image_definitions', $definitions );
+		$form        = new Form( $definitions );
+		$clean       = $form->sanitize( $raw, $current );
 		$current['top_hero'] = (string) ( $clean['top_hero'] ?? Settings::TOP_HERO_IMAGE_ONLY );
 		$current['ogp']      = (string) ( $clean['ogp'] ?? '' );
 		if ( array_key_exists( 'style_family', $raw ) || array_key_exists( 'style', $raw ) || array_key_exists( 'style_text', $raw ) ) {
@@ -1115,18 +1108,12 @@ final class Site_Setup extends Screen {
 			);
 		}
 	}
-	private function image_available(): bool {
-		$settings = new Settings();
-		return Image_Clients::manager_available( $settings->image(), $settings );
-	}
 	private function image_generate_state(): array {
-		$settings     = new Settings();
-		$image        = $settings->image();
-		$effective    = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
-		$simple       = Image_Catalog::is_simple_style( $effective );
-		$available = $simple
-			? Simple_Image::is_available()
-			: ( $this->image_available() && Rules::image_generation_enabled() );
+		$settings  = new Settings();
+		$image     = $settings->image();
+		$effective = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
+		$simple    = Image_Catalog::is_simple_style( $effective );
+		$available = (bool) apply_filters( 'gachireai_image_available', Simple_Image::is_available(), $image, $settings );
 		return array(
 			'simple'    => $simple,
 			'available' => $available,
@@ -2064,26 +2051,16 @@ final class Site_Setup extends Screen {
 	private function site_image_style_models( array $overrides = array() ): array {
 		$settings = new Settings();
 		$image    = $settings->image();
-		$text     = isset( $overrides['style_text'] ) && is_scalar( $overrides['style_text'] )
-			? (string) $overrides['style_text']
-			: (string) ( $image['style_text'] ?? '' );
-		$form        = new Form( array( 'style_text' => $this->site_image_style_text_definition() ) );
-		$text_fields = $form->build_list(
-			array( 'style_text' => $text ),
-			array( 'style_text' ),
-			self::IMAGE_KEY,
-			array( 'style_text' => array( 'field_header_buttons' => array( $this->propose_style_button() ) ) )
+		$models   = array( $this->site_image_style_picker_model( $overrides ) );
+		return array_merge(
+			$models,
+			(array) apply_filters( 'gachireai_site_image_style_models', array(), $overrides, $image )
 		);
-		foreach ( array_keys( $text_fields ) as $index ) {
-			$text_fields[ $index ]['el_is_field'] = true;
-		}
-		return array_merge( array( $this->site_image_style_picker_model( $overrides ) ), $text_fields );
 	}
 	private function site_image_style_picker_model( array $overrides = array() ): array {
-		$is_pro   = Rules::custom_style_enabled();
 		$settings = new Settings();
 		$image    = $settings->image();
-		$effective = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$effective = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
 		$family    = isset( $overrides['style_family'] ) && is_scalar( $overrides['style_family'] )
 			? (string) $overrides['style_family']
 			: Image_Catalog::family_of( $effective );
@@ -2099,13 +2076,13 @@ final class Site_Setup extends Screen {
 				$style_sub = $cat;
 			}
 		}
-		$restriction = Rules::restricted_choice_label();
-		$allowed     = Rules::image_families();
+		$restriction = Image_Catalog::restricted_choice_label();
+		$allowed     = Image_Catalog::allowed_families();
 		$families    = Image_Catalog::families();
 		$family_options = array();
-		foreach ( Rules::image_families_for_ui() as $slug ) {
+		foreach ( $families as $slug => $label ) {
 			$slug  = (string) $slug;
-			$label = (string) ( $families[ $slug ] ?? '' );
+			$label = (string) $label;
 			$disabled     = ! in_array( $slug, $allowed, true );
 			$option_label = (string) $label;
 			if ( $disabled && '' !== $restriction ) {
@@ -2118,16 +2095,7 @@ final class Site_Setup extends Screen {
 				'disabled' => $disabled,
 			);
 		}
-		if ( Rules::show_custom_style_option() ) {
-			$custom_disabled = ! $is_pro;
-			$custom_label    = Rules::custom_style_label();
-			$family_options[] = array(
-				'value'    => esc_attr( Image_Catalog::STYLE_CUSTOM ),
-				'label'    => esc_html( $custom_label ),
-				'selected' => Image_Catalog::STYLE_CUSTOM === $family,
-				'disabled' => $custom_disabled,
-			);
-		}
+		$family_options = (array) apply_filters( 'gachireai_image_style_picker_family_options', $family_options, $family );
 		$cat_of       = array();
 		$cat_label_of = array();
 		foreach ( Image_Catalog::simple_categories() as $cat => $cat_def ) {
@@ -2169,7 +2137,7 @@ final class Site_Setup extends Screen {
 			'el_is_favicon'      => false,
 			'el_is_font'         => false,
 			'label'              => esc_html__( '生成する画風', GACHIREAI_TEXT_DOMAIN ),
-			'description'        => esc_html( $this->site_image_style_description( $is_pro ) ),
+			'description'        => esc_html( $this->site_image_style_description() ),
 			'family_name'        => esc_attr( self::IMAGE_KEY . '[style_family]' ),
 			'style_name'         => esc_attr( self::IMAGE_KEY . '[style]' ),
 			'family_options'     => $family_options,
@@ -2177,15 +2145,9 @@ final class Site_Setup extends Screen {
 			'style_template'     => $style_template,
 		);
 	}
-	private function site_image_style_description( bool $is_pro ): string {
+	private function site_image_style_description(): string {
 		$base = __( 'サイト全体でトーン＆マナーを統一します。左の系統を選ぶと、右の画風の選択肢が切り替わります。', GACHIREAI_TEXT_DOMAIN );
-		if ( ! $is_pro ) {
-			$note = Rules::custom_style_promo_note();
-			if ( '' !== $note ) {
-				$base .= ' ' . $note;
-			}
-		}
-		return $base;
+		return (string) apply_filters( 'gachireai_image_style_picker_description', $base );
 	}
 	private function top_eyecatch_model( array $site_images ): array {
 		$value = isset( $site_images[ self::TOP_EYECATCH_KEY ] ) && is_scalar( $site_images[ self::TOP_EYECATCH_KEY ] )
@@ -2548,24 +2510,13 @@ final class Site_Setup extends Screen {
 		);
 	}
 	private function resolve_posted_image_style( array $current, array $clean ): array {
+		$default  = fn(): array => $this->resolve_standard_image_style( $current, $clean );
+		$resolver = apply_filters( 'gachireai_image_style_resolver', $default, $current, $clean );
+		return (array) ( is_callable( $resolver ) ? $resolver() : $default() );
+	}
+	private function resolve_standard_image_style( array $current, array $clean ): array {
 		$family = (string) ( $clean['style_family'] ?? '' );
 		$style  = (string) ( $clean['style'] ?? '' );
-		$text   = (string) ( $clean['style_text'] ?? '' );
-		if ( Image_Catalog::STYLE_CUSTOM === $family && Rules::custom_style_enabled() ) {
-			$previous_en  = (string) ( $current['style_text_en'] ?? '' );
-			$previous_src = (string) ( $current['style_text_src'] ?? '' );
-			$reuse = ( '' !== trim( $previous_en ) && $text === $previous_src );
-			$current['style']         = Image_Catalog::STYLE_CUSTOM;
-			$current['style_text']    = $text;
-			$current['style_text_en'] = $this->translate_style_text(
-				$text,
-				$reuse ? $previous_en : '',
-				$reuse ? $text : ''
-			);
-			$has_japanese = 1 === preg_match( '/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]/u', $text );
-			$current['style_text_src'] = ( ! $has_japanese || $current['style_text_en'] !== $text ) ? $text : '';
-			return $current;
-		}
 		$families = Image_Catalog::families();
 		if ( '' !== $family && isset( $families[ $family ] ) ) {
 			$allowed = Image_Catalog::styles_in_family( $family );
@@ -2573,126 +2524,29 @@ final class Site_Setup extends Screen {
 				? $style
 				: Image_Catalog::default_style( $family );
 		}
-		$current['style_text'] = $text;
+		$current['style_text'] = (string) ( $clean['style_text'] ?? ( $current['style_text'] ?? '' ) );
 		return $current;
 	}
-	private function translate_style_text( string $text, string $current_en, string $current_text ): string {
-		$text = trim( $text );
-		if ( '' === $text ) {
-			return '';
-		}
-		if ( $text === $current_text && '' !== trim( $current_en ) ) {
-			return $current_en;
-		}
-		if ( 1 !== preg_match( '/[\x{3040}-\x{30FF}\x{4E00}-\x{9FFF}\x{FF00}-\x{FFEF}]/u', $text ) ) {
-			return $text;
-		}
-		$cache_key = self::STYLE_EN_PREVIEW_TRANSIENT_PREFIX . get_current_user_id() . '_' . get_current_blog_id();
-		$cached    = get_transient( $cache_key );
-		if ( is_array( $cached ) && (string) ( $cached['src'] ?? '' ) === $text && '' !== trim( (string) ( $cached['en'] ?? '' ) ) ) {
-			return (string) $cached['en'];
-		}
-		try {
-			$en = ( new Style_Proposer() )->to_english( $text );
-		} catch ( \Throwable $e ) {
-			return $text;
-		}
-		if ( '' !== $en && $en !== $text ) {
-			set_transient( $cache_key, array( 'src' => $text, 'en' => $en ), HOUR_IN_SECONDS );
-		}
-		return $en;
-	}
-	private function propose_style_button(): array {
-		$available = ( new Style_Proposer() )->is_available();
-		$is_pro    = Rules::custom_style_enabled();
-		$disabled  = ! $available || ! $is_pro;
-		if ( ! $is_pro ) {
-			$title = Rules::custom_style_unavailable_message();
-		} elseif ( ! $available ) {
-			$title = Style_Proposer::unavailable_message();
-		} else {
-			$title = __( "画風（タッチ・技法・画材）の指定文を、毎回異なる系統から提案します。\n入力欄へ入るだけで、保存するまでデータベースに反映されません。", GACHIREAI_TEXT_DOMAIN );
-		}
-		return array(
-			'btn_name'     => esc_attr( self::GENERATE_STYLE_FIELD ),
-			'btn_value'    => '1',
-			'btn_label'    => esc_html__( 'AI提案', GACHIREAI_TEXT_DOMAIN ),
-			'btn_disabled' => $disabled,
-			'btn_title'    => esc_attr( $title ),
-			'btn_action'   => esc_attr( self::AJAX_ACTION_PROPOSE_STYLE ),
-			'button_icon'  => 'robot',
-		);
-	}
-	public function ajax_propose_style(): void {
-		$this->guard_ajax( self::NONCE_ACTION_SITE_IMAGES );
-		$raw  = $this->posted_array( self::IMAGE_KEY );
-		$text = is_array( $raw ) && isset( $raw['style_text'] )
-			? sanitize_textarea_field( (string) $raw['style_text'] )
-			: '';
-		$keep = array(
-			'style_family' => Image_Catalog::STYLE_CUSTOM,
-			'style_text'   => $text,
-		);
-		if ( ! Rules::custom_style_enabled() ) {
-			$this->send_form_html(
-				fn(): string => $this->render_site_images_form(
-					array(),
-					$keep,
-					array( 'style' => array( $this->message( 'error', esc_html( Rules::custom_style_unavailable_message() ) ) ) )
-				)
-			);
-			return;
-		}
-		try {
-			$proposal = ( new Style_Proposer() )->propose();
-		} catch ( \Throwable $e ) {
-			$this->send_form_html(
-				fn(): string => $this->render_site_images_form(
-					array(),
-					$keep,
-					array( 'style' => array( $this->message( 'error', esc_html( $e->getMessage() ) ) ) )
-				)
-			);
-			return;
-		}
-		$this->send_form_html(
-			fn(): string => $this->render_site_images_form(
-				array(),
-				array(
-					'style_family' => Image_Catalog::STYLE_CUSTOM,
-					'style_text'   => $proposal,
-				),
-				array( 'style' => array( $this->message( 'success', esc_html__( '画風の候補を入力欄へ入れました。内容を確認して「保存」を押してください。', GACHIREAI_TEXT_DOMAIN ) ) ) )
-			)
-		);
-	}
 	private function site_image_style_family_definition(): array {
-		$is_pro = Rules::custom_style_enabled();
 		$options = Image_Catalog::families();
-		$options[ Image_Catalog::STYLE_CUSTOM ] = __( '自由設定（自由記述）', GACHIREAI_TEXT_DOMAIN );
-		$description = __( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風を次の行で選べます。', GACHIREAI_TEXT_DOMAIN );
-		if ( ! $is_pro ) {
-			$note = Rules::custom_style_promo_note();
-			if ( '' !== $note ) {
-				$description .= ' ' . $note;
-			}
-		}
-		$allowed  = Rules::image_families();
+		$description = (string) apply_filters(
+			'gachireai_image_style_description',
+			__( 'サイト全体でトーン＆マナーを統一します。系統を選ぶと、その系統内の画風を次の行で選べます。', GACHIREAI_TEXT_DOMAIN )
+		);
+		$allowed  = Image_Catalog::allowed_families();
 		$disabled = array();
 		foreach ( array_keys( Image_Catalog::families() ) as $slug ) {
 			if ( ! in_array( (string) $slug, $allowed, true ) ) {
 				$disabled[] = (string) $slug;
 			}
 		}
-		if ( ! $is_pro ) {
-			$disabled[] = Image_Catalog::STYLE_CUSTOM;
-		}
-		$default = Rules::default_image_family();
+		$options  = (array) apply_filters( 'gachireai_image_style_family_options', $options );
+		$disabled = (array) apply_filters( 'gachireai_image_style_family_disabled', $disabled );
 		return array(
 			'label'       => __( 'サイト全体の画風', GACHIREAI_TEXT_DOMAIN ),
 			'type'        => 'radio',
 			'options'     => $options,
-			'default'     => $default,
+			'default'     => Image_Catalog::default_family(),
 			'disabled'    => $disabled,
 			'driver'      => 'style_family',
 			'description' => $description,
@@ -2715,20 +2569,6 @@ final class Site_Setup extends Screen {
 				'values' => array_keys( Image_Catalog::families() ),
 			),
 			'description'    => __( '選んだ系統の中で使う画風です。系統を変えると、その系統の先頭の画風が選ばれます。', GACHIREAI_TEXT_DOMAIN ),
-		);
-	}
-	private function site_image_style_text_definition(): array {
-		$is_pro = Rules::custom_style_enabled();
-		return array(
-			'label'          => __( '画風の自由記述', GACHIREAI_TEXT_DOMAIN ),
-			'type'           => 'textarea',
-			'rows'           => 3,
-			'row_depends'    => array(
-				'on'     => 'style_family',
-				'values' => array( Image_Catalog::STYLE_CUSTOM ),
-			),
-			'field_disabled' => ! $is_pro,
-			'description'    => __( "「自由設定」を選んだときに、画風を日本語で記述します（例: やわらかい水彩タッチ、油彩の厚塗り、印象派風、明るい色合い）。\n保存時に英語へ変換して画像生成に使います。文章生成AIの設定が必要です。\nAIに指示できるのは画風（タッチ・技法・画材）だけで、小物・モチーフ・被写体などは無視されます。特定の作品名・キャラクター名は避け、技法・タッチの言葉で記述してください。", GACHIREAI_TEXT_DOMAIN ),
 		);
 	}
 	private function site_image_font_definition(): array {

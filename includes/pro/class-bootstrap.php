@@ -2,10 +2,6 @@
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Pro;
 use Tonkatsutei\Gachi_Review_AI\Admin\Api_Affiliate;
-use Tonkatsutei\Gachi_Review_AI\Article\Publish_Clients;
-use Tonkatsutei\Gachi_Review_AI\Activator;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Api_Affiliate_Extra;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Auto_Post_Settings;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Dialogue_Settings;
@@ -18,19 +14,16 @@ use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
 use Tonkatsutei\Gachi_Review_AI\Pro\Affiliate\Extension_Points as Affiliate_Extension_Points;
 use Tonkatsutei\Gachi_Review_AI\Pro\Article\Article_Types;
 use Tonkatsutei\Gachi_Review_AI\Pro\Article\Dialogue_Feature;
-use Tonkatsutei\Gachi_Review_AI\Pro\Image\Catalog as Image_Catalog_Pro;
-use Tonkatsutei\Gachi_Review_AI\Pro\Image\Manager as Image_Manager;
-use Tonkatsutei\Gachi_Review_AI\Pro\Image\Renderer as Image_Renderer;
-use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Gateway_Client as Llm_Gateway_Client;
-use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Gateway_Provider as Llm_Gateway_Provider;
-use Tonkatsutei\Gachi_Review_AI\Pro\Llm\judge_client;
-use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Jev_Judger;
+use Tonkatsutei\Gachi_Review_AI\Pro\Image\Extension_Points as Image_Extension_Points;
+use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Extension_Points as Llm_Extension_Points;
 use Tonkatsutei\Gachi_Review_AI\Pro\Auto_Post\Auto_Post_Scheduler;
 use Tonkatsutei\Gachi_Review_AI\Article\Retention_Cleaner;
 use Tonkatsutei\Gachi_Review_AI\License\Status;
 use Tonkatsutei\Gachi_Review_AI\License\Store as License_Store;
 use Tonkatsutei\Gachi_Review_AI\Multisite;
+use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Network_Notice;
 use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Network_Setup;
+use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Site_Activator;
 use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Sitemap;
 use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Sister_Sites;
 use Tonkatsutei\Gachi_Review_AI\Pro\Plugin_Hooks\Update_Checker;
@@ -53,7 +46,7 @@ final class Bootstrap {
 		add_action( 'gachireai_common_dashboard_top', array( License_Settings::class, 'render_form' ) );
 		add_action( 'gachireai_common_settings_top', array( Scraping_Legend::class, 'render_common' ) );
 		self::register_sibling_integrations();
-		Publish_Clients::register( 'publisher', Auto_Post_Scheduler::class );
+		add_filter( 'gachireai_publish_handlers', array( __CLASS__, 'publish_handlers' ) );
 		foreach ( Api_Affiliate_Extra::ajax_actions() as $extra_key => $ajax_action ) {
 			add_action(
 				'wp_ajax_' . $ajax_action,
@@ -62,19 +55,14 @@ final class Bootstrap {
 				}
 			);
 		}
-		Image_Clients::register( Image_Clients::ROLE_CATALOG, Image_Catalog_Pro::class );
-		Image_Clients::register( Image_Clients::ROLE_RENDERER, Image_Renderer::class );
-		Image_Clients::register( Image_Clients::ROLE_MANAGER, Image_Manager::class );
-		Llm_Clients::register( Llm_Clients::ROLE_GATEWAY_CLIENT, Llm_Gateway_Client::class );
-		Llm_Clients::register( Llm_Clients::ROLE_GATEWAY_PROVIDER, Llm_Gateway_Provider::class );
-		Llm_Clients::register( Llm_Clients::ROLE_JUDGE_CLIENT, judge_client::class );
-		Llm_Clients::register( Llm_Clients::ROLE_JUDGE_RUNNER, Jev_Judger::class );
+		Image_Extension_Points::register();
+		Llm_Extension_Points::register();
 		if ( is_multisite() ) {
-			add_action( 'wp_initialize_site', array( Activator::class, 'activate_new_site' ) );
+			add_action( 'wp_initialize_site', array( Site_Activator::class, 'activate_new_site' ) );
 			add_action( 'admin_init', array( Network_Setup::class, 'maybe_network_activate_recorded_plugins' ) );
 		}
-		if ( Multisite::should_show_network_notice() ) {
-			add_action( 'network_admin_notices', array( Multisite::class, 'render_network_notice' ) );
+		if ( Network_Notice::should_show() ) {
+			add_action( 'network_admin_notices', array( Network_Notice::class, 'render' ) );
 		}
 		add_action( 'admin_init', array( Status::class, 'maybe_refresh' ) );
 		if ( is_admin() ) {
@@ -94,7 +82,7 @@ final class Bootstrap {
 			Auto_Post_Settings::register_hooks();
 		}
 		Auto_Post_Scheduler::apply_cron_runtime();
-		add_action( 'admin_init', array( Activator::class, 'migrate_scraping_overrides' ) );
+		add_action( 'admin_init', array( \Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Providers::class, 'migrate_scraping_overrides' ) );
 		Auto_Post_Scheduler::register_hooks();
 		add_action( 'admin_init', array( Auto_Post_Scheduler::class, 'sync' ) );
 		Retention_Cleaner::register_hooks();
@@ -102,6 +90,10 @@ final class Bootstrap {
 		Sister_Sites::register();
 		Sitemap::register();
 		Update_Checker::register();
+	}
+	public static function publish_handlers( array $handlers ): array {
+		$handlers[] = array( Auto_Post_Scheduler::class, 'publish' );
+		return $handlers;
 	}
 	private static function define_gateway_constants(): void {
 		$base = 'https://tonkatsutei.com/tools_api/gachi-review-ai/';

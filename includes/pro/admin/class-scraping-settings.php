@@ -11,6 +11,7 @@ use Tonkatsutei\Gachi_Review_AI\Admin\Screen;
 use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Connection_Tester;
+use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Overrides;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Service_Catalog;
 use Tonkatsutei\Gachi_Review_AI\Pro\Scraping\Store;
 use Tonkatsutei\Gachi_Review_AI\Settings;
@@ -75,6 +76,17 @@ final class Scraping_Settings extends Screen {
 		$this->record_setting_save( __( 'スクレイピング', GACHIREAI_TEXT_DOMAIN ) );
 		$this->redirect( $service, $result['ok'] ? '1' : '0' );
 	}
+	private function apply_scraping_switch( string $service_id ): bool {
+		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( ! is_multisite() || ! in_array( $service_id, $services, true ) ) {
+			return false;
+		}
+		$key = 'scraping_' . $service_id;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（各画面の保存処理）で検証済み。
+		$common = isset( $_POST['common'] ) && is_array( $_POST['common'] ) ? (array) wp_unslash( $_POST['common'] ) : array();
+		Overrides::set_override( $service_id, empty( $common[ $key ] ) );
+		return Overrides::uses_common( $service_id );
+	}
 	private function redirect( string $service, string $result ): void {
 		$url = Tabs::url(
 			Tabs::TAB_SCRAPING,
@@ -107,7 +119,7 @@ final class Scraping_Settings extends Screen {
 		$sections = array();
 		foreach ( Service_Catalog::all() as $id => $definition ) {
 			$copy_key   = 'scraping_' . $id;
-			$use_common = is_multisite() && $site->uses_common_scraping( $id );
+			$use_common = is_multisite() && Overrides::uses_common( $id );
 			$pending    = $this->has_pending_copy( $copy_key );
 			$source = ( $use_common || $pending ) ? $common_rows : $site_rows;
 			$row    = isset( $source[ $id ] ) && is_array( $source[ $id ] ) ? $source[ $id ] : array();

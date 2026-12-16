@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 final class Card_Settings {
@@ -33,24 +32,17 @@ final class Card_Settings {
 			? (string) $raw[ self::KEY_PATTERN ]
 			: '';
 		$pattern = Box_Renderer::normalize_pattern( $pattern );
-		if ( ! Rules::card_pattern_allowed( $pattern ) ) {
-			$pattern = Box_Renderer::DEFAULT_PATTERN;
-		}
 		return array(
 			self::KEY_PATTERN => $pattern,
 		);
 	}
 	public static function pattern( Settings $settings ): string {
 		$card = self::card( $settings );
-		$pattern = Box_Renderer::normalize_pattern(
+		return Box_Renderer::normalize_pattern(
 			isset( $card[ self::KEY_PATTERN ] ) && is_scalar( $card[ self::KEY_PATTERN ] )
 				? (string) $card[ self::KEY_PATTERN ]
 				: ''
 		);
-		if ( ! Rules::card_pattern_allowed( $pattern ) ) {
-			$pattern = Box_Renderer::DEFAULT_PATTERN;
-		}
-		return $pattern;
 	}
 	public static function position_options(): array {
 		return array(
@@ -81,9 +73,6 @@ final class Card_Settings {
 			}
 		}
 		return $out;
-	}
-	public static function is_cta_position( string $position ): bool {
-		return self::POSITION_AFTER_CONTENT === $position;
 	}
 	public static function toggle_defaults(): array {
 		return array(

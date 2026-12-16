@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\Youtube\YouTube_Collector;
 final class Review_Collector {
@@ -132,9 +131,14 @@ final class Review_Collector {
 				$result = (array) call_user_func( $collector, $result, $context );
 			}
 		}
-		$result['judged'] = ! Llm_Clients::is_available( Llm_Clients::ROLE_JUDGE_CLIENT )
-			? array()
-			: Llm_Clients::judge_pending( $this->settings, $wanted, $started, $name );
+		$result['judged'] = (array) apply_filters(
+			'gachireai_llm_judge_pending',
+			array(),
+			$this->settings,
+			$wanted,
+			$started,
+			$name
+		);
 		return $result;
 	}
 	private function merge( array $result, callable $collect ): array {

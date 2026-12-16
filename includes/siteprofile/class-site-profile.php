@@ -60,10 +60,6 @@ final class Site_Profile {
 		$value = $this->get_field( 'scope', array() );
 		return is_array( $value ) ? $value : array();
 	}
-	public function get_article_styles(): array {
-		$value = $this->get_field( 'article_styles', array() );
-		return is_array( $value ) ? $value : array();
-	}
 	public function get_site_elements(): array {
 		$value = $this->get_field( 'site_elements', array() );
 		return is_array( $value ) ? $value : array();

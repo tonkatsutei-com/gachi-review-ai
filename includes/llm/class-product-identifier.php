@@ -7,9 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Product_Identifier {
-	public const KEYS = array( 'is_product_review', 'brand', 'product_name', 'model_number', 'confidence' );
 	public const EXTRACT_KEYS = array( 'brand', 'product_name', 'model_number', 'jan_code', 'is_generic' );
-	private const MAX_SELFTEXT = 3000;
 	private const MAX_EXTRACT_TEXT = 2000;
 	private array $llm;
 	public function __construct( ?Settings $settings = null ) {
@@ -21,19 +19,6 @@ final class Product_Identifier {
 	}
 	public static function unavailable_message(): string {
 		return __( 'API キーが未設定のため商品の特定は使えません。「AI設定」タブで LLM の API キーを保存すると有効になります。', GACHIREAI_TEXT_DOMAIN );
-	}
-	public function identify( string $title, string $selftext = '' ): array {
-		if ( ! $this->is_available() ) {
-			throw new \RuntimeException( esc_html( self::unavailable_message() ) );
-		}
-		$provider = Manager::provider( $this->llm );
-		$data     = Manager::generate_json(
-			$provider,
-			self::system_prompt(),
-			self::user_prompt( $title, $selftext ),
-			array( 'temperature' => 0.2 )
-		);
-		return self::normalize( $data );
 	}
 	public function extract_product( string $item_name, string $item_caption = '', string $item_detail = '' ): array {
 		if ( ! $this->is_available() ) {
@@ -109,53 +94,6 @@ final class Product_Identifier {
 		}
 		return (bool) $value;
 	}
-	private static function system_prompt(): string {
-		return implode(
-			"\n",
-			array(
-				'あなたは投稿から「レビュー対象の商品」を特定するアシスタントです。',
-				'投稿が単一の商品のレビューかどうかを判定し、レビュー対象の商品を特定してください。',
-				'必ず次のキーだけを持つ JSON オブジェクトを返してください: ' . implode( ', ', self::KEYS ),
-				'is_product_review: 単一の商品のレビュー（使用感・評価）なら true。質問・雑談・比較（A vs B）・複数商品の紹介・商品と無関係なら false。',
-				'brand: ブランド名（例: Apple, Canon, Sony, Keychron）。不明なら空文字。',
-				'product_name: 一般的な商品名（ブランド名を含める。例: Apple Watch SE 2 / Canon PowerShot G5 X / Keychron V1）。不明なら空文字。',
-				'model_number: 型番・型名（例: SE2 / G5X / CDP-302 / V1）。不明なら空文字。',
-				'confidence: 特定の確信度（0.0〜1.0 の数値）。',
-				'投稿から読み取れる情報だけで特定し、推測で別の商品名を作らないでください。',
-				'商品名は原語のまま（例: Canon PowerShot G5 X）返してください。日本語に訳さないでください。',
-			)
-		);
-	}
-	private static function user_prompt( string $title, string $selftext ): string {
-		$body = trim( $selftext );
-		if ( mb_strlen( $body ) > self::MAX_SELFTEXT ) {
-			$body = mb_substr( $body, 0, self::MAX_SELFTEXT ) . '…';
-		}
-		return implode(
-			"\n",
-			array(
-				'次の投稿を分析してください。',
-				'',
-				'タイトル: ' . trim( $title ),
-				'',
-				'本文:',
-				'' === $body ? '(本文なし)' : $body,
-			)
-		);
-	}
-	private static function normalize( array $data ): array {
-		$review = $data['is_product_review'] ?? false;
-		if ( is_string( $review ) ) {
-			$review = in_array( strtolower( trim( $review ) ), array( 'true', '1', 'yes', 'y', 'はい' ), true );
-		}
-		return array(
-			'is_product_review' => (bool) $review,
-			'brand'             => self::clean_text( $data['brand'] ?? '' ),
-			'product_name'      => self::clean_text( $data['product_name'] ?? '' ),
-			'model_number'      => self::clean_text( $data['model_number'] ?? '' ),
-			'confidence'        => self::clean_confidence( $data['confidence'] ?? 0 ),
-		);
-	}
 	private static function clean_text( $value ): string {
 		if ( is_array( $value ) ) {
 			$value = implode( "\n", array_filter( array_map( 'strval', $value ), 'strlen' ) );
@@ -168,17 +106,5 @@ final class Product_Identifier {
 			return '';
 		}
 		return $text;
-	}
-	private static function clean_confidence( $value ): float {
-		if ( is_string( $value ) ) {
-			$value = (float) str_replace( '%', '', trim( $value ) );
-			if ( $value > 1.0 ) {
-				$value /= 100.0;
-			}
-		}
-		if ( ! is_numeric( $value ) ) {
-			return 0.0;
-		}
-		return max( 0.0, min( 1.0, (float) $value ) );
 	}
 }

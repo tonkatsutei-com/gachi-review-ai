@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
-use Tonkatsutei\Gachi_Review_AI\Template\Php_Renderer;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -16,35 +14,8 @@ final class Multisite {
 		}
 		return self::main_site_id() === get_current_blog_id();
 	}
-	public static function should_show_network_notice(): bool {
-		return is_multisite() && ! self::allows_multisite();
-	}
-	public static function render_network_notice(): void {
-		if ( ! self::should_show_network_notice() ) {
-			return;
-		}
-		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_network' ) ) {
-			return;
-		}
-		$text = Rules::multisite_notice_text();
-		if ( '' === $text ) {
-			return;
-		}
-		try {
-			$html = ( new Php_Renderer() )->render(
-				'admin/partials/notice',
-				array(
-					'type' => 'warning',
-					'text' => esc_html( $text ),
-				)
-			);
-		} catch ( \RuntimeException $e ) {
-			return;
-		}
-		echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-	}
 	private static function allows_multisite(): bool {
-		return Rules::multisite_enabled();
+		return (bool) apply_filters( 'gachireai_multisite_allowed', false );
 	}
 	public static function is_main_site(): bool {
 		return is_multisite() && self::main_site_id() === get_current_blog_id();

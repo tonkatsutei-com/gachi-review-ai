@@ -2,9 +2,9 @@
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
 use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
+use Tonkatsutei\Gachi_Review_AI\Pro\SiteProfile\Site_Generator_Extra;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Builder;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Create_Progress;
-use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -354,7 +354,7 @@ final class Site_Create extends Screen {
 	private function handle_propose(): void {
 		$user_id = get_current_user_id();
 		try {
-			$themes = ( new Site_Generator() )->propose_themes();
+			$themes = ( new Site_Generator_Extra() )->propose_themes();
 			set_transient( self::THEMES_TRANSIENT . $user_id, $themes, self::TTL );
 		} catch ( \Throwable $e ) {
 			set_transient(

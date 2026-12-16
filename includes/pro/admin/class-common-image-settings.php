@@ -8,8 +8,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Admin\Form;
 use Tonkatsutei\Gachi_Review_AI\Common\Store as Common_Store;
-use Tonkatsutei\Gachi_Review_AI\Image\Image_Clients;
 use Tonkatsutei\Gachi_Review_AI\Pro\Image\Catalog;
+use Tonkatsutei\Gachi_Review_AI\Pro\Image\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Common_Image_Settings {
 	public static function sections(): array {
@@ -36,8 +36,8 @@ final class Common_Image_Settings {
 		$note = '';
 		$type = 'saved';
 		try {
-			$provider = Image_Clients::manager_provider( $prepared['test'], (string) ( $prepared['test']['api_key'] ?? '' ) );
-			$result   = Image_Clients::manager_test( $provider );
+			$provider = Manager::provider( $prepared['test'], (string) ( $prepared['test']['api_key'] ?? '' ) );
+			$result   = Manager::test( $provider );
 			$note     = (string) ( $result['message'] ?? '' );
 			$type     = (string) ( $result['type'] ?? 'saved' );
 		} catch ( \Throwable $e ) {

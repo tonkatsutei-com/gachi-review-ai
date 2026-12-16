@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Pro\Scraping;
-use Tonkatsutei\Gachi_Review_AI\Admin\Screen;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
 use Tonkatsutei\Gachi_Review_AI\Pro\Llm\Source_Selector;
@@ -305,7 +304,7 @@ final class Providers {
 		foreach ( array( 'instance', 'token' ) as $field ) {
 			$overrides[ $field ] = array( 'common_target' => 'mastodon' );
 		}
-		if ( $settings->uses_common( 'mastodon' ) && ! Screen::is_pending_copy( 'mastodon' ) ) {
+		if ( $settings->uses_common( 'mastodon' ) && ! self::is_pending_copy( 'mastodon' ) ) {
 			foreach ( array( 'instance', 'token' ) as $field ) {
 				$overrides[ $field ]['field_disabled'] = true;
 			}
@@ -341,7 +340,7 @@ final class Providers {
 		return ( new Mastodon_Client() )->test( $instance, $token );
 	}
 	public static function partner_rows(): array {
-		$sns_options   = Source_Settings::partner_sns_options();
+		$sns_options   = self::partner_sns_options();
 		$gachi_options = array( 'youtube' => Source_Settings::source_label( 'youtube' ) );
 		foreach ( self::direct_sources() as $source ) {
 			$gachi_options[ $source ] = self::source_label( $source );
@@ -357,7 +356,7 @@ final class Providers {
 				'label'       => '公式ECレビュー取得',
 				'type'        => 'checkbox',
 				'options'     => array( '1' => self::partner_ec_label() ),
-				'normalize'   => array( Source_Settings::class, 'normalize_enabled' ),
+				'normalize'   => array( self::class, 'normalize_enabled' ),
 				'disabled'    => ( ! Status::capabilities()->can_collect_source( 'ec' ) || ! $ec_ready )
 					? array( '1' )
 					: array(),
@@ -551,5 +550,33 @@ final class Providers {
 	}
 	private static function unique( array $values ): array {
 		return array_values( array_unique( array_filter( $values, static fn( string $v ): bool => '' !== trim( $v ) ) ) );
+	}
+	private static function partner_sns_options(): array {
+		$options = array();
+		foreach ( Source_Settings::PARTNER_SNS as $sns ) {
+			$options[ $sns ] = Source_Settings::source_label( $sns );
+		}
+		return $options;
+	}
+	public static function normalize_enabled( $value ): string {
+		return '1' === (string) $value ? '1' : '0';
+	}
+	private static function is_pending_copy( string $key ): bool {
+		$saved = get_transient( 'gachireai_pending_copy_' . get_current_user_id() );
+		return is_array( $saved ) && isset( $saved[ $key ] );
+	}
+	public static function migrate_scraping_overrides(): void {
+		$service_ids = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
+		if ( array() === $service_ids ) {
+			return;
+		}
+		$settings = new Settings();
+		$all      = $settings->all();
+		if ( array_key_exists( 'scraping_overrides', $all ) ) {
+			return;
+		}
+		$legacy    = $all['common_overrides'] ?? null;
+		$used_site = is_array( $legacy ) && in_array( 'scraping', $legacy, true );
+		$settings->set( 'scraping_overrides', $used_site ? $service_ids : array() );
 	}
 }

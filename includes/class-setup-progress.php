@@ -10,9 +10,7 @@ use Tonkatsutei\Gachi_Review_AI\Admin\Tabs;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Connection_Status;
 use Tonkatsutei\Gachi_Review_AI\Affiliate\Ec_Definition;
 use Tonkatsutei\Gachi_Review_AI\Article\Source_Settings;
-use Tonkatsutei\Gachi_Review_AI\Ec\Ec_Review_Use;
 use Tonkatsutei\Gachi_Review_AI\Ec\Product_Selector;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Policy\Policy_Page;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 use Tonkatsutei\Gachi_Review_AI\Top\Top_Page;
@@ -91,12 +89,6 @@ final class Setup_Progress {
 			}
 		}
 		return true;
-	}
-	public function is_ec_basis_complete(): bool {
-		return $this->is_basis_complete();
-	}
-	public function can_auto_post(): bool {
-		return Rules::auto_post_enabled();
 	}
 	private function ai_sections(): array {
 		$settings = $this->settings();
@@ -230,62 +222,27 @@ final class Setup_Progress {
 		return '' !== (string) ( $article['article_type'] ?? '' );
 	}
 	private function review_sections(): array {
-		$sections = array();
-		if ( Rules::review_sections_with_ai() ) {
-			$sections[] = $this->section(
-				__( '掲載数とAIによるレビュー生成', GACHIREAI_TEXT_DOMAIN ),
-				self::MARK_SINGLE,
-				true,
-				'',
-				1,
-				'ai_review'
-			);
-		}
-		if ( Rules::youtube_only_flow() ) {
-			$youtube_on = Source_Settings::can_collect( 'youtube' );
-			$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
-			$sections[] = $this->section(
+		$youtube_on = Source_Settings::can_collect( 'youtube' );
+		$sections = array(
+			$this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP ),
+			$this->section(
 				__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
 				self::MARK_SINGLE,
 				$youtube_on,
 				__( '「レビュー取得元」で YouTube にチェックすること。', GACHIREAI_TEXT_DOMAIN ),
 				1,
 				Source_Settings::PARTNER_GROUP
-			);
-			$sections[] = $this->section(
+			),
+			$this->section(
 				__( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
 				self::MARK_SINGLE,
 				Connection_Status::is_verified( 'youtube' ),
 				__( 'YouTube Data API v3 の API キーを保存し、接続テストに成功すること。', GACHIREAI_TEXT_DOMAIN ),
 				1,
 				'youtube'
-			);
-			return $sections;
-		}
-		$sections[] = $this->section( __( '表示と保持', GACHIREAI_TEXT_DOMAIN ), '', true, '', 1, Source_Settings::GROUP );
-		$review_note = Rules::review_group_note();
-		foreach ( array( 'youtube', 'mastodon' ) as $group ) {
-			if ( Connection_Status::is_revoked( $group, $this->settings() ) ) {
-				$review_note .= ' ' . Connection_Status::revocation_message();
-			}
-		}
-		$sections[] = $this->section(
-			__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
-			self::MARK_ANY,
-			Source_Settings::any_source_enabled() || Rules::review_sources_optional(),
-			$review_note,
-			1,
-			Source_Settings::PARTNER_GROUP
+			),
 		);
-		$sections[] = $this->section(
-			__( 'リライト', GACHIREAI_TEXT_DOMAIN ),
-			'',
-			true,
-			'',
-			1,
-			Ec_Review_Use::GROUP
-		);
-		return $sections;
+		return (array) apply_filters( 'gachireai_progress_review_sections', $sections, $this );
 	}
 	public function tab( string $slug, array $sections ): array {
 		$single_ok = true;
@@ -324,7 +281,7 @@ final class Setup_Progress {
 			'sections'   => $sections,
 		);
 	}
-	private function section( string $label, string $mark, bool $saved, string $note = '', int $span = 1, string $anchor = '' ): array {
+	public function section( string $label, string $mark, bool $saved, string $note = '', int $span = 1, string $anchor = '' ): array {
 		return array(
 			'section_label'  => $label,
 			'section_mark'   => $mark,
@@ -333,10 +290,6 @@ final class Setup_Progress {
 			'section_span'   => max( 1, $span ),
 			'section_anchor' => $anchor,
 		);
-	}
-	private function group_has_value( string $group ): bool {
-		$values = $this->settings()->get( $group, array() );
-		return is_array( $values ) && $this->array_has_value( $values );
 	}
 	private function array_has_value( array $values ): bool {
 		foreach ( $values as $value ) {

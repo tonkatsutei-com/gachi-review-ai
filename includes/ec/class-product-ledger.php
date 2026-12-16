@@ -143,15 +143,6 @@ final class Product_Ledger {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
 		return 0 < (int) $wpdb->query( $wpdb->prepare( $sql, array( self::STATUS_SKIPPED, $id ) ) );
 	}
-	public function mark_excluded( int $id ): bool {
-		global $wpdb;
-		if ( $id <= 0 ) {
-			return false;
-		}
-		$sql = 'UPDATE ' . Activator::table( 'products' ) . ' SET excluded = 1 WHERE id = %d';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は Activator::table() の固定値。
-		return 0 < (int) $wpdb->query( $wpdb->prepare( $sql, array( $id ) ) );
-	}
 	public function is_excluded( array $row ): bool {
 		return 1 === (int) ( $row['excluded'] ?? 0 );
 	}

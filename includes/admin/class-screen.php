@@ -16,9 +16,6 @@ abstract class Screen {
 	private const PENDING_COPY_PREFIX = 'gachireai_pending_copy_';
 	private const PENDING_COPY_TTL = 1800;
 	private ?array $pending_copies_cache = null;
-	public function use_common_mode(): void {
-		$this->common_mode = true;
-	}
 	final protected function common_switch_model( string $key ): array {
 		if ( ! is_multisite() || ! in_array( $key, Settings::COMMON_GROUPS, true ) ) {
 			return array();
@@ -93,18 +90,6 @@ abstract class Screen {
 		);
 		return array( $item );
 	}
-	final protected function apply_scraping_switch( string $service_id ): bool {
-		$services = (array) apply_filters( 'gachireai_scraping_service_ids', array() );
-		if ( ! is_multisite() || ! in_array( $service_id, $services, true ) ) {
-			return false;
-		}
-		$key = 'scraping_' . $service_id;
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（各画面の保存処理）で検証済み。
-		$common = isset( $_POST['common'] ) && is_array( $_POST['common'] ) ? (array) wp_unslash( $_POST['common'] ) : array();
-		$settings = new Settings();
-		$settings->set_scraping_override( $service_id, empty( $common[ $key ] ) );
-		return $settings->uses_common_scraping( $service_id );
-	}
 	private function same_as_common( string $key ): bool {
 		$common = (array) ( new Common_Store() )->get( $key, array() );
 		if ( array() === $common ) {
@@ -156,10 +141,6 @@ abstract class Screen {
 	}
 	final protected function has_pending_copy( string $key ): bool {
 		return isset( $this->pending_copies()[ $key ] );
-	}
-	public static function is_pending_copy( string $key ): bool {
-		$saved = get_transient( self::PENDING_COPY_PREFIX . get_current_user_id() );
-		return is_array( $saved ) && isset( $saved[ $key ] );
 	}
 	final protected function clear_pending_copy( string $key ): void {
 		$list = $this->pending_copies();

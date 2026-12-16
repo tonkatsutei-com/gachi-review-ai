@@ -6,7 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Profile;
 final class Top_Eyecatch {
@@ -20,25 +19,23 @@ final class Top_Eyecatch {
 	}
 	public function is_available(): bool {
 		$image = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
-			return Simple_Image::is_available();
-		}
-		return Image_Clients::manager_available( $image, $this->settings );
+		return (bool) apply_filters( 'gachireai_image_available', Simple_Image::is_available(), $image, $this->settings );
 	}
 	public function generate( ?string $site_name = null, ?string $description = null ): array {
-		$image   = $this->settings->image();
-		if ( Image_Catalog::is_simple_style( Rules::effective_image_style( (string) ( $image['style'] ?? '' ) ) ) ) {
-			return $this->generate_simple( $image, $site_name, $description );
-		}
-		$result = Image_Clients::renderer(
-			'top_eyecatch',
-			array( $this->settings, $this->profile, $site_name, $description, self::WIDTH, self::HEIGHT ),
-			null
+		$image = $this->settings->image();
+		$fallback  = fn(): array => $this->generate_simple( $image, $site_name, $description );
+		$generator = apply_filters(
+			'gachireai_image_render_top_eyecatch',
+			$fallback,
+			$image,
+			$this->settings,
+			$this->profile,
+			$site_name,
+			$description,
+			self::WIDTH,
+			self::HEIGHT
 		);
-		if ( is_array( $result ) ) {
-			return $result;
-		}
-		throw new \RuntimeException( esc_html__( '画像を生成できませんでした。', GACHIREAI_TEXT_DOMAIN ) );
+		return (array) $generator();
 	}
 	private function generate_simple( array $image, ?string $site_name, ?string $description ): array {
 		$elements    = $this->profile->get_site_elements();
@@ -47,7 +44,7 @@ final class Top_Eyecatch {
 		if ( '' === trim( $site_name ) ) {
 			$site_name = (string) get_bloginfo( 'name' );
 		}
-		$style = Rules::effective_image_style( (string) ( $image['style'] ?? '' ) );
+		$style = Image_Catalog::effective_style( (string) ( $image['style'] ?? '' ) );
 		$pattern    = Image_Catalog::pattern_for_category( (string) ( $image['pattern'] ?? '' ), $style );
 		$param_seed = (string) ( $image['pattern_params'] ?? '' );
 		$processed = Simple_Image::eyecatch( $pattern, $param_seed );

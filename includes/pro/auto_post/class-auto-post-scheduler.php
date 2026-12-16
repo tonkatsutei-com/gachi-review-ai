@@ -152,7 +152,7 @@ final class Auto_Post_Scheduler {
 			return;
 		}
 		$progress = new Setup_Progress();
-		if ( $pipeline->is_empty() && ( ! $progress->all_complete() || ! $progress->can_auto_post() ) ) {
+		if ( $pipeline->is_empty() && ( ! $progress->all_complete() || ! Status::capabilities()->can_auto_post() ) ) {
 			self::log_guard_throttled();
 			return;
 		}
@@ -280,7 +280,7 @@ final class Auto_Post_Scheduler {
 		}
 	}
 	public static function publish( int $post_id ): void {
-		if ( ! ( new Setup_Progress() )->can_auto_post() ) {
+		if ( ! Status::capabilities()->can_auto_post() ) {
 			throw new \RuntimeException( esc_html__( '自動公開が許可されていません。', GACHIREAI_TEXT_DOMAIN ) );
 		}
 		$post = get_post( $post_id );
@@ -306,7 +306,7 @@ final class Auto_Post_Scheduler {
 	}
 	private static function execute( string $time ): void {
 		$progress = new Setup_Progress();
-		if ( ! $progress->all_complete() || ! $progress->can_auto_post() ) {
+		if ( ! $progress->all_complete() || ! Status::capabilities()->can_auto_post() ) {
 			Event_Logger::record(
 				Event_Logger::TYPE_GENERATE,
 				Event_Logger::LEVEL_WARN,

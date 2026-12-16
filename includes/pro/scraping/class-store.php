@@ -20,7 +20,7 @@ final class Store {
 		$common_rows = is_array( $common_rows ) ? $common_rows : array();
 		$out = array();
 		foreach ( Service_Catalog::ids() as $id ) {
-			$use_common = null !== $common && $site->uses_common_scraping( $id );
+			$use_common = null !== $common && Overrides::uses_common( $id );
 			$source     = $use_common ? $common_rows : $site_rows;
 			$row        = isset( $source[ $id ] ) && is_array( $source[ $id ] ) ? $source[ $id ] : array();
 			$out[ $id ] = array(
@@ -87,7 +87,7 @@ final class Store {
 	}
 	private static function store_for( string $id ): Settings {
 		$site = new Settings();
-		if ( is_multisite() && $site->uses_common_scraping( $id ) ) {
+		if ( is_multisite() && Overrides::uses_common( $id ) ) {
 			return new Common_Store();
 		}
 		return $site;

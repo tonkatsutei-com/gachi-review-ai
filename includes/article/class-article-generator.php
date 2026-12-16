@@ -19,7 +19,6 @@ use Tonkatsutei\Gachi_Review_AI\Event_Logger;
 use Tonkatsutei\Gachi_Review_AI\Icons;
 use Tonkatsutei\Gachi_Review_AI\Image\Eyecatch;
 use Tonkatsutei\Gachi_Review_AI\Policy\Rules;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
@@ -471,10 +470,13 @@ final class Article_Generator {
 		return __( 'EC で対象商品を選定できませんでした。「レビュー設定」のカテゴリー・キーワードを見直してください。', GACHIREAI_TEXT_DOMAIN );
 	}
 	private function empty_reviews_exception( bool $force, int $excluded = 0, int $used = 0, int $candidates = 0, int $short = 0 ): \RuntimeException {
-		if ( Rules::youtube_only_flow() && ! ( new YouTube_Collector() )->is_available() ) {
-			return new No_Usable_Reviews_Exception(
-				__( 'YouTube が利用できないため、レビューを収集できませんでした（API キーまたは接続テストが未設定）。', GACHIREAI_TEXT_DOMAIN )
-			);
+		$collect_unavailable = '';
+		if ( ! ( new YouTube_Collector() )->is_available() ) {
+			$collect_unavailable = __( 'YouTube が利用できないため、レビューを収集できませんでした（API キーまたは接続テストが未設定）。', GACHIREAI_TEXT_DOMAIN );
+		}
+		$collect_unavailable = (string) apply_filters( 'gachireai_collect_unavailable_message', $collect_unavailable );
+		if ( '' !== $collect_unavailable ) {
+			return new No_Usable_Reviews_Exception( $collect_unavailable );
 		}
 		if ( ! $this->has_threads() ) {
 			return new No_Usable_Reviews_Exception(
@@ -552,7 +554,7 @@ final class Article_Generator {
 			if ( count( $picked ) >= $limit ) {
 				break;
 			}
-			if ( Llm_Clients::judge_is_excluded( (string) ( $thread['judge'] ?? '' ) ) ) {
+			if ( (bool) apply_filters( 'gachireai_judge_is_excluded', false, (string) ( $thread['judge'] ?? '' ) ) ) {
 				++$excluded;
 				continue;
 			}
@@ -669,7 +671,8 @@ final class Article_Generator {
 		$table = Activator::table( 'threads' );
 		$by_product = Source_Settings::SOURCE_EC === $source || Source_Settings::is_sns( $source );
 		$stored     = $by_product ? Source_Settings::stored_product_name( $product_name ) : '';
-		if ( Rules::filter_youtube_by_product() && YouTube_Collector::SOURCE === $source ) {
+		$youtube_product_sources = (array) apply_filters( 'gachireai_product_sources', array( YouTube_Collector::SOURCE ) );
+		if ( in_array( $source, $youtube_product_sources, true ) ) {
 			$stored = mb_substr( trim( $product_name ), 0, YouTube_Collector::PRODUCT_NAME_MAX );
 		}
 		$where  = 'source = %s';
@@ -738,8 +741,8 @@ final class Article_Generator {
 	}
 	private static function review_notes( array $thread ): string {
 		$notes   = array();
-		$answers = Llm_Clients::judge_answers_of( (string) ( $thread['judge'] ?? '' ) );
-		if ( Llm_Clients::judge_has_criticism( $answers ) ) {
+		$answers = (array) apply_filters( 'gachireai_judge_answers_of', array(), (string) ( $thread['judge'] ?? '' ) );
+		if ( (bool) apply_filters( 'gachireai_judge_has_criticism', false, $answers ) ) {
 			$notes[] = __( '欠点の指摘あり', GACHIREAI_TEXT_DOMAIN );
 		}
 		if ( Source_Settings::SOURCE_EC === (string) ( $thread['source'] ?? '' ) ) {

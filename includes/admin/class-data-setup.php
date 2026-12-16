@@ -181,16 +181,19 @@ final class Data_Setup extends Screen {
 	private function save(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce は呼び出し元（maybe_save / guard_ajax）で検証済み。
 		$section = isset( $_POST[ self::SAVE_FIELD ] ) ? sanitize_key( wp_unslash( (string) $_POST[ self::SAVE_FIELD ] ) ) : '';
-		$groups = Rules::youtube_only_flow()
-			? array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP )
-			: $this->groups();
+		$groups = (array) apply_filters(
+			'gachireai_source_save_groups',
+			array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP ),
+			$this->groups()
+		);
 		foreach ( $groups as $group ) {
 			$this->apply_common_switch( $group );
 		}
 		foreach ( $groups as $group ) {
 			$this->clear_pending_copy( $group );
 		}
-		$settings = new Settings();
+		$settings       = new Settings();
+		$partner_locked = (string) apply_filters( 'gachireai_source_partner_value', 'youtube' );
 		foreach ( $groups as $group ) {
 			if ( $settings->uses_common( $group ) ) {
 				continue;
@@ -198,8 +201,8 @@ final class Data_Setup extends Screen {
 			$posted  = $this->posted( $group );
 			$current = (array) $settings->get( $group, array() );
 			$clean   = $this->sanitize( $posted, $current, $group );
-			if ( Rules::youtube_only_flow() && self::PARTNER_GROUP === $group ) {
-				$clean[ Source_Settings::PARTNER_GACHI_KEY ] = 'youtube';
+			if ( '' !== $partner_locked && self::PARTNER_GROUP === $group ) {
+				$clean[ Source_Settings::PARTNER_GACHI_KEY ] = $partner_locked;
 			}
 			if ( self::AI_REVIEW_GROUP === $group ) {
 				$min = (int) ( $clean[ Ai_Review::KEY_COUNT ] ?? Ai_Review::DEFAULT_COUNT );
@@ -308,15 +311,18 @@ final class Data_Setup extends Screen {
 			$values[ $group ] = array_merge( (array) ( $values[ $group ] ?? array() ), (array) ( $pending[ $group ] ?? array() ) );
 		}
 		$sections = $this->sections( $values, $messages, $header_messages );
-		if ( Rules::youtube_only_flow() ) {
-			$free_groups = array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP );
-			$sections    = array_values(
-				array_filter(
-					$sections,
-					static fn( array $section ): bool => in_array( (string) ( $section['section_key'] ?? '' ), $free_groups, true )
-				)
-			);
-		}
+		$all_keys     = array_map( static fn( array $section ): string => (string) ( $section['section_key'] ?? '' ), $sections );
+		$visible_keys = (array) apply_filters(
+			'gachireai_source_form_sections',
+			array( self::COMMON_GROUP, self::PARTNER_GROUP, self::YOUTUBE_GROUP ),
+			$all_keys
+		);
+		$sections     = array_values(
+			array_filter(
+				$sections,
+				static fn( array $section ): bool => in_array( (string) ( $section['section_key'] ?? '' ), $visible_keys, true )
+			)
+		);
 		return array(
 			'form_action'    => esc_url( Tabs::url( Tabs::TAB_REVIEW ) ),
 			'hidden_fields'  => array(
@@ -342,62 +348,11 @@ final class Data_Setup extends Screen {
 		$common     = (array) ( $values[ self::COMMON_GROUP ] ?? array() );
 		$partner    = (array) ( $values[ self::PARTNER_GROUP ] ?? array() );
 		$rewrite    = (array) ( $values[ self::REWRITE_GROUP ] ?? array() );
-		if ( Rules::youtube_only_flow() ) {
-			return array(
-				$this->section(
-					self::COMMON_GROUP,
-					__( '表示と保持', GACHIREAI_TEXT_DOMAIN ),
-					__( '収集したレビュー（生データ）を保持する期間と、記事へ出典を表示する条件を決めます。', GACHIREAI_TEXT_DOMAIN ),
-					array(
-						array(
-							'block_title'    => '',
-							'fields'         => $this->form( self::COMMON_GROUP )->build_list( $common, array( 'credit', 'retention' ), self::COMMON_GROUP ),
-							'block_buttons'  => array(),
-							'block_messages' => array(),
-						),
-					),
-					$messages[ self::COMMON_GROUP ] ?? array(),
-					$header_messages[ self::COMMON_GROUP ] ?? array()
-				),
-				$this->section(
-					self::PARTNER_GROUP,
-					__( 'レビュー取得元', GACHIREAI_TEXT_DOMAIN ),
-					__( "どこからレビューを取得するかを決めます。\nチェックしたサイトだけが取得対象になります。", GACHIREAI_TEXT_DOMAIN ),
-					array(
-						array(
-							'block_title'    => '',
-							'fields'         => $this->form( self::PARTNER_GROUP )->build_list( array_merge( $partner, array( Source_Settings::PARTNER_GACHI_KEY => 'youtube' ) ), array( Source_Settings::PARTNER_GACHI_KEY ), self::PARTNER_GROUP ),
-							'block_buttons'  => array(),
-							'block_messages' => array(),
-						),
-					),
-					$messages[ self::PARTNER_GROUP ] ?? array(),
-					$header_messages[ self::PARTNER_GROUP ] ?? array()
-				),
-				$this->section(
-					self::YOUTUBE_GROUP,
-					__( 'YouTube', GACHIREAI_TEXT_DOMAIN ),
-					__( "商品名で YouTube を検索し、レビュー・開封動画のコメント（実ユーザーの声）を集めます。\nAPI キーは Google Cloud で「YouTube Data API v3」を有効にして発行します。", GACHIREAI_TEXT_DOMAIN ),
-					array(
-						array(
-							'block_title'    => __( '接続', GACHIREAI_TEXT_DOMAIN ),
-							'fields'         => $this->form( self::YOUTUBE_GROUP )->build_list( $youtube, array( 'api_key' ), self::YOUTUBE_GROUP, array() ),
-							'block_buttons'  => array(),
-							'block_messages' => array(),
-						),
-						array(
-							'block_title'    => __( '検索', GACHIREAI_TEXT_DOMAIN ),
-							'fields'         => $this->form( self::YOUTUBE_GROUP )->build_list( $youtube, array( 'terms', 'limit', 'period' ), self::YOUTUBE_GROUP, array() ),
-							'block_buttons'  => array(),
-							'block_messages' => array(),
-						),
-					),
-					$messages[ self::YOUTUBE_GROUP ] ?? array(),
-					$header_messages[ self::YOUTUBE_GROUP ] ?? array()
-				),
-			);
-		}
 		$youtube_overrides = array();
+		$partner_locked = (string) apply_filters( 'gachireai_source_partner_value', 'youtube' );
+		if ( '' !== $partner_locked ) {
+			$partner[ Source_Settings::PARTNER_GACHI_KEY ] = $partner_locked;
+		}
 		if ( is_multisite() ) {
 			$settings = new Settings();
 			$youtube_overrides['api_key'] = array_merge( (array) ( $youtube_overrides['api_key'] ?? array() ), array( 'common_target' => self::YOUTUBE_GROUP ) );
@@ -607,8 +562,9 @@ final class Data_Setup extends Screen {
 		);
 	}
 	private function review_sources_definitions(): array {
-		if ( Rules::youtube_only_flow() ) {
-			return array(
+		return (array) apply_filters(
+			'gachireai_source_partner_rows',
+			array(
 				Source_Settings::PARTNER_GACHI_KEY => array(
 					'label'       => 'その他',
 					'type'        => 'checkbox_multi',
@@ -616,9 +572,8 @@ final class Data_Setup extends Screen {
 					'default'     => 'youtube',
 					'description' => __( "チェックしたサイトを商品名で検索し、投稿をレビューとして集めます。\n※YouTube のみのため、チェックは外せません。", GACHIREAI_TEXT_DOMAIN ),
 				),
-			);
-		}
-		return (array) apply_filters( 'gachireai_source_partner_rows', array() );
+			)
+		);
 	}
 	private function rewrite_definitions(): array {
 		return array(
@@ -674,10 +629,8 @@ final class Data_Setup extends Screen {
 				'options_html' => true,
 				'plain_choices' => true,
 				'default'      => Ai_Review::default_mode(),
-				'disabled'     => Rules::ai_review_locked_to_only()
-					? array( Ai_Review::MODE_OFF, Ai_Review::MODE_FILL )
-					: array(),
-				'warning'      => Rules::ai_review_only_warning(),
+				'disabled'     => (array) apply_filters( 'gachireai_ai_review_disabled_modes', array() ),
+				'warning'      => (string) apply_filters( 'gachireai_ai_review_mode_warning', '' ),
 				'description'  => __( '使用できるレビューが最低掲載数に満たない時の挙動を選びます。', GACHIREAI_TEXT_DOMAIN ),
 			),
 		);

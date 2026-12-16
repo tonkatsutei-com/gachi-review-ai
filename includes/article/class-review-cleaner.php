@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 use Tonkatsutei\Gachi_Review_AI\Activator;
 use Tonkatsutei\Gachi_Review_AI\Event_Logger;
-use Tonkatsutei\Gachi_Review_AI\Llm\Llm_Clients;
 use Tonkatsutei\Gachi_Review_AI\Llm\Manager;
 use Tonkatsutei\Gachi_Review_AI\Settings;
 final class Review_Cleaner {
@@ -28,7 +27,7 @@ final class Review_Cleaner {
 			if ( ! is_array( $review ) ) {
 				continue;
 			}
-			if ( ! Llm_Clients::judge_is_clean( (string) ( $review['judge'] ?? '' ) ) ) {
+			if ( ! (bool) apply_filters( 'gachireai_judge_is_clean', false, (string) ( $review['judge'] ?? '' ) ) ) {
 				continue;
 			}
 			$text = $this->thread_text( $review );
