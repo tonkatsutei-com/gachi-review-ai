@@ -111,6 +111,44 @@ final class Network_Setup {
 		);
 		return ! empty( $post );
 	}
+	public function relocate_old_published_posts(): int {
+		global $wpdb;
+		$base_ts = strtotime( '-1 month +1 day' );
+		if ( false === $base_ts ) {
+			return 0;
+		}
+		$base = wp_date( 'Y-m-d H:i:s', $base_ts );
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_date < %s ORDER BY post_date ASC, ID ASC",
+				$base
+			)
+		);
+		$ids = array_values( array_filter( array_map( 'absint', (array) $ids ) ) );
+		if ( array() === $ids ) {
+			return 0;
+		}
+		$updated = 0;
+		foreach ( $ids as $index => $id ) {
+			$new_date = wp_date( 'Y-m-d H:i:s', $base_ts + $index * MINUTE_IN_SECONDS );
+			$new_gmt  = get_gmt_from_date( $new_date );
+			$result = $wpdb->update(
+				$wpdb->posts,
+				array(
+					'post_date'     => $new_date,
+					'post_date_gmt' => $new_gmt,
+				),
+				array( 'ID' => $id ),
+				array( '%s', '%s' ),
+				array( '%d' )
+			);
+			if ( false !== $result ) {
+				++$updated;
+				clean_post_cache( $id );
+			}
+		}
+		return $updated;
+	}
 	public function write_allow_multisite(): void {
 		$errors = $this->preflight( 'allow' );
 		if ( array() !== $errors ) {

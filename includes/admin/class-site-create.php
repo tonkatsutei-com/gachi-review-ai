@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace Tonkatsutei\Gachi_Review_AI\Admin;
+use Tonkatsutei\Gachi_Review_AI\Pro\Admin\Site_Construction;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Builder;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Create_Progress;
 use Tonkatsutei\Gachi_Review_AI\SiteProfile\Site_Generator;
@@ -175,7 +176,7 @@ final class Site_Create extends Screen {
 	private function plugin_options( $result ): array {
 		$selected = $this->last_plugins( $result );
 		$options  = array();
-		foreach ( ( new Maintenance() )->plugin_definitions() as $slug => $definition ) {
+		foreach ( ( new Site_Construction() )->plugin_definitions() as $slug => $definition ) {
 			$options[] = array(
 				'plug_slug'    => esc_attr( (string) $slug ),
 				'plug_name'    => esc_html( (string) ( $definition['name'] ?? $slug ) ),
@@ -185,7 +186,7 @@ final class Site_Create extends Screen {
 		return $options;
 	}
 	private function last_plugins( $result ): array {
-		$all = array_map( 'strval', array_keys( ( new Maintenance() )->plugin_definitions() ) );
+		$all = array_map( 'strval', array_keys( ( new Site_Construction() )->plugin_definitions() ) );
 		if ( ! is_array( $result ) || ! isset( $result['inputs'] ) || ! is_array( $result['inputs'] ) ) {
 			return $all;
 		}

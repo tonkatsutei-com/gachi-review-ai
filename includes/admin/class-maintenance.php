@@ -351,12 +351,13 @@ final class Maintenance extends Screen
 			);
 		}
 		$destinations = array();
-		if (isset($sites['0']) && is_multisite()) {
+		if (is_multisite()) {
+			$initial = isset($sites['0']) ? '0' : self::MAP_NONE;
 			$options = array(
 				array(
 					'value'    => esc_attr(self::MAP_NONE),
 					'label'    => esc_html__('リストアしない', GACHIREAI_TEXT_DOMAIN),
-					'selected' => false,
+					'selected' => self::MAP_NONE === $initial,
 				),
 			);
 			foreach ($sources as $source) {
@@ -701,7 +702,7 @@ final class Maintenance extends Screen
 			: array(get_current_blog_id());
 		sort($destinations);
 		$destinations = array_map('strval', $destinations);
-		if (isset($sites['0']) && is_multisite()) {
+		if (is_multisite()) {
 			$destinations[] = '0';
 		}
 		$applied = 0;

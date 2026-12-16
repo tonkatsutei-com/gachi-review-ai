@@ -39,7 +39,7 @@
 					<label><input type="radio" name="<?php echo wp_kses_post( $model['network_subdomain_name'] ?? '' ); ?>" value="1"<?php echo wp_kses_post( ! empty( $model['network_subdomain_checked'] ) ? ' checked' : '' ); ?>> <?php echo wp_kses_post( $model['network_subdomain_label'] ?? '' ); ?></label>
 				</p>
 				<?php if ( ! empty( $model['network_subdir_note'] ) ) : ?>
-				<p class="description"><?php echo wp_kses_post( $model['network_subdir_note'] ); ?><br><?php echo wp_kses_post( $model['network_subdir_note_second'] ?? '' ); ?></p>
+				<p class="description"><?php echo wp_kses_post( $model['network_subdir_note'] ); ?></p>
 				<?php endif; ?>
 				<?php endif; ?>
 				<p class="gachireai-section__actions">
@@ -49,6 +49,9 @@
 					<div class="gachireai-modal__panel" role="dialog" aria-modal="true" aria-labelledby="gachireai-network-title">
 						<h3 class="gachireai-modal__title" id="gachireai-network-title"><?php echo wp_kses_post( $model['network_confirm_title'] ?? '' ); ?></h3>
 						<p class="gachireai-modal__desc"><?php echo wp_kses_post( $model['network_confirm_description'] ?? '' ); ?></p>
+						<?php if ( ! empty( $model['network_confirm_warning'] ) ) : ?>
+						<p class="gachireai-modal__desc"><?php echo wp_kses_post( $model['network_confirm_warning'] ); ?></p>
+						<?php endif; ?>
 						<p class="gachireai-maintenance__risk">
 							<label><input type="checkbox" name="<?php echo wp_kses_post( $model['network_confirm_name'] ?? '' ); ?>" value="1" data-gachireai-network-agree> <?php echo wp_kses_post( $model['network_confirm_label'] ?? '' ); ?></label>
 						</p>

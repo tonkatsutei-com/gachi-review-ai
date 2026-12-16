@@ -130,17 +130,15 @@ final class Site_Construction extends Screen
 		$setup  = new Network_Setup();
 		$result = 'network_error';
 		if ('allow' === $step || 'apply' === $step) {
-			if (! $subdomain && $setup->subdirectory_disallowed()) {
-				set_transient(
-					self::NETWORK_ERROR_TRANSIENT . get_current_user_id(),
-					esc_html__('このサイトには公開から1か月以上経過した投稿があるため、サブディレクトリ型は選択できません。サブドメイン型を選んでください。', GACHIREAI_TEXT_DOMAIN),
-					300
-				);
-				$this->redirect('network_error', array(), self::NETWORK_SECTION_ANCHOR);
-			}
 			try {
 				$setup->record_and_deactivate_plugins();
 				$setup->write_allow_multisite();
+				$will_be_subdirectory = Network_Setup::STATE_TABLES_EXIST === $setup->state()
+					? ! $setup->subdomain_install()
+					: ! $subdomain;
+				if ($will_be_subdirectory) {
+					$setup->relocate_old_published_posts();
+				}
 				$setup->create_network($subdomain);
 				$setup->write_constants_and_htaccess();
 				$result = 'network_done';
@@ -1060,7 +1058,7 @@ final class Site_Construction extends Screen
 			'network_subdir_checked'      => '',
 			'network_subdir_disabled'     => '',
 			'network_subdir_note'         => '',
-			'network_subdir_note_second'  => '',
+			'network_confirm_warning'     => '',
 			'network_subdomain_label'     => '',
 			'network_subdir_label'        => '',
 		);
@@ -1096,7 +1094,7 @@ final class Site_Construction extends Screen
 			'network_subdir_checked'      => '',
 			'network_subdir_disabled'     => '',
 			'network_subdir_note'         => '',
-			'network_subdir_note_second'  => '',
+			'network_confirm_warning'     => '',
 			'network_subdomain_label'     => esc_html__('サブドメイン型', GACHIREAI_TEXT_DOMAIN),
 			'network_subdir_label'        => esc_html__('サブディレクトリ型', GACHIREAI_TEXT_DOMAIN),
 			'network_messages'            => $this->network_messages(),
@@ -1126,16 +1124,26 @@ final class Site_Construction extends Screen
 		if (Network_Setup::STATE_TABLES_EXIST === $state) {
 			$model['network_confirm_description'] = esc_html__('wp-config.php に 6 つの定数（MULTISITE など）を追記し、.htaccess をマルチサイト用のリライトルールに置き換えます。反映後は再ログインが必要です。書き込み前に wp-config.php と .htaccess を手動でバックアップすることを推奨します。', GACHIREAI_TEXT_DOMAIN);
 		} else {
-			$model['network_show_subdomain']      = '1';
-			$model['network_subdir_checked']      = $subdir_disallowed ? '' : '1';
-			$model['network_subdomain_checked']   = $subdir_disallowed ? '1' : '';
-			$model['network_subdir_disabled']     = $subdir_disallowed ? 'disabled' : '';
-			$model['network_subdir_note']         = $subdir_disallowed
-				? esc_html__('このサイトには公開から1か月以上経過した投稿があります。', GACHIREAI_TEXT_DOMAIN)
-				: '';
-			$model['network_subdir_note_second']  = $subdir_disallowed
-				? esc_html__('WordPress の仕様により、サブディレクトリ型は選択できません。', GACHIREAI_TEXT_DOMAIN)
-				: '';
+			$model['network_show_subdomain']    = '1';
+			$model['network_subdir_checked']    = '1';
+			$model['network_subdomain_checked'] = '';
+			$model['network_subdir_disabled']   = '';
+			if ($subdir_disallowed) {
+				$date = wp_date('n月j日', strtotime('-1 month +1 day'));
+				$note = implode(
+					'<br>',
+					array(
+						esc_html__('このサイトには公開から1か月以上経過した記事（投稿・固定記事）があります。', GACHIREAI_TEXT_DOMAIN),
+						sprintf(
+							/* translators: %s: 変更先の日付（1か月-1日） */
+							esc_html__('WordPress の仕様により、このままではサブディレクトリ型は選択できませんので、サブディレクトリ型で実行した場合、1か月以上経過した記事は %s に変更します。', GACHIREAI_TEXT_DOMAIN),
+							esc_html($date)
+						),
+					)
+				);
+				$model['network_subdir_note']     = $note;
+				$model['network_confirm_warning'] = $note;
+			}
 			$model['network_confirm_description'] = esc_html__("有効化中のプラグインを無効化し、wp-config.php への定数の追記・ネットワークテーブルの作成・.htaccess の反映をまとめて行います（完了後にプラグインをサイトネットワークで再度有効化します）。\n反映後は再ログインが必要です。書き込み前に wp-config.php と .htaccess を手動でバックアップすることを推奨します。", GACHIREAI_TEXT_DOMAIN);
 		}
 		return $model;
