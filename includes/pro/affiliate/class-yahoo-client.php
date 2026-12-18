@@ -362,11 +362,10 @@ final class Yahoo_Client {
 			self::STATUS_MATCHED,
 			'',
 			array(
-				'item_name'     => trim( wp_strip_all_tags( (string) ( $hit['Name'] ?? '' ) ) ),
-				'item_code'     => $item_code,
-				'item_price'    => $this->lookup_price( $hit['Price'] ?? 0 ),
-				'item_url'      => (string) ( $hit['Url'] ?? '' ),
-				'affiliate_url' => (string) ( $hit['Url'] ?? '' ),
+				'item_name'  => trim( wp_strip_all_tags( (string) ( $hit['Name'] ?? '' ) ) ),
+				'item_code'  => $item_code,
+				'item_price' => $this->lookup_price( $hit['Price'] ?? 0 ),
+				'item_url'   => (string) ( $hit['Url'] ?? '' ),
 			)
 		);
 	}
@@ -528,7 +527,6 @@ final class Yahoo_Client {
 			'item_code'     => (string) ( $hit['code'] ?? '' ),
 			'item_price'    => (int) ( $hit['price'] ?? 0 ),
 			'item_url'      => self::plain_url( $url ),
-			'affiliate_url' => $url,
 			'image_url'     => array() !== $images ? $images[0] : '',
 			'image_urls'    => $images,
 			'item_caption'  => trim( wp_strip_all_tags( (string) ( $hit['description'] ?? '' ) ) ),

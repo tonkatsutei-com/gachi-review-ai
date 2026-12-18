@@ -47,6 +47,7 @@ final class Bootstrap {
 		add_action( 'gachireai_common_settings_top', array( Scraping_Legend::class, 'render_common' ) );
 		self::register_sibling_integrations();
 		add_filter( 'gachireai_publish_handlers', array( __CLASS__, 'publish_handlers' ) );
+		add_filter( 'gachireai_generate_time_limit', array( __CLASS__, 'generate_time_limit' ) );
 		foreach ( Api_Affiliate_Extra::ajax_actions() as $extra_key => $ajax_action ) {
 			add_action(
 				'wp_ajax_' . $ajax_action,
@@ -94,6 +95,9 @@ final class Bootstrap {
 	public static function publish_handlers( array $handlers ): array {
 		$handlers[] = array( Auto_Post_Scheduler::class, 'publish' );
 		return $handlers;
+	}
+	public static function generate_time_limit(): int {
+		return 600;
 	}
 	private static function define_gateway_constants(): void {
 		$base = 'https://tonkatsutei.com/tools_api/gachi-review-ai/';

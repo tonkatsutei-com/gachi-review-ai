@@ -383,6 +383,18 @@ final class Article_Generator {
 			'item'         => (array) ( $product['item'] ?? array() ),
 		);
 	}
+	public function precheck_skip( array $product, bool $force = false ): ?Skippable_Exception {
+		$product = $this->product_of( $product );
+		try {
+			if ( ! $force ) {
+				$this->assert_postable( $product );
+			}
+			$this->assert_not_excluded( $product );
+		} catch ( Skippable_Exception $e ) {
+			return $e;
+		}
+		return null;
+	}
 	private function assert_postable( array $product ): void {
 		$name_key = Product_Ledger::name_key( (string) ( $product['product_name'] ?? '' ) );
 		if ( '' === $name_key ) {
@@ -811,7 +823,7 @@ final class Article_Generator {
 			self::user_prompt( $profile, $product, $material, $type, self::extra_prompt_context( $type ) ),
 			array(
 				'temperature' => 0.9,
-				'max_tokens'  => self::MAX_TOKENS,
+				'max_tokens'  => self::max_tokens( $type ),
 			)
 		);
 		$body = array_values( (array) apply_filters( 'gachireai_article_body_blocks', self::normalize_body( $data['body'] ?? array() ), $type ) );
@@ -834,9 +846,6 @@ final class Article_Generator {
 		$affiliate_context = $this->ec_affiliate_context();
 		$affiliate_item  = (array) ( $affiliate['item'] ?? array() );
 		$review_page_url = (string) ( $affiliate_item['item_url'] ?? '' );
-		if ( '' === $review_page_url ) {
-			$review_page_url = (string) ( $affiliate_item['affiliate_url'] ?? '' );
-		}
 		$source_credits = self::source_credits_map( $reviews, $affiliate_context, $review_page_url );
 		Generate_Progress::update( get_current_user_id(), __( '本文を組み立て中...', GACHIREAI_TEXT_DOMAIN ), Generate_Progress::STEP_ASSEMBLE, Generate_Progress::STEP_TOTAL );
 		$parts = array();
@@ -898,7 +907,6 @@ final class Article_Generator {
 			'gachireai_affiliate_item_code'  => (string) ( $item['item_code'] ?? '' ),
 			'gachireai_affiliate_item_name'  => (string) ( $item['item_name'] ?? '' ),
 			'gachireai_affiliate_price'      => (int) ( $item['item_price'] ?? 0 ),
-			'gachireai_affiliate_url'        => (string) ( $item['affiliate_url'] ?? '' ),
 			'gachireai_affiliate_image'      => (string) ( $item['image_url'] ?? '' ),
 			'gachireai_affiliate_search_url' => (string) $affiliate['search_url'],
 			'gachireai_affiliate_reason'     => (string) $affiliate['message'],
@@ -1068,9 +1076,11 @@ final class Article_Generator {
 		$pattern   = Card_Settings::pattern( $this->settings );
 		$ec_group  = (array) $this->settings->get( 'ec', array() );
 		$base_ec   = Product_Selector::normalize_ec( (string) ( $ec_group['ec'] ?? '' ) );
-		$boxes     = array();
-		$searches  = array();
-		$base_box  = array();
+		$boxes         = array();
+		$searches      = array();
+		$base_box      = array();
+		$base_class    = '';
+		$base_settings = array();
 		$providers = $this->affiliate_providers();
 		$enabled   = Card_Settings::enabled_ecs( $this->settings );
 		foreach ( $providers as $provider ) {
@@ -1084,7 +1094,7 @@ final class Article_Generator {
 				: '';
 			$search = '' !== $affiliate_search ? $affiliate_search : $plain_search;
 			$item     = $is_base ? $selected_item : array();
-			$has_link = $is_base && '' !== Box_Renderer::product_link( $item );
+			$has_link = $is_base && '' !== Box_Renderer::product_link( $item, false, $class, $settings );
 			if ( $is_base && array() !== $item && '' === trim( (string) ( $item['price_fetched_at'] ?? '' ) ) ) {
 				$item['price_fetched_at'] = current_time( 'mysql' );
 			}
@@ -1101,7 +1111,9 @@ final class Article_Generator {
 			);
 			$boxes[] = $box;
 			if ( $is_base ) {
-				$base_box = $box;
+				$base_box      = $box;
+				$base_class    = $class;
+				$base_settings = $settings;
 			}
 			if ( in_array( $slug, $enabled, true ) ) {
 				$searches[] = array(
@@ -1115,11 +1127,11 @@ final class Article_Generator {
 		$lead_boxes = array();
 		$cta_boxes  = array();
 		$base_item  = (array) ( $base_box['item'] ?? array() );
-		if ( '' !== Box_Renderer::product_link( $base_item ) || array() !== $searches ) {
+		if ( '' !== Box_Renderer::product_link( $base_item, false, $base_class, $base_settings ) || array() !== $searches ) {
 			try {
 				$renderer     = new Box_Renderer();
-				$lead_boxes[] = $renderer->render( $base_item, $searches, false, $product_name, $pattern );
-				$cta_boxes[]  = $renderer->render( $base_item, $searches, true, $product_name, $pattern );
+				$lead_boxes[] = $renderer->render( $base_item, $searches, false, $product_name, $pattern, false, $base_class, $base_settings );
+				$cta_boxes[]  = $renderer->render( $base_item, $searches, true, $product_name, $pattern, false, $base_class, $base_settings );
 			} catch ( \Throwable $e ) {
 				$lead_boxes = array();
 				$cta_boxes  = array();
@@ -1290,7 +1302,6 @@ final class Article_Generator {
 				'item_name'     => (string) ( $item['item_name'] ?? '' ),
 				'item_price'    => (int) ( $item['item_price'] ?? 0 ),
 				'item_url'      => (string) ( $item['item_url'] ?? '' ),
-				'affiliate_url' => (string) ( $item['affiliate_url'] ?? '' ),
 				'image_url'     => (string) ( $item['image_url'] ?? '' ),
 				'search_url'    => (string) $affiliate['search_url'],
 				'reason'        => (string) $affiliate['message'],
@@ -1315,6 +1326,10 @@ final class Article_Generator {
 	private static function article_type_label( string $type ): string {
 		$options = Rules::article_type_options();
 		return (string) ( $options[ $type ] ?? $type );
+	}
+	private static function max_tokens( string $article_type ): int {
+		$max = (int) apply_filters( 'gachireai_article_max_tokens', self::MAX_TOKENS, $article_type );
+		return $max > 0 ? $max : self::MAX_TOKENS;
 	}
 	private static function extra_prompt_context( string $article_type ): string {
 		return (string) apply_filters( 'gachireai_article_prompt_context', '', $article_type );

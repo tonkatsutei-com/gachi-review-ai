@@ -31,20 +31,20 @@ final class Box_Renderer {
 	public static function normalize_pattern( string $pattern ): string {
 		return array_key_exists( $pattern, self::patterns() ) ? $pattern : self::DEFAULT_PATTERN;
 	}
-	public static function product_link( array $item, bool $plain = false ): string {
+	public static function product_link( array $item, bool $plain = false, string $class = '', array $settings = array() ): string {
+		$item_url = trim( (string) ( $item['item_url'] ?? '' ) );
 		if ( $plain ) {
-			$plain_link = trim( (string) ( $item['item_url'] ?? '' ) );
-			if ( '' !== $plain_link ) {
-				return $plain_link;
+			return $item_url;
+		}
+		if ( '' !== $item_url && '' !== $class && method_exists( $class, 'page_affiliate_url' ) ) {
+			$affiliate = (string) ( new $class() )->page_affiliate_url( $item_url, $settings );
+			if ( '' !== $affiliate ) {
+				return $affiliate;
 			}
 		}
-		$link = trim( (string) ( $item['affiliate_url'] ?? '' ) );
-		if ( '' !== $link ) {
-			return $link;
-		}
-		return trim( (string) ( $item['item_url'] ?? '' ) );
+		return $item_url;
 	}
-	public function render( array $item, array $searches, bool $is_cta, string $product_name, string $pattern = self::DEFAULT_PATTERN, bool $plain_links = false ): string {
+	public function render( array $item, array $searches, bool $is_cta, string $product_name, string $pattern = self::DEFAULT_PATTERN, bool $plain_links = false, string $provider_class = '', array $provider_settings = array() ): string {
 		$matched = trim( (string) ( $item['item_name'] ?? '' ) );
 		$name    = '' !== $matched ? $matched : trim( $product_name );
 		$price   = (int) ( $item['item_price'] ?? 0 );
@@ -61,7 +61,7 @@ final class Box_Renderer {
 				);
 			}
 		}
-		$link = self::product_link( $item, $plain_links );
+		$link = self::product_link( $item, $plain_links, $provider_class, $provider_settings );
 		$buttons = array();
 		foreach ( $searches as $search ) {
 			$url = trim( (string) ( $search['url'] ?? '' ) );

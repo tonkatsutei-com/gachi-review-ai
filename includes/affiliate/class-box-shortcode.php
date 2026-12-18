@@ -42,11 +42,19 @@ final class Box_Shortcode {
 		$item     = (array) ( $base['item'] ?? array() );
 		$searches = self::search_buttons( $valid, $info, Card_Settings::enabled_ecs( $settings ), $plain );
 		$item = self::refresh_price( $item, (string) ( $base['provider'] ?? '' ), $credentialed );
-		if ( $plain ) {
-			$item = self::plain_item( $item, (string) ( $base['provider'] ?? '' ), $credentialed );
-		}
+		$item = self::plain_item( $item, (string) ( $base['provider'] ?? '' ), $credentialed );
+		$context = self::provider_context( $credentialed, (string) ( $base['provider'] ?? '' ) );
 		try {
-			return ( new Box_Renderer() )->render( $item, $searches, $is_cta, $product_name, $pattern, $plain );
+			return ( new Box_Renderer() )->render(
+				$item,
+				$searches,
+				$is_cta,
+				$product_name,
+				$pattern,
+				$plain,
+				(string) ( $context['class'] ?? '' ),
+				(array) ( $context['settings'] ?? array() )
+			);
 		} catch ( \Throwable $e ) {
 			return '';
 		}
@@ -148,12 +156,23 @@ final class Box_Shortcode {
 			return $item;
 		}
 		$url = trim( (string) ( $item['item_url'] ?? '' ) );
-		if ( '' === $url ) {
-			$url = trim( (string) ( $item['affiliate_url'] ?? '' ) );
-		}
 		if ( '' !== $url ) {
 			$item['item_url'] = $class::plain_url( $url );
 		}
 		return $item;
+	}
+	private static function provider_context( array $providers, string $slug ): array {
+		foreach ( $providers as $provider ) {
+			if ( (string) ( $provider['provider'] ?? '' ) === $slug ) {
+				return array(
+					'class'    => (string) ( $provider['class'] ?? '' ),
+					'settings' => (array) ( $provider['settings'] ?? array() ),
+				);
+			}
+		}
+		return array(
+			'class'    => '',
+			'settings' => array(),
+		);
 	}
 }

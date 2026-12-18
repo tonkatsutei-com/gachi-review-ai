@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       ガチレビュー.AI
  * Description:       商品リサーチから口コミ収集、レビュー記事の生成を、AIを使って自動化します。
- * Version:           1.5.50
+ * Version:           1.5.52
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Tonkatsutei
@@ -20,7 +20,7 @@ define('GACHIREAI_PLUGIN_FILE', __FILE__);
 define('GACHIREAI_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('GACHIREAI_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('GACHIREAI_TEXT_DOMAIN', 'gachi-review-ai');
-define('GACHIREAI_DB_VERSION', '1.13.0');
+define('GACHIREAI_DB_VERSION', '1.14.0');
 require_once GACHIREAI_PLUGIN_DIR . 'includes/bootstrap.php';
 register_activation_hook(__FILE__, array('Tonkatsutei\Gachi_Review_AI\Activator', 'activate'));
 add_action(

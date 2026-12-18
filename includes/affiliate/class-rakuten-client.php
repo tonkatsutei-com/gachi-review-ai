@@ -12,8 +12,8 @@ final class Rakuten_Client {
 	public const GENRE_ROOT = '0';
 	public const TEST_KEYWORD = 'test';
 	public const TEST_ELEMENTS = 'itemName';
-	public const ELEMENTS = 'itemName,itemCode,itemPrice,itemUrl,affiliateUrl,mediumImageUrls';
-	public const SELECT_ELEMENTS = 'itemName,itemCode,itemPrice,itemUrl,affiliateUrl,mediumImageUrls,itemCaption,itemDetailTable';
+	public const ELEMENTS = 'itemName,itemCode,itemPrice,itemUrl,mediumImageUrls';
+	public const SELECT_ELEMENTS = 'itemName,itemCode,itemPrice,itemUrl,mediumImageUrls,itemCaption,itemDetailTable';
 	public const SORTS = array( 'standard', '+itemPrice', '-itemPrice', '-reviewCount', '-reviewAverage', '-updateTimestamp' );
 	public const SORT_DEFAULT = 'standard';
 	private const TIMEOUT = 30;
@@ -718,7 +718,6 @@ final class Rakuten_Client {
 			'item_code'     => (string) ( $raw['itemCode'] ?? '' ),
 			'item_price'    => (int) ( $raw['itemPrice'] ?? 0 ),
 			'item_url'      => self::plain_url( (string) ( $raw['itemUrl'] ?? '' ) ),
-			'affiliate_url' => (string) ( $raw['affiliateUrl'] ?? '' ),
 			'image_url'     => $this->image_url( $images ),
 			'image_urls'    => $this->image_urls( $images ),
 			'item_caption'  => $this->text_value( $raw['itemCaption'] ?? '' ),

@@ -120,10 +120,10 @@ final class Amazon_Client {
 				return $this->result( $result['status'], $result['message'] );
 			}
 			$item = (array) reset( $result['items'] );
-			if ( '' === (string) ( $item['affiliate_url'] ?? '' ) ) {
+			if ( '' === (string) ( $item['item_url'] ?? '' ) ) {
 				return $this->result(
 					self::STATUS_NO_HIT,
-					__( 'Amazon の商品を特定できましたが、アフィリエイトリンクを生成できませんでした。', GACHIREAI_TEXT_DOMAIN )
+					__( 'Amazon の商品を特定できましたが、商品ページ URL を取得できませんでした。', GACHIREAI_TEXT_DOMAIN )
 				);
 			}
 			return array(
@@ -154,10 +154,10 @@ final class Amazon_Client {
 			);
 		}
 		$item = $this->normalize_item( (array) reset( $raw ), $partner_tag );
-		if ( '' === (string) ( $item['affiliate_url'] ?? '' ) ) {
+		if ( '' === (string) ( $item['item_url'] ?? '' ) ) {
 			return $this->result(
 				self::STATUS_NO_HIT,
-				__( 'Amazon の商品を特定できましたが、アフィリエイトリンクを生成できませんでした。', GACHIREAI_TEXT_DOMAIN )
+				__( 'Amazon の商品を特定できましたが、商品ページ URL を取得できませんでした。', GACHIREAI_TEXT_DOMAIN )
 			);
 		}
 		return array(
@@ -523,7 +523,6 @@ final class Amazon_Client {
 			'item_code'     => $asin,
 			'item_price'    => $price,
 			'item_url'      => self::plain_url( $url ),
-			'affiliate_url' => self::affiliate_url( $url, $partner_tag ),
 			'image_url'     => $image,
 			'image_urls'    => '' !== $image ? array( $image ) : array(),
 			'item_caption'  => '',
@@ -661,7 +660,6 @@ final class Amazon_Client {
 			'item_code'     => $asin,
 			'item_price'    => $price,
 			'item_url'      => self::plain_url( $url ),
-			'affiliate_url' => self::affiliate_url( $url, $partner_tag ),
 			'image_url'     => $image,
 			'image_urls'    => '' !== $image ? array( $image ) : array(),
 			'item_caption'  => '',

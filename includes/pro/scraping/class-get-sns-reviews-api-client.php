@@ -14,7 +14,7 @@ class Get_SNS_Reviews_API_Client {
     private const APIFY_ACTOR_RUN_ENDPOINT = 'https://api.apify.com/v2/actor-runs/';
     private const APIFY_DATASETS_ENDPOINT = 'https://api.apify.com/v2/datasets/';
     private const APIFY_POLL_INTERVAL = 5;
-    private const APIFY_POLL_MAX_ATTEMPTS = 20;
+    private const APIFY_POLL_MAX_ATTEMPTS = 12;
     public const REVIEWS_DEFAULT_MAX = 10;
     private const APIFY_SNS_ACTORS = [
         'x'         => 'kaitoeasyapi~twitter-x-data-tweet-scraper-pay-per-result-cheapest',

@@ -13,7 +13,7 @@ final class Sns_Review_Collector {
 	private const AUTHOR_MAX = 64;
 	private const EXTERNAL_MAX = 64;
 	private const PRODUCT_MAX = 255;
-	private const SNS_TIMEOUT = 90;
+	private const SNS_TIMEOUT = 60;
 	private string $error = '';
 	public static function is_available(): bool {
 		return class_exists( self::SOURCE_CLASS ) && method_exists( self::SOURCE_CLASS, 'reviews' );
@@ -94,6 +94,17 @@ final class Sns_Review_Collector {
 			);
 		};
 		add_filter( 'pre_http_request', $filter, 10, 3 );
+		$clamp = static function ( $args, $url ) use ( $deadline ) {
+			if ( ! is_array( $args ) || ! self::is_sns_endpoint( (string) $url ) ) {
+				return $args;
+			}
+			$remaining = (int) ceil( $deadline - microtime( true ) );
+			if ( $remaining > 0 && isset( $args['timeout'] ) && (float) $args['timeout'] > $remaining ) {
+				$args['timeout'] = $remaining;
+			}
+			return $args;
+		};
+		add_filter( 'http_request_args', $clamp, 10, 2 );
 		try {
 			$posts = $class::reviews( $sns, $keyword );
 		} catch ( \Throwable $e ) {
@@ -101,6 +112,7 @@ final class Sns_Review_Collector {
 			$posts       = array();
 		} finally {
 			remove_filter( 'pre_http_request', $filter, 10 );
+			remove_filter( 'http_request_args', $clamp, 10 );
 		}
 		if ( array() === $posts && '' === $this->error && microtime( true ) >= $deadline ) {
 			$this->error = sprintf(
@@ -112,7 +124,7 @@ final class Sns_Review_Collector {
 		return is_array( $posts ) ? $posts : array();
 	}
 	private static function is_sns_endpoint( string $url ): bool {
-		foreach ( array( 'api.apify.com', 'api.brightdata.com', 'api.zenrows.com', 'api.webscrapingapi.com', 'ensembledata.com', 'scrape.do' ) as $host ) {
+		foreach ( array( 'api.apify.com', 'api.brightdata.com', 'api.zenrows.com', 'api.webscrapingapi.com', 'ensembledata.com', 'scrape.do', 'duckduckgo.com' ) as $host ) {
 			if ( false !== strpos( $url, $host ) ) {
 				return true;
 			}

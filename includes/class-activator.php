@@ -27,6 +27,7 @@ final class Activator {
 		self::migrate_reuse_units_schema();
 		self::migrate_product_exclude_schema();
 		self::migrate_drop_keyword_stock();
+		self::migrate_candidate_schema();
 		self::set_default_options();
 		Disclosure::ensure_installed();
 		Retention_Cleaner::schedule();
@@ -55,6 +56,7 @@ final class Activator {
 		self::migrate_reuse_units_schema();
 		self::migrate_product_exclude_schema();
 		self::migrate_drop_keyword_stock();
+		self::migrate_candidate_schema();
 		self::set_default_options();
 	}
 	public static function migrate_ec_to_scope(): void {
@@ -395,6 +397,15 @@ final class Activator {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
 		$wpdb->query( "DROP TABLE IF EXISTS `{$table}`" );
 	}
+	public static function migrate_candidate_schema(): void {
+		global $wpdb;
+		$table = self::table( 'candidates' );
+		if ( ! self::column_exists( $table, 'affiliate_url' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- テーブル名は $wpdb->prefix 由来の固定値。
+		$wpdb->query( "ALTER TABLE `{$table}` DROP COLUMN `affiliate_url`" );
+	}
 	private static function column_exists( string $table, string $column ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- information_schema への参照（プレースホルダ使用）。
@@ -493,7 +504,6 @@ final class Activator {
 			item_name TEXT NOT NULL,
 			item_price INT NOT NULL DEFAULT 0,
 			item_url TEXT NOT NULL,
-			affiliate_url TEXT NOT NULL,
 			image_url TEXT NOT NULL,
 			search_url TEXT NOT NULL,
 			reason TEXT NOT NULL,

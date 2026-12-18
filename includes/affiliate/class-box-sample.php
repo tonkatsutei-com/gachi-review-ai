@@ -40,7 +40,7 @@ final class Box_Sample {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- 見本の実データ取得（読み取りのみ）。
 		$row = $wpdb->get_row(
-			'SELECT provider, product_name, item_name, item_price, affiliate_url, image_url FROM ' . Activator::table( 'candidates' )
+			'SELECT provider, product_name, item_name, item_price, item_url, image_url FROM ' . Activator::table( 'candidates' )
 			. " WHERE item_name <> '' ORDER BY updated_at DESC LIMIT 1",
 			ARRAY_A
 		);
@@ -58,10 +58,10 @@ final class Box_Sample {
 			'product' => array(
 				'product_name' => $name,
 				'item'         => array(
-					'item_name'     => $name,
-					'item_price'    => (int) $row['item_price'],
-					'affiliate_url' => (string) $row['affiliate_url'],
-					'image_url'     => (string) $row['image_url'],
+					'item_name'  => $name,
+					'item_price' => (int) $row['item_price'],
+					'item_url'   => (string) $row['item_url'],
+					'image_url'  => (string) $row['image_url'],
 				),
 			),
 			'ec'      => (string) $row['provider'],
@@ -101,7 +101,6 @@ final class Box_Sample {
 			return array(
 				'item_name'        => $name,
 				'item_price'       => (int) ( $item['item_price'] ?? 0 ),
-				'affiliate_url'    => (string) ( $item['affiliate_url'] ?? '' ),
 				'item_url'         => (string) ( $item['item_url'] ?? '' ),
 				'image_url'        => '' !== $image ? $image : GACHIREAI_PLUGIN_URL . 'assets/img/sample-product.svg',
 				'price_fetched_at' => current_time( 'mysql' ),
@@ -110,7 +109,6 @@ final class Box_Sample {
 		return array(
 			'item_name'        => __( 'サンプル商品 ワイヤレスノイズキャンセリングイヤホン XYZ-1000', GACHIREAI_TEXT_DOMAIN ),
 			'item_price'       => 12980,
-			'affiliate_url'    => 'https://example.com/sample-item',
 			'item_url'         => 'https://example.com/sample-item',
 			'image_url'        => GACHIREAI_PLUGIN_URL . 'assets/img/sample-product.svg',
 			'price_fetched_at' => current_time( 'mysql' ),

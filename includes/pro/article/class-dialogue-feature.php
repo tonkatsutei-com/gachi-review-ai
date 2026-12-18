@@ -9,14 +9,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Dialogue_Feature {
 	public const BODY_TYPE = 'dialogue';
 	private const SPEAKERS = array( 'mentor', 'mentee' );
+	private const MAX_TOKENS = 16000;
 	public static function register(): void {
 		add_filter( 'gachireai_article_body_types', array( self::class, 'body_types' ) );
 		add_filter( 'gachireai_article_ai_review_types', array( self::class, 'ai_review_types' ) );
 		add_filter( 'gachireai_article_prompt_context', array( self::class, 'prompt_context' ), 10, 2 );
+		add_filter( 'gachireai_article_max_tokens', array( self::class, 'max_tokens' ), 10, 2 );
 		add_filter( 'gachireai_article_normalized_block', array( self::class, 'normalized_block' ), 10, 3 );
 		add_filter( 'gachireai_article_block_model', array( self::class, 'block_model' ), 10, 3 );
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_assets' ) );
 		Dialogue_Shortcode::register();
+	}
+	public static function max_tokens( int $max, string $article_type = '' ): int {
+		if ( self::BODY_TYPE !== $article_type ) {
+			return $max;
+		}
+		return max( $max, self::MAX_TOKENS );
 	}
 	public static function body_types( array $types ): array {
 		$types[] = self::BODY_TYPE;

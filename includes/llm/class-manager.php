@@ -15,7 +15,7 @@ use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Groq_Provider;
 use Tonkatsutei\Gachi_Review_AI\Llm\Providers\Openai_Provider;
 final class Manager {
 	private const JSON_INSTRUCTION = '出力は JSON オブジェクトだけにしてください（前後に説明文やコードフェンスを付けない）。';
-	private const JSON_MAX_TOKENS = 8192;
+	private const JSON_MAX_TOKENS = 16384;
 	private const MAX_RETRIES = 2;
 	private static array $retry_delays = array( 2, 4 );
 	private static $progress_callback = null;

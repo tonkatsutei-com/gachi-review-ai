@@ -27,6 +27,7 @@ final class Batch_Generator {
 		$query         = '';
 		$collected_map = array();
 		$skip_reasons = array();
+		$collected_cache = array();
 		while ( $attempt < self::MAX_ATTEMPTS ) {
 			$attempt++;
 			if ( self::client_aborted() ) {
@@ -48,8 +49,22 @@ final class Batch_Generator {
 				continue;
 			}
 			$tried_codes[] = $item_code;
-			$collected_map = array();
-			if ( ! Ai_Review::is_only() ) {
+			$precheck = ( new Article_Generator() )->precheck_skip( $product );
+			if ( null !== $precheck ) {
+				$this->skip_product( $product, $ec );
+				Article_Generator::record_skip( $product, $precheck->getMessage(), 0, false );
+				$skip_reasons[] = array(
+					'name'    => $name,
+					'message' => $precheck->getMessage(),
+					'kind'    => self::skip_kind( $precheck ),
+				);
+				$messages[]     = $this->skip_message( $name, $precheck->getMessage() );
+				continue;
+			}
+			$material_key  = self::material_key( $product );
+			$reuse         = '' !== $material_key && isset( $collected_cache[ $material_key ] );
+			$collected_map = $reuse ? (array) $collected_cache[ $material_key ] : array();
+			if ( ! Ai_Review::is_only() && ! $reuse ) {
 				$scope = ( new Site_Profile() )->get_scope();
 				foreach ( self::REVIEW_SOURCES as $source ) {
 					if ( self::client_aborted() ) {
@@ -94,6 +109,9 @@ final class Batch_Generator {
 					}
 					$this->record_collect( $source, $collected, self::elapsed_ms( $collect_started ), $ec );
 				}
+				if ( '' !== $material_key ) {
+					$collected_cache[ $material_key ] = $collected_map;
+				}
 			}
 			if ( self::client_aborted() ) {
 				return $this->result( false, 0, '', array(), false, $messages, $product, $ec, $query, $collected_map );
@@ -101,11 +119,12 @@ final class Batch_Generator {
 			$result      = null;
 			$skip_reason = '';
 			$error       = '';
+			$collected_aggregate = self::aggregate_collected( $collected_map );
 			for ( $gen_try = 0; $gen_try < 2; $gen_try++ ) {
 				try {
 					$result = ( new Article_Generator() )->generate(
 						$product,
-						self::aggregate_collected( $collected_map ),
+						$collected_aggregate,
 						$ec,
 						$query,
 						false,
@@ -547,6 +566,14 @@ final class Batch_Generator {
 			0,
 			$elapsed_ms
 		);
+	}
+	private static function material_key( array $product ): string {
+		$item_code = trim( (string) ( $product['item']['item_code'] ?? '' ) );
+		if ( '' !== $item_code ) {
+			return 'code:' . $item_code;
+		}
+		$name = trim( (string) ( $product['product_name'] ?? '' ) );
+		return '' !== $name ? 'name:' . $name : '';
 	}
 	private static function aggregate_collected( array $map ): array {
 		$aggregate = array(

@@ -13,6 +13,11 @@ final class Ai_Generate_Metabox extends Screen {
 	public const AJAX_ACTION = 'gachireai_generate_from_editor';
 	private const NONCE_ACTION = 'gachireai_generate_from_editor';
 	private const BOX_ID = 'gachireai-ai-generate';
+	private const DEFAULT_TIME_LIMIT = 300;
+	private static function time_limit(): int {
+		$seconds = (int) apply_filters( 'gachireai_generate_time_limit', self::DEFAULT_TIME_LIMIT );
+		return $seconds > 0 ? $seconds : self::DEFAULT_TIME_LIMIT;
+	}
 	public static function create_nonce(): string {
 		return wp_create_nonce( self::NONCE_ACTION );
 	}
@@ -62,7 +67,7 @@ final class Ai_Generate_Metabox extends Screen {
 	}
 	public function ajax_generate(): void {
 		$this->guard_ajax( self::NONCE_ACTION );
-		Time_Limit::begin( 300 );
+		Time_Limit::begin( self::time_limit() );
 		$progress = new Setup_Progress();
 		if ( ! $progress->all_complete() ) {
 			Time_Limit::end();
